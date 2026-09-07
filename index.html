@@ -1558,7 +1558,7 @@ let scr='menu';   // menu | chars | skills | play | lvl | dead
 let G=null;
 const CAP=280;
 function newGame(char,plaas){
-  if(LOWFX){LOWFX=false;fxAvg=17;resize();} // nuwe lopie begin vol kwaliteit; die wag skop weer in as die foon rérig sukkel
+  if(LOWFX){LOWFX=false;LG=14;fxAvg=17;resize();} // nuwe lopie begin vol kwaliteit; die wag skop weer in as die foon rérig sukkel
   const beginXY=KK().start;
   G={
     char, chap:CHAP, time:0, kills:0, bossKills:0, munte:0, lvl:1, xp:0, pend:0,
@@ -2051,18 +2051,23 @@ function sigChance(rank){
   return Math.min(.45,base*danger);     // hoogstens 45%/s
 }
 function tryEvolve(){
+  // een baas-doodslag los ELKE gereed-wapen op. banner() het net een wagslot
+  // (sien banner()), en die baas-se-dood-banier hou dit reeds hierdie raam vas,
+  // dus versamel ons en wys EEN kort reel wat op 'n 360px-skerm pas.
+  const done=[];
   for(const w of G.weapons){
     const E=EVOS[w.id];
     if(E&&!w.evo&&w.lvl>=WEAPON_MAX&&G.passives[E.pass]){
       w.evo=true;
       if(w.id==='boerboel')rebuildDogs();
       markSeen('e',w.id);
-      G.hitstop=.1;
-      banner('EVOLUSIE: '+E.name.toUpperCase()+'!');
-      SND.lvl();boomParts(G.x,G.y,40,'#e0b64f');
-      break;
+      done.push(E.name.toUpperCase());
     }
   }
+  if(!done.length)return;
+  G.hitstop=.1;
+  banner(done.length===1?('EVOLUSIE: '+done[0]+'!'):(done.length+'\u00d7 EVOLUSIE!'));
+  SND.lvl();boomParts(G.x,G.y,40,'#e0b64f');
 }
 function wHit(z,dmg,kx,ky,blade){
   const ch=(G.luckCh||0)+(blade?G.critCh:0); // geluk geld vir enige wapen; slypsteen net vir lemme
@@ -2777,7 +2782,7 @@ function update(dt){
   // Net snags, en nooit meer as 2 lewend nie: sy gate is die inhoud, nie sy lyf nie.
   G.erdT-=dt;
   if(G.erdT<=0){
-    G.erdT=rand(120,180);
+    G.erdT=nightAlpha()>.4?rand(120,180):12; // dag: probeer weer gou i.p.v. 'n hele siklus verbrand
     if(nightAlpha()>.4){
       let lewend=0;
       for(const z of G.zombies)if(!z.dead&&z.type==='erdvark')lewend++;
@@ -7143,7 +7148,7 @@ function frame(now){
   if((scr==='play'||scr==='dieplaas')&&G){
     // stadige-foon wag: hou 'n rollende gemiddelde; bly dit bo 40ms, skakel LOWFX aan vir die res van die lopie
     fxAvg+=(Math.min(raw,120)-fxAvg)*.05;
-    if(!LOWFX&&fxAvg>40){LOWFX=true;resize();}
+    if(!LOWFX&&fxAvg>40){LOWFX=true;LG=20;resize();}
     let wdt=dt; // hitstop: die wêreld staan 'n asem stil op 'n baas-doodslag (fxAvg meet steeds raw)
     if(G.hitstop>0){G.hitstop-=raw/1000;wdt=dt*.12;}
     update(wdt);
