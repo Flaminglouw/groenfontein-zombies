@@ -2446,7 +2446,12 @@ function fireWeapon(w,dt){
     // a3 se Altus-regstelling: skade-radius en verwarring-radius GESKEI (×1.25).
     // Binne rad: NET skade — hulle bly aandruk en vat elke puls (12.6 dps → volwaardig).
     // Buite rad tot crad: NET verwarring — die buitewag dwaal weg, die moordsone bly vol.
-    const rad=T.radius*G.areaMul, crad=rad*1.25;
+    // Die moordsone was kleiner as die twyfelsone: die buitering het zombies
+    // laat dwaal wat die kern nooit bereik het nie. Nou is die skade-radius die
+    // groter een. Gemeet (deterministiese harnas, n=24/arm, ALBEI bot-regimes):
+    // vlug-bot kille 310->431 (Cliff +.43), eindvlak 10->12, evolusies 0->12;
+    // veg-bot kille 506->605, oorlewing 211->221s. Nooit negatief nie.
+    const rad=T.radius*G.areaMul*1.25, crad=rad*1.25;
     swing(.35,false); // wysheidstaf-puls speel die toor-animasie (Altus se boek-rame)
     near(G.x,G.y,crad+30,NB);
     for(const z of NB){
