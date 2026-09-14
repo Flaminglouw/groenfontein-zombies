@@ -6787,7 +6787,7 @@ document.getElementById('bBoard').onclick=()=>{ // wys dadelik, haal dan vars �
   renderBoard();show('board');
   lbFetch().then(()=>{if(scr==='board')renderBoard();});
 };
-/* ==================== KANONTJIE VIR PA (Tank 1990-embed) ==================== */
+/* ==================== KANONTJIE VIR PA (embed uit /Users/louw/Tank) ==================== */
 let kanonH=null;
 function kanonOpen(){
   show('kanon');
@@ -6801,13 +6801,13 @@ function kanonOpen(){
     const host=document.createElement('div');
     host.style.cssText='width:100%;height:100%';
     holder.appendChild(host);
-    kanonH=Tank1990.mount(host,{relayUrl:null,
+    kanonH=Kanontjie.mount(host,{relayUrl:null,
       onGameOver:r=>{if(r&&r.score>0)kanonSubmit({n:(SAVE.name||'Speler').slice(0,16),s:Math.round(r.score),st:Math.max(1,r.stage||1)});}});
   };
-  if(window.Tank1990)start();
+  if(window.Kanontjie)start();
   else{
-    const s=document.createElement('script');s.src='tank1990.js';s.onload=start;
-    s.onerror=()=>{document.getElementById('kanonBordStatus').textContent='Kon nie tank1990.js laai nie — probeer weer.';document.getElementById('kanonBord').style.display='block';};
+    const s=document.createElement('script');s.src='kanontjie.js';s.onload=start;
+    s.onerror=()=>{document.getElementById('kanonBordStatus').textContent='Kon nie kanontjie.js laai nie — probeer weer.';document.getElementById('kanonBord').style.display='block';};
     document.body.appendChild(s);
   }
 }
