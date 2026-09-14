@@ -37,6 +37,12 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 #topbar label{display:flex;align-items:center;gap:5px;color:var(--dim)}
 #mapName{color:var(--dim)}
 #winlose{color:var(--gold);font-family:'Press Start 2P',monospace;font-size:12px}
+@media (max-width:640px){
+  #topbar{padding:4px 6px;gap:4px;font-size:13px}
+  #topbar a,#topbar button{font-size:13px;padding:3px 7px}
+  #topbar label{font-size:12px}
+  #mapName{display:none}
+}
 </style>
 </head>
 <body>
@@ -98,17 +104,35 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 'use strict';
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const VW=1000,VH=600;
-let scale=1,offX=0,offY=0;
+let scale=1,offX=0,offY=0,portrait=false;
 function resize(){
   if(!innerWidth||!innerHeight) return; // background tab: 0x0 viewport, keep last-good transform
   cv.width=Math.round(innerWidth*devicePixelRatio); cv.height=Math.round(innerHeight*devicePixelRatio);
   cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
-  scale=Math.min(innerWidth/VW,innerHeight/VH);
-  offX=(innerWidth-VW*scale)/2; offY=(innerHeight-VH*scale)/2;
+  // regop selfoon: draai die 1000x600-veld 90° sodat dit die volle skermhoogte gebruik
+  portrait=innerHeight>innerWidth*1.15;
+  if(portrait){
+    scale=Math.min(innerWidth/VH,innerHeight/VW);
+    offX=(innerWidth-VH*scale)/2; offY=(innerHeight-VW*scale)/2;
+  } else {
+    scale=Math.min(innerWidth/VW,innerHeight/VH);
+    offX=(innerWidth-VW*scale)/2; offY=(innerHeight-VH*scale)/2;
+  }
   paintBG(Math.min(3,Math.max(1,scale*devicePixelRatio)));
 }
 addEventListener('resize',resize);
-function toVirtual(px,py){return [(px-offX)/scale, (py-offY)/scale];}
+function toVirtual(px,py){
+  if(portrait) return [(py-offY)/scale, VH-(px-offX)/scale];
+  return [(px-offX)/scale, (py-offY)/scale];
+}
+function fieldTransform(){
+  if(portrait){ ctx.translate(offX+VH*scale,offY); ctx.rotate(Math.PI/2); ctx.scale(scale,scale); }
+  else { ctx.translate(offX,offY); ctx.scale(scale,scale); }
+}
+function label(txt,x,y){ // teks bly regop, ook in portret
+  if(!portrait){ ctx.fillText(txt,x,y); return; }
+  ctx.save(); ctx.translate(x,y); ctx.rotate(-Math.PI/2); ctx.fillText(txt,0,0); ctx.restore();
+}
 
 const PLAYER='player';
 const OWNER_COLOR={player:'#6fe08a',bot1:'#ff6a4d',bot2:'#5db8ff',bot3:'#c07bff',neutral:'#8a917f'};
@@ -257,7 +281,7 @@ const MAPS=[
   {x:600,y:120,cap:30,owner:'neutral',start:12},
   {x:600,y:480,cap:30,owner:'neutral',start:12},
 ]},
-{name:'Skuiling',bots:['bot1','bot2'],aiInterval:1.4,aiMargin:1.2,nodes:[
+{name:'Skuiling',bots:['bot1','bot2'],aiInterval:1.2,aiMargin:1.2,nodes:[
   {x:100,y:300,cap:100,owner:'player',start:60},
   {x:900,y:120,cap:90,owner:'bot1',start:55},
   {x:900,y:480,cap:90,owner:'bot2',start:55},
@@ -269,7 +293,7 @@ const MAPS=[
   {x:250,y:300,cap:30,owner:'neutral',start:12},
   {x:750,y:300,cap:30,owner:'neutral',start:12},
 ]},
-{name:'Lang Grens',bots:['bot1','bot2'],aiInterval:1.3,aiMargin:1.2,nodes:[
+{name:'Lang Grens',bots:['bot1','bot2'],aiInterval:1.6,aiMargin:1.2,nodes:[
   {x:60,y:300,cap:100,owner:'player',start:60},
   {x:940,y:150,cap:90,owner:'bot1',start:55},
   {x:940,y:450,cap:90,owner:'bot2',start:55},
@@ -283,7 +307,7 @@ const MAPS=[
   {x:500,y:120,cap:25,owner:'neutral',start:10},
   {x:500,y:480,cap:25,owner:'neutral',start:10},
 ]},
-{name:'Hoekige Slag',bots:['bot1','bot2','bot3'],aiInterval:1.3,aiMargin:1.15,nodes:[
+{name:'Hoekige Slag',bots:['bot1','bot2','bot3'],aiInterval:1.8,aiMargin:1.15,nodes:[
   {x:500,y:300,cap:120,owner:'player',start:90},
   {x:80,y:80,cap:85,owner:'bot1',start:50},
   {x:920,y:80,cap:85,owner:'bot2',start:50},
@@ -297,7 +321,7 @@ const MAPS=[
   {x:700,y:150,cap:30,owner:'neutral',start:12},
   {x:500,y:420,cap:30,owner:'neutral',start:12},
 ]},
-{name:'Groot Sirkel',bots:['bot1','bot2','bot3'],aiInterval:1.25,aiMargin:1.15,nodes:[
+{name:'Groot Sirkel',bots:['bot1','bot2','bot3'],aiInterval:1.9,aiMargin:1.15,nodes:[
   {x:500,y:560,cap:100,owner:'player',start:60},
   {x:500,y:40,cap:90,owner:'bot1',start:55},
   {x:90,y:300,cap:85,owner:'bot2',start:50},
@@ -313,7 +337,7 @@ const MAPS=[
   {x:850,y:150,cap:25,owner:'neutral',start:10},
   {x:500,y:470,cap:20,owner:'neutral',start:8},
 ]},
-{name:'Digte Web',bots:['bot1','bot2','bot3'],aiInterval:1.1,aiMargin:1.1,nodes:[
+{name:'Digte Web',bots:['bot1','bot2','bot3'],aiInterval:1.7,aiMargin:1.1,nodes:[
   {x:120,y:500,cap:100,owner:'player',start:60},
   {x:880,y:500,cap:90,owner:'bot1',start:55},
   {x:120,y:100,cap:90,owner:'bot2',start:55},
@@ -329,7 +353,7 @@ const MAPS=[
   {x:500,y:450,cap:25,owner:'neutral',start:10},
   {x:400,y:500,cap:20,owner:'neutral',start:8},
 ]},
-{name:'Eindbaas',bots:['bot1','bot2','bot3'],aiInterval:1.0,aiMargin:1.08,nodes:[
+{name:'Eindbaas',bots:['bot1','bot2','bot3'],aiInterval:2.1,aiMargin:1.08,nodes:[
   {x:500,y:540,cap:110,owner:'player',start:70},
   {x:150,y:120,cap:120,owner:'bot1',start:80},
   {x:850,y:120,cap:120,owner:'bot2',start:80},
@@ -542,6 +566,7 @@ function updateGridBest(){
 let nodes=[],fleets=[],packs=[],FX=[],botIds=[],aiTimers={},curMap=-1,demoOn=false,ended=false,sel=[];
 let dragging=false,dragPid=null,lasso=[],upTimer=null,T=0;
 let screenState='maps',endTimer=null;
+let aiIdle={},aiStrike={};
 // spel-spoed: 1× is die rustige verstek (⅓ van die ou pas); die knoppie skakel vinniger.
 // gameT tel SIM-sekondes, so die tydren bly regverdig op enige spoed.
 const SPEEDS=[{n:'1×',f:1/3},{n:'2×',f:2/3},{n:'3×',f:1}];
@@ -579,7 +604,7 @@ function initMap(idx){
   });
   nodes.forEach(syncDots);
   botIds=m.bots.slice();
-  aiTimers={}; aiIdle={}; botIds.forEach(b=>aiTimers[b]=Math.random()*m.aiInterval);
+  aiTimers={}; aiIdle={}; aiStrike={}; botIds.forEach(b=>aiTimers[b]=3+Math.random()*m.aiInterval);
   document.getElementById('mapName').textContent=m.name;
   document.getElementById('winlose').textContent='';
   document.getElementById('cDemo').checked=false; demoOn=false;
@@ -626,7 +651,6 @@ function buildMapGrid(){
   });
 }
 buildMapGrid();
-if(location.hash==='#toets'){ const ti=MAPS.findIndex(m=>m.hidden); if(ti>=0) initMap(ti); }
 flushTimes(); fetchBest();
 
 function spawnFleet(src,dst,units,owner){
@@ -665,70 +689,108 @@ function sendFromSelection(target){
   sel=sel.filter(e=>!e.isPack||e.units>=1);
 }
 
-let aiIdle={};
+const GRACE=14; // sim-sekondes: bots brei eers net na neutrale planete uit voor hulle die speler aanval
+// Menslik-getempo bot: EEN bevel per dink (soos 'n mens met een muis), nie een per planeet nie.
 function botThink(bot,margin){
-  const mine=nodes.filter(n=>n.owner===bot&&n.units>6);
+  const mine=nodes.filter(n=>n.owner===bot&&n.units>12);
   if(!mine.length) return;
-  let acted=false;
+  const early=gameT<GRACE;
+  // BESLISSENDE SLAG: as hierdie faksie 'n ander een 3× oortref, gooi alles na sy sterkste
+  // planeet — anders sit stapels van duisende eenhede vir ewig en die spel eindig nooit
+  if(!early){
+    const tot={}; for(const n of nodes){ if(n.owner!=='neutral') tot[n.owner]=(tot[n.owner]||0)+n.units; }
+    for(const f of fleets){ tot[f.owner]=(tot[f.owner]||0)+f.units; }
+    for(const p of packs){ tot[p.owner]=(tot[p.owner]||0)+p.units; }
+    aiStrike[bot]=(aiStrike[bot]||0)-1;
+    if(aiStrike[bot]<=0){
+      let victim=null,vt=Infinity;
+      // laat-spel-eskalasie: ná 4 spel-minute is 1.5× oormag genoeg — anders staar twee
+      // ewe sterk stapels mekaar vir ewig aan
+      const ratio=gameT>480?1.05:gameT>240?1.5:3;
+      for(const o in tot){ if(o!==bot&&tot[o]<vt&&tot[o]*ratio<tot[bot]&&tot[bot]>150){ vt=tot[o]; victim=o; } }
+      if(victim){
+        // versprei die slag: elke bron slaan die vyandsplaneet naaste aan hom, sodat die hele
+        // ryk gelyktydig val i.p.v. een planeet per slag (dit het ping-pong-stilstande veroorsaak)
+        const vp=nodes.filter(n=>n.owner===victim).concat(packs.filter(p=>p.owner===victim));
+        if(vp.length){
+          for(const src of mine){
+            const send=src.units*0.7; if(send<=2) continue;
+            let tgt=null,td=Infinity;
+            for(const t of vp){ const d=Math.hypot(t.x-src.x,t.y-src.y); if(d<td){ td=d; tgt=t; } }
+            src.units-=send; spawnFleet(src,tgt,send,bot);
+          }
+          aiStrike[bot]=4; aiIdle[bot]=0; return;
+        }
+      }
+    }
+  }
   const inbound={};
-  for(const f of fleets) if(f.owner===bot) inbound[f.toId]=(inbound[f.toId]||0)+f.units;
+  for(const f of fleets) if(f.owner===bot&&f.toId!==null) inbound[f.toId]=(inbound[f.toId]||0)+f.units;
+  // belegging is 'n bevel op sigself — net met 'n verdedigende reserwe oor
+  const inv=mine.find(n=>!n.noUp&&n.lvl<n.maxLvl&&n.units>=UPGRADE_COST+80);
+  if(inv){ investRing(inv); aiIdle[bot]=0; return; }
+  // kies die enkele beste (bron, teiken)-paar oor die hele faksie
+  let best=null,bsrc=null,bs=-Infinity,bneed=0;
+  const cands=nodes.concat(packs);
   for(const src of mine){
-    // bots invest too, but only with a defensive reserve left over
-    if(src.units>=UPGRADE_COST+80) investRing(src);
-    let best=null,bestScore=-Infinity,bestNeed=0;
-    for(const t of nodes){
+    for(const t of cands){
       if(t===src||t.owner===bot) continue;
-      const eff=t.units-(inbound[t.id]||0);
+      if(early&&t.owner!=='neutral') continue;
+      const eff=t.units-(t.isPack?0:(inbound[t.id]||0));
       if(eff<0) continue;
       const dist=Math.hypot(t.x-src.x,t.y-src.y);
       const needed=eff*margin+3;
       if(src.units*0.7<needed) continue;
       const score=1/(dist+1)*(1/(eff+1));
-      if(score>bestScore){bestScore=score;best=t;bestNeed=needed;}
+      if(score>bs){ bs=score; best=t; bsrc=src; bneed=needed; }
     }
-    if(best){
-      const send=Math.min(src.units*0.7,bestNeed+10);
-      if(send>3){ src.units-=send; spawnFleet(src,best,send,bot); inbound[best.id]=(inbound[best.id]||0)+send; acted=true; }
-    } else if(src.units>=src.baseCap){
-      // nothing attackable from here: feed the frontline (nearest friendly planet closer to the enemy)
-      let ne=null,ned=Infinity;
-      for(const t of nodes){
-        if(t.owner!==bot&&t.owner!=='neutral'){
-          const d=Math.hypot(t.x-src.x,t.y-src.y);
-          if(d<ned){ ned=d; ne=t; }
-        }
+  }
+  if(best){
+    // oorweldigende mag as dit beskikbaar is (dubbel wat nodig is), altyd 30% reserwe agter
+    const send=Math.min(bsrc.units*0.7,Math.max(bneed+10,bneed*2));
+    if(send>3){ bsrc.units-=send; spawnFleet(bsrc,best,send,bot); aiIdle[bot]=0; return; }
+  }
+  // niks aanvalbaar nie: voer die frontlinie vanaf die volste agterste planeet (een per dink)
+  if(!early){
+    let ne=null,ned=Infinity;
+    for(const t of nodes){
+      if(t.owner!==bot&&t.owner!=='neutral'){
+        const d=Math.hypot(t.x-mine[0].x,t.y-mine[0].y);
+        if(d<ned){ ned=d; ne=t; }
       }
-      if(ne){
+    }
+    if(ne){
+      let src=null,su=0;
+      for(const n of mine){ if(n.units>=n.baseCap&&n.units>su){ su=n.units; src=n; } }
+      if(src){
+        const dsrc=Math.hypot(ne.x-src.x,ne.y-src.y);
         let ff=null,ffd=Infinity;
         for(const t of nodes){
           if(t!==src&&t.owner===bot){
             const de=Math.hypot(t.x-ne.x,t.y-ne.y);
-            if(de<ned-1&&de<ffd){ ffd=de; ff=t; }
+            if(de<dsrc-1&&de<ffd){ ffd=de; ff=t; }
           }
         }
-        if(ff){ const send=src.units*0.6; src.units-=send; spawnFleet(src,ff,send,bot); acted=true; }
+        if(ff){ const send=src.units*0.6; src.units-=send; spawnFleet(src,ff,send,bot); aiIdle[bot]=0; return; }
       }
     }
   }
-  // anti-turtle: after 8 idle thinks, launch a combined all-out wave at the weakest target —
-  // single planets can't beat entrenched defenders alone, so coordinate the whole faction
-  if(acted){ aiIdle[bot]=0; }
-  else {
-    aiIdle[bot]=(aiIdle[bot]||0)+1;
-    if(aiIdle[bot]>=8){
-      let best=null,bs=-Infinity;
-      for(const t of nodes){
-        if(t.owner===bot) continue;
-        const s=1/(t.units+1);
-        if(s>bs){ bs=s; best=t; }
+  // anti-skilpad: ná 8 ledige dinkbeurte 'n gekombineerde golf na die swakste teiken —
+  // enkelplanete kan nie ingegraafde verdedigers alleen klop nie, dus koördineer die hele faksie
+  aiIdle[bot]=(aiIdle[bot]||0)+1;
+  if(aiIdle[bot]>=8&&!early){
+    let tgt=null,ts=-Infinity;
+    for(const t of nodes){
+      if(t.owner===bot) continue;
+      const s=1/(t.units+1);
+      if(s>ts){ ts=s; tgt=t; }
+    }
+    if(tgt){
+      for(const src of mine){
+        const send=src.units*0.7;
+        if(send>2){ src.units-=send; spawnFleet(src,tgt,send,bot); }
       }
-      if(best){
-        for(const src of mine){
-          const send=src.units*0.7;
-          if(send>2){ src.units-=send; spawnFleet(src,best,send,bot); }
-        }
-        aiIdle[bot]=0;
-      }
+      aiIdle[bot]=0;
     }
   }
 }
@@ -810,6 +872,15 @@ function update(dt){
   fleets=fleets.filter(f=>f.progress<1);
   for(const f of arrived){
     if(f.toId===null){
+      // ruimte-geveg: 'n vyandige swerm op daardie kol word eers geveg
+      const foe=packs.find(p=>p.owner!==f.owner&&Math.hypot(p.x-f.tx,p.y-f.ty)<40);
+      if(foe){
+        foe.units-=f.units;
+        FX.push({kind:'burst',x:f.tx,y:f.ty,t:0,dur:.45,colHex:OWNER_COLOR[f.owner],spr:SPR[f.owner],r1:10+Math.sqrt(f.units)*4});
+        if(foe.units>0) continue;            // aanvaller opgebruik
+        f.units=-foe.units; packs=packs.filter(p=>p!==foe); sel=sel.filter(e=>e!==foe);
+        if(f.units<1) continue;
+      }
       // parked in open space: merge into a nearby friendly pack or form a new one
       let pk=packs.find(p=>p.owner===f.owner&&Math.hypot(p.x-f.tx,p.y-f.ty)<40);
       if(!pk){ pk={isPack:true,owner:f.owner,x:f.tx,y:f.ty,units:0,dots:[],ph:Math.random()*7,coreR:5}; packs.push(pk); }
@@ -834,7 +905,7 @@ function update(dt){
   const bots=demoOn? botIds.concat([PLAYER]) : botIds;
   for(const b of bots){
     const interval=MAPS[curMap].aiInterval, margin=MAPS[curMap].aiMargin;
-    if(aiTimers[b]===undefined) aiTimers[b]=Math.random()*interval; // demo player gets the same random opening delay as the bots
+    if(aiTimers[b]===undefined) aiTimers[b]=3+Math.random()*interval; // demo player gets the same random opening delay as the bots
     aiTimers[b]-=dt;
     if(aiTimers[b]<=0){ aiTimers[b]=interval*(0.85+Math.random()*0.3); botThink(b,margin); }
   }
@@ -845,7 +916,7 @@ function render(){
   ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   ctx.fillStyle='#000'; ctx.fillRect(0,0,innerWidth,innerHeight);
   ctx.save();
-  ctx.translate(offX,offY); ctx.scale(scale,scale);
+  fieldTransform();
   ctx.beginPath(); ctx.rect(0,0,VW,VH); ctx.clip();
   if(screenState==='maps'||screenState==='board'||!nodes.length){ ctx.drawImage(BG,0,0,VW,VH); ctx.restore(); return; }
   // in-game field is pure black, Auralux-style; the starfield stays on the menu backdrop
@@ -964,17 +1035,17 @@ function render(){
       ctx.fillStyle='rgba(10,14,8,.6)';
       ctx.font=`bold ${Math.max(12,Math.round(r*.55))}px 'Press Start 2P',VT323,monospace`;
       ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(n.name,n.x,n.y);
+      label(n.name,n.x,n.y);
       if(showNums){
         ctx.fillStyle='rgba(236,229,204,.8)';
         ctx.font='bold 15px VT323,monospace';
-        ctx.fillText(Math.floor(n.units),n.x,n.y+r*1.3+bandOf(n)+14);
+        label(Math.floor(n.units),n.x,n.y+r*1.3+bandOf(n)+14);
       }
     } else if(showNums){
       ctx.fillStyle='rgba(5,9,7,.8)';
       ctx.font=`bold ${Math.max(11,Math.round(r*.85))}px VT323,monospace`;
       ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(Math.floor(n.units),n.x,n.y);
+      label(Math.floor(n.units),n.x,n.y);
     }
   }
   for(const p of packs){
@@ -987,7 +1058,7 @@ function render(){
       ctx.fillStyle='rgba(236,229,204,.8)';
       ctx.font='bold 13px VT323,monospace';
       ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(Math.floor(p.units),p.x,p.y);
+      label(Math.floor(p.units),p.x,p.y);
     }
   }
   ctx.textAlign='left'; ctx.textBaseline='alphabetic';
@@ -1151,6 +1222,8 @@ document.addEventListener('keydown',e=>{
     sel=nodes.filter(n=>n.owner===PLAYER).concat(packs.filter(p=>p.owner===PLAYER));
   }
 });
+// toets-sandput via #toets — heel laaste, sodat elke verklaring hierbo reeds bestaan
+if(location.hash==='#toets'){ const ti=MAPS.findIndex(m=>m.hidden); if(ti>=0) initMap(ti); }
 </script>
 </body>
 </html>
