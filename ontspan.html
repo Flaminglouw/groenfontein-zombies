@@ -5,21 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Ontspan — Geen Zombies</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:#131a10; --panel:#1b2415; --panel2:#222c19; --line:#5c4a2e;
   --ink:#ece5cc; --gold:#e0b64f; --red:#c05038; --dim:#9aa07f; --green:#7fc95e;
 }
-*{margin:0;padding:0;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;touch-action:manipulation}
+input{-webkit-user-select:text;user-select:text}
 html,body{height:100%}
 body{background:#04070a;color:var(--ink);font-family:'VT323',ui-monospace,Menlo,monospace;overflow:hidden;-webkit-user-select:none;user-select:none}
-#cv{position:fixed;inset:0;display:block;touch-action:none}
-.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,7,10,.78);z-index:10;overflow:auto;padding:20px}
+#cv{position:fixed;top:0;right:0;bottom:0;left:0;display:block;touch-action:none}
+.screen{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;background:rgba(4,7,10,.78);z-index:10;overflow:auto;padding:20px}
 .screen.on{display:flex}
 .panel{background:var(--panel);border:3px solid var(--line);box-shadow:0 0 0 3px #0a0e07,0 14px 44px rgba(0,0,0,.65);padding:26px 30px;max-width:900px;width:100%;text-align:center;margin:auto}
-h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-size:clamp(15px,3.4vw,26px);line-height:1.5;letter-spacing:1px;text-shadow:3px 3px 0 #000}
-.sub{font-family:'Press Start 2P',ui-monospace,monospace;font-size:clamp(9px,1.8vw,13px);color:var(--red);margin-top:10px;letter-spacing:2px;text-shadow:2px 2px 0 #000}
+h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-size:18px;font-size:clamp(15px,3.4vw,26px);line-height:1.5;letter-spacing:1px;text-shadow:3px 3px 0 #000}
+.sub{font-family:'Press Start 2P',ui-monospace,monospace;font-size:10px;font-size:clamp(9px,1.8vw,13px);color:var(--red);margin-top:10px;letter-spacing:2px;text-shadow:2px 2px 0 #000}
 .hint{margin-top:14px;font-size:17px;color:var(--dim);line-height:1.4;max-width:64ch;margin-left:auto;margin-right:auto}
 .btn{display:inline-block;font-family:'VT323',monospace;font-size:22px;letter-spacing:2px;background:var(--panel2);color:var(--gold);border:3px solid var(--gold);padding:8px 22px;margin:8px 6px 0;cursor:pointer;text-transform:uppercase;text-decoration:none}
 .btn:hover,.btn:focus-visible{background:var(--gold);color:#131a10;outline:none}
@@ -43,6 +44,16 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   #topbar label{font-size:12px}
   #mapName{display:none}
 }
+#topbar a,#topbar button,#topbar label{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:640px),(max-height:480px){
+  #topbar{padding:2px 4px;gap:3px;font-size:13px}
+  #topbar a,#topbar button{font-size:13px;padding:0 6px}
+  #topbar label{font-size:12px}
+  #mapName{display:none}
+}
+.btn,#ontNaam{min-height:44px}
+#scrMaps .panel{position:relative}
+#weergawe{position:absolute;top:4px;right:8px;font-size:14px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -77,6 +88,7 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <button class="btn ghost" id="bTelbord">Telbord</button>
   <div class="maps" id="mapGrid"></div>
   <a class="btn ghost" href="index.html" style="margin-top:18px">&larr; Terug na die plaas</a>
+  <div id="weergawe">v1.1</div>
 </div></div>
 
 <div class="screen" id="scrBoard"><div class="panel" style="max-width:640px">
@@ -104,19 +116,23 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 'use strict';
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const VW=1000,VH=600;
-let scale=1,offX=0,offY=0,portrait=false;
+let scale=1,offX=0,offY=0,portrait=false,balkH=0;
+const balkEl=document.getElementById('topbar');
 function resize(){
   if(!innerWidth||!innerHeight) return; // background tab: 0x0 viewport, keep last-good transform
   cv.width=Math.round(innerWidth*devicePixelRatio); cv.height=Math.round(innerHeight*devicePixelRatio);
   cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
   // regop selfoon: draai die 1000x600-veld 90° sodat dit die volle skermhoogte gebruik
+  // die veld begin ONDER die knoppie-balk, anders lê sonne agter die knoppies
+  balkH=balkEl.offsetHeight;
+  const vryH=Math.max(120,innerHeight-balkH);
   portrait=innerHeight>innerWidth*1.15;
   if(portrait){
-    scale=Math.min(innerWidth/VH,innerHeight/VW);
-    offX=(innerWidth-VH*scale)/2; offY=(innerHeight-VW*scale)/2;
+    scale=Math.min(innerWidth/VH,vryH/VW);
+    offX=(innerWidth-VH*scale)/2; offY=balkH+(vryH-VW*scale)/2;
   } else {
-    scale=Math.min(innerWidth/VW,innerHeight/VH);
-    offX=(innerWidth-VW*scale)/2; offY=(innerHeight-VH*scale)/2;
+    scale=Math.min(innerWidth/VW,vryH/VH);
+    offX=(innerWidth-VW*scale)/2; offY=balkH+(vryH-VH*scale)/2;
   }
   paintBG(Math.min(3,Math.max(1,scale*devicePixelRatio)));
 }
@@ -432,7 +448,7 @@ function schedVoice(m,periodS,delayS){
   setTimeout(()=>{ if(!AC) return; padNote(m); schedVoice(m,periodS,periodS); }, delayS*1000);
 }
 function padNote(m){
-  if(!AC||!musOn) return;
+  if(!AC||!musOn||document.hidden) return;
   const t=AC.currentTime, A=4+Math.random()*2, R=8+Math.random()*3;
   const pan=AC.createStereoPanner?AC.createStereoPanner():null;
   if(pan){ pan.pan.value=Math.random()*1.4-0.7; pan.connect(verbIn); }
@@ -450,7 +466,7 @@ function padNote(m){
 function schedShimmer(){
   setTimeout(()=>{
     if(!AC) return;
-    if(musOn){
+    if(musOn&&!document.hidden){
       const t=AC.currentTime, m=HI_NOTES[(Math.random()*HI_NOTES.length)|0];
       const o=AC.createOscillator(); o.type='sine'; o.frequency.value=nHz(m);
       const g=AC.createGain();
@@ -466,7 +482,7 @@ function schedShimmer(){
 function schedWind(){
   setTimeout(()=>{
     if(!AC) return;
-    if(musOn){
+    if(musOn&&!document.hidden){
       const t=AC.currentTime, dur=14;
       const len=2*AC.sampleRate, buf=AC.createBuffer(1,len,AC.sampleRate);
       const ch=buf.getChannelData(0);
@@ -484,7 +500,7 @@ function schedWind(){
   },(24+Math.random()*20)*1000);
 }
 function tone(m,vol,dur){
-  if(!AC||!musOn) return;
+  if(!AC||!musOn||document.hidden) return;
   const t=AC.currentTime;
   const o=AC.createOscillator(); o.type='sine'; o.frequency.value=nHz(m);
   const g=AC.createGain();
@@ -511,7 +527,8 @@ function sndEnd(won){
   const seq=won?[4,5,6,7]:[2,1,0];
   seq.forEach((i,k)=>setTimeout(()=>tone(MUS_NOTES[i]+(won?12:0),0.09,3),320*k));
 }
-document.addEventListener('pointerdown',()=>{ initAudio(); if(AC&&AC.state==='suspended') AC.resume(); },{capture:true});
+document.addEventListener('pointerdown',()=>{ initAudio(); if(AC&&AC.state!=='running') AC.resume(); },{capture:true});
+document.addEventListener('visibilitychange',()=>{ if(AC){ if(document.hidden) AC.suspend(); else AC.resume(); } });
 
 // ---------- familie-tydrenbord (Supabase, selfde projek as die hoofspel) ----------
 const SB_URL='https://zltdgmxlymlytlnkxjuy.supabase.co';
@@ -565,7 +582,11 @@ function updateGridBest(){
 
 let nodes=[],fleets=[],packs=[],FX=[],botIds=[],aiTimers={},curMap=-1,demoOn=false,ended=false,sel=[];
 let dragging=false,dragPid=null,lasso=[],upTimer=null,T=0;
-let screenState='maps',endTimer=null;
+let screenState='maps',endTimer=null,skermTyd=-1e9;
+// 'n tik wat land op 'n paneel wat pas onder die duim verskyn het, tel nie
+document.addEventListener('click',e=>{
+  if(performance.now()-skermTyd<400){ e.preventDefault(); e.stopPropagation(); }
+},true);
 let aiIdle={},aiStrike={};
 // spel-spoed: 1× is die rustige verstek (⅓ van die ou pas); die knoppie skakel vinniger.
 // gameT tel SIM-sekondes, so die tydren bly regverdig op enige spoed.
@@ -576,6 +597,7 @@ const FLEET_SPEED=150; // px/s in virtual space
 const UPGRADE_COST=100; // surplus units above cap consumed per planet level
 const MAXLVL=5;         // lvl5 = 5x the area and 5x the production of lvl1, 4 rings
 let showNums=false;
+try{ showNums=localStorage.getItem('ontspan_getalle')==='1'; musOn=localStorage.getItem('ontspan_musiek')!=='0'; }catch(_){}
 
 // ---------- unit-swarm particles ----------
 function dotTarget(u){return Math.round(Math.min(170,Math.sqrt(Math.max(0,u))*9));}
@@ -613,6 +635,7 @@ function initMap(idx){
 
 function show(which){
   if(which!=='end'&&endTimer){ clearTimeout(endTimer); endTimer=null; }
+  if(which!==screenState) skermTyd=performance.now();
   screenState=which;
   document.getElementById('scrMaps').classList.toggle('on',which==='maps');
   document.getElementById('scrEnd').classList.toggle('on',which==='end');
@@ -839,7 +862,7 @@ let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
   T+=dt;
-  if(cv.width!==Math.round(innerWidth*devicePixelRatio)||cv.height!==Math.round(innerHeight*devicePixelRatio)) resize();
+  if(cv.width!==Math.round(innerWidth*devicePixelRatio)||cv.height!==Math.round(innerHeight*devicePixelRatio)||balkEl.offsetHeight!==balkH) resize();
   if(screenState==='game' && !ended){
     update(dt*SPEEDS[speedIdx].f);
   }
@@ -1124,6 +1147,7 @@ function lassoTouches(x,y,r){
 }
 cv.addEventListener('pointerdown',e=>{
   if(demoOn||ended||screenState!=='game') return;
+  if(!e.isPrimary) return; // 'n tweede vinger of handpalm is geen bevel nie
   if(e.button!==0&&!(e.button===2&&e.ctrlKey)) return;
   if(dragging) return;
   const v=toVirtual(e.clientX,e.clientY), vx=v[0], vy=v[1];
@@ -1174,7 +1198,8 @@ cv.addEventListener('pointerup',e=>{
     }
   } else if(sel.length&&lasso.length){
     // tap on open space with a selection: park everything there
-    sendFromSelection({isPoint:true,x:lasso[0][0],y:lasso[0][1]});
+    // binne die veld hou: buite die rand word niks geteken nie en raak die swerm weg
+    sendFromSelection({isPoint:true,x:Math.max(20,Math.min(VW-20,lasso[0][0])),y:Math.max(20,Math.min(VH-20,lasso[0][1]))});
     sel=[];
   }
   cancelDrag();
@@ -1202,13 +1227,20 @@ document.getElementById('bSpoed').onclick=()=>{
   document.getElementById('bSpoed').textContent='Spoed: '+SPEEDS[speedIdx].n;
   try{localStorage.setItem('ontspan_spoed',String(speedIdx));}catch(_){}
 };
+function wysKnoppies(){
+  document.getElementById('bGetalle').textContent=showNums?'Getalle: AAN':'Getalle: AF';
+  document.getElementById('bMus').textContent=musOn?'Musiek: AAN':'Musiek: AF';
+}
+wysKnoppies();
 document.getElementById('bGetalle').onclick=()=>{
   showNums=!showNums;
-  document.getElementById('bGetalle').textContent=showNums?'Getalle: AAN':'Getalle: AF';
+  wysKnoppies();
+  try{localStorage.setItem('ontspan_getalle',showNums?'1':'0');}catch(_){}
 };
 document.getElementById('bMus').onclick=()=>{
   musOn=!musOn;
-  document.getElementById('bMus').textContent=musOn?'Musiek: AAN':'Musiek: AF';
+  wysKnoppies();
+  try{localStorage.setItem('ontspan_musiek',musOn?'1':'0');}catch(_){}
   if(MG&&AC) MG.gain.linearRampToValueAtTime(musOn?0.9:0,AC.currentTime+0.6);
 };
 document.getElementById('bAgain').onclick=()=>{ initMap(curMap); };
