@@ -10,6 +10,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:'VT323',ui-monospace,Menlo,monospace;overflow:hidden;-webkit-user-select:none;user-select:none}
 #cv{position:fixed;inset:0;display:block;touch-action:none}
 .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,12,6,.74);z-index:10;overflow:auto;padding:20px}
@@ -25,12 +26,12 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 .btn.ghost{border-color:var(--line);color:var(--dim);font-size:20px}
 .btn.ghost:hover,.btn.ghost:focus-visible{background:var(--line);color:var(--ink)}
 .hint{margin-top:14px;font-size:17px;color:var(--dim);line-height:1.4}
-.credits{margin-top:10px;font-size:15px;color:#6d7358}
+.credits{margin-top:10px;font-size:15px;color:var(--dim)}
 .cards{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .card{background:var(--panel2);border:3px solid var(--line);width:200px;padding:14px 12px;cursor:pointer;transition:transform .08s,border-color .08s;text-align:center}
 .card:hover,.card:focus-visible{border-color:var(--gold);transform:translateY(-3px);outline:none}
 .card h3{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--gold);margin:8px 0 6px;letter-spacing:1px}
-.card .tag{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--green);letter-spacing:1px}
+.card .tag{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--green);letter-spacing:1px}
 .card .tag.up{color:#6db3d6}
 .card .ttl{font-size:14px;color:var(--dim);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
 .card p{font-size:17px;line-height:1.25;color:var(--dim);margin-top:6px}
@@ -53,12 +54,22 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 .skill-row .nm{font-size:21px;color:var(--ink);min-width:130px}
 .skill-row .ds{font-size:16px;color:var(--dim);flex:1;min-width:150px}
 .skill-row .pips{margin:0}
-.skill-row .buy{font-family:'VT323',monospace;font-size:18px;background:none;border:2px solid var(--gold);color:var(--gold);padding:3px 12px;cursor:pointer;white-space:nowrap}
+.skill-row .buy{font-family:'VT323',monospace;font-size:18px;background:none;border:2px solid var(--gold);color:var(--gold);padding:8px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
 .skill-row .buy:hover:not(:disabled){background:var(--gold);color:#131a10}
-.skill-row .buy:disabled{border-color:#3a4229;color:#5b614a;cursor:default}
+.skill-row .buy:disabled{border-color:#3a4229;color:#8a916f;cursor:default}
 .munte-big{font-size:26px;color:var(--gold);margin-top:6px}
+.ops-lys{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.ops-ry{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:5px 12px;background:var(--panel2);border:2px solid var(--line);color:var(--ink);font-family:'VT323',monospace;font-size:21px;line-height:1.05;text-align:left;cursor:pointer}
+.ops-ry:hover,.ops-ry:focus-visible{border-color:var(--gold);outline:none}
+.ops-ry span{flex:1;min-width:0}
+.ops-ry small{display:block;font-size:16px;color:var(--dim);margin-top:2px}
+.ops-ry b{flex:none;font-weight:400;color:var(--gold);letter-spacing:1px}
+.ops-terug{position:sticky;bottom:0;margin-top:6px;padding:8px 0;background:var(--panel)} /* bly sigbaar op kort skerms */
+.ops-ry.af b{color:var(--dim)}
+#scrPause .btn.ghost{padding:9px 10px;margin:8px 3px 0} /* Handleiding + Instellings langs mekaar op 375px */
+#bQuitYes.seker{border-color:var(--red);color:#ffb09a}
 .dead-panel{border-color:var(--red)}
-.dead-title{font-family:'Press Start 2P',monospace;color:var(--red);font-size:clamp(16px,3.6vw,26px);text-shadow:3px 3px 0 #000}
+.dead-title{font-family:'Press Start 2P',monospace;color:var(--red);font-size:clamp(16px,3.6vw,26px);line-height:1.4;text-shadow:3px 3px 0 #000}
 .flavor{font-size:19px;color:var(--dim);margin-top:10px;font-style:italic}
 .dead-stats{display:flex;gap:24px;justify-content:center;margin-top:16px;font-size:21px;flex-wrap:wrap}
 .dead-stats span{color:var(--dim)}.dead-stats b{color:var(--ink);font-weight:400;display:block;font-size:26px}
@@ -66,11 +77,77 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 @keyframes blink{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.record{animation:none}.card{transition:none}.card .soon{animation:none}.shake{animation:none}}
 .lu-title{font-family:'Press Start 2P',monospace;color:var(--green);font-size:clamp(13px,2.6vw,20px);text-shadow:3px 3px 0 #000}
-@media (max-width:560px){.card{width:150px;padding:10px 8px}.panel{padding:18px 14px}}
+@media (max-width:560px){.panel{padding:18px 14px}}
+/* ---- KAARTE: kaarte vir 'n foon — breë rye, prentjie links en teks regs ---- */
+.card .ikoon{display:flex;justify-content:center;align-items:center;height:32px;margin:6px 0 -2px;font-size:26px;color:var(--dim)}
+#lvlKnope{margin-top:4px}
+#chapSkakels{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#chapSkakels .btn{margin:0}
+#lvlCards .card{animation:kaartin .25s linear} /* wys die 250 ms mis-tik-wag (screenAt) */
+@keyframes kaartin{0%{opacity:.55}100%{opacity:1}}
+@media (pointer:coarse){.card .key,#scrLvl .hint{display:none}}
+@media (max-width:560px),(max-height:480px){
+  #scrLvl,#scrChars,#scrChaps{padding:8px}
+  #scrLvl .panel,#scrChars .panel,#scrChaps .panel{padding:10px}
+  .cards{gap:6px;margin-top:8px}
+  #scrChars .sub,#scrChaps .sub{margin-top:2px;letter-spacing:1px;line-height:1.3}
+  #lvlMulti{font-size:9px!important;margin:8px 0 0!important}
+  .card{padding:6px 8px}
+  .card h3{font-size:12px;line-height:1.35;margin:0 0 2px}
+  .card p{margin-top:2px;line-height:1}
+  #charCards .card,#chapCards .card{width:100%;display:grid;grid-template-columns:72px 1fr;column-gap:10px;align-items:center;text-align:left;position:relative}
+  #charCards .card canvas,#chapCards .card canvas{width:72px;height:auto;display:block}
+  #charCards .card{padding:4px 8px}
+  #chapCards h3{font-size:11px;letter-spacing:0}
+  #charCards .ttl,#chapCards .ttl{margin-top:0;letter-spacing:2px;line-height:1}
+  #charCards .trait{margin-top:2px;line-height:1}
+  #charCards .best,#chapCards .best{position:absolute;top:6px;right:8px;margin:0;line-height:1} /* langs die naam: spaar 'n reël per kaart */
+  #chapCards .card:last-child .best{position:static;margin-top:2px} /* Die Plaas se teks is te lank vir langs die naam */
+  #charCards .soon,#chapCards .soon{margin-top:4px;line-height:1.4}
+  #charCards .card.locked{width:calc(50% - 4px);grid-template-columns:40px 1fr;padding:6px}
+  #charCards .card.locked canvas{width:40px}
+  #charCards .card.locked .soon{font-size:8px;padding:3px 4px;letter-spacing:0}
+  #bBack1,#bBackChap{margin-top:10px!important;min-height:44px}
+  #chapSkakels{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+  #chapSkakels .btn{padding:4px 6px;font-size:17px;line-height:1;letter-spacing:0;min-height:44px;display:flex;align-items:center;justify-content:center}
+  #lvlKnope{display:flex;gap:8px;margin-top:10px}
+  #lvlKnope .btn{flex:1;margin:0;padding:4px 8px;min-height:46px;font-size:17px;line-height:1;letter-spacing:0}
+  #scrLvl .hint{margin-top:8px}
+}
+@media (max-width:560px){
+  #lvlCards .card{width:100%;min-height:88px;display:grid;grid-template-columns:48px 1fr auto;column-gap:10px;align-content:center;align-items:center;text-align:left}
+  #lvlCards .card>*{grid-column:2/-1}
+  #lvlCards .card>.tag{grid-column:2;grid-row:1;line-height:1.4;letter-spacing:0}
+  #lvlCards .card>.pips{grid-column:3;grid-row:1;margin:0}
+  #lvlCards .card>.ikoon{grid-column:1;grid-row:1/span 5;width:48px;height:48px;margin:0;font-size:38px}
+  #lvlCards .ikoon img{width:48px!important;height:48px!important}
+  #lvlCards .card h3{margin:3px 0 1px}
+  #lvlCards .card p{margin-top:2px!important}
+  #lvlCards .pips{gap:2px}
+  #lvlCards .pip{width:10px;height:10px}
+  #lvlCards .key{justify-self:start;margin-top:4px}
+}
+@media (max-width:374px){ /* smalste fone: kleiner prentjie, sodat al vyf vegters op een skerm kom */
+  #charCards .card{grid-template-columns:56px 1fr;column-gap:8px;padding:3px 6px}
+  #charCards .card canvas{width:56px}
+  #charCards .card p,#charCards .trait{font-size:16px}
+}
+@media (min-width:561px) and (max-height:480px){
+  #lvlCards{flex-wrap:nowrap;align-items:stretch}
+  #lvlCards .card{flex:1 1 0;width:auto;min-width:0;padding:6px 8px}
+  #lvlCards .card .ikoon{margin:3px 0}
+  #lvlCards .card h3{font-size:clamp(10px,1.6vw,12px);letter-spacing:0;overflow-wrap:anywhere}
+  #lvlCards .card p{margin-top:2px!important}
+  #lvlCards .pips{margin:3px 0}
+  #lvlCards .pip{width:10px;height:10px}
+  #lvlCards .key{margin-top:3px}
+  #lvlKnope{margin-top:8px}
+  #charCards .card,#chapCards .card{width:calc(50% - 4px)}
+}
 </style>
 
 <canvas id="cv"></canvas>
-<button id="bQuit" title="Pouse (P)">❚❚</button>
+<button id="bQuit" title="Pouse (P)" aria-label="Pouse">❚❚</button>
 <style>
 #bQuit{position:fixed;top:6px;right:8px;z-index:6;width:30px;height:30px;display:none;
   font-family:'VT323',monospace;font-size:16px;line-height:1;color:var(--gold);
@@ -91,16 +168,16 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <button class="btn ghost" id="bGids">Handleiding</button>
   <a class="btn ghost" href="groenfontein.html" style="text-decoration:none">🏡 Bou Groenfontein</a>
   <div><button class="btn ghost" id="bToggleSkills" style="font-size:17px;margin-top:6px">Vaardighede: AAN</button>
-  <button class="btn ghost" id="bToggleMus" style="font-size:17px;margin-top:6px">Musiek: AAN</button></div>
-  <p class="hint">Beweeg: WASD / pyltjies — of sleep op selfoon. Wapens skiet vanself.<br>Tel groen juwele op om op te vlak. Geen pouse. Geen genade. <b>M</b>: klank. <b>N</b>: musiek.</p>
-  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein</p>
+  <button class="btn ghost" id="bOpsies" style="font-size:17px;margin-top:6px">Instellings</button></div>
+  <p class="hint">Beweeg: WASD / pyltjies — of sleep op selfoon. Wapens skiet vanself.<br>Tel groen juwele op om op te vlak. Geen genade. <b>P</b>: pouse. <b>M</b>: klank. <b>N</b>: musiek.</p>
+  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein · <span id="wg">v25.12-1</span></p>
 </div></div>
 
 <div class="screen" id="scrChaps"><div class="panel" style="max-width:960px">
   <div class="sub" style="color:var(--gold)">KIES JOU HOOFSTUK</div>
   <div class="cards" id="chapCards"></div>
   <button class="btn ghost" id="bBackChap" style="margin-top:18px">Terug</button>
-  <div style="margin-top:14px;display:flex;gap:10px;justify-content:center"><a class="btn ghost" href="ontspan.html" style="text-decoration:none">🌿 Ontspan — geen zombies</a><a class="btn ghost" href="stormloop.html" style="text-decoration:none">🏃 Stormloop!</a><a class="btn ghost" href="groenfontein.html" style="text-decoration:none">🏡 Bou Groenfontein</a><button class="btn ghost" id="bKanon">🎖️ Kanontjie vir Pa</button></div>
+  <div id="chapSkakels"><a class="btn ghost" href="ontspan.html" style="text-decoration:none">🌿 Ontspan — geen zombies</a><a class="btn ghost" href="stormloop.html" style="text-decoration:none">🏃 Stormloop!</a><a class="btn ghost" href="groenfontein.html" style="text-decoration:none">🏡 Bou Groenfontein</a><button class="btn ghost" id="bKanon">🎖️ Kanontjie vir Pa</button></div>
 </div></div>
 
 <div class="screen" id="scrKanon" style="padding:0">
@@ -138,8 +215,8 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <div class="lu-title">VLAK OP!</div>
   <div id="lvlMulti" style="display:none;font-family:'Press Start 2P',monospace;font-size:11px;color:#f7d060;margin-bottom:10px">DUBBELE KEUSE!</div>
   <div class="cards" id="lvlCards"></div>
-  <button class="btn ghost" id="bReroll" style="display:none;margin-top:12px"></button>
-  <button class="btn ghost" id="bSkip" style="margin-top:12px">Slaan oor (dubbel volgende keer)</button>
+  <div id="lvlKnope"><button class="btn ghost" id="bReroll" style="display:none"></button>
+  <button class="btn ghost" id="bSkip">Slaan oor (dubbel volgende keer)</button></div>
   <p class="hint">Druk 1, 2 of 3 — of klik. R: herrol · O: slaan oor.</p>
 </div></div>
 
@@ -158,30 +235,69 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <div style="text-align:center"><button class="btn ghost" id="bBack4" style="margin-top:16px">Terug</button></div>
 </div></div>
 
+<style>
+/* ---- FAMILIEMUUR: telbord met vier oortjies ---- */
+.fm-tabs{display:flex;gap:6px;margin-top:12px}
+.fm-tab{flex:1 1 0;min-width:0;min-height:48px;padding:4px 2px;font-family:'VT323',monospace;font-size:19px;line-height:1;color:var(--dim);background:var(--panel2);border:2px solid var(--line);cursor:pointer;touch-action:manipulation}
+.fm-tab:hover,.fm-tab:focus-visible{color:var(--ink);border-color:var(--gold);outline:none}
+.fm-tab[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#131a10}
+.fm-lys{display:flex;flex-direction:column;gap:8px;margin-top:12px;text-align:left}
+.fm-ry,.fm-kaart{background:var(--panel2);border:2px solid var(--line);padding:8px 10px}
+.fm-ry{display:flex;align-items:center;gap:10px}
+.fm-ry.ek,.fm-kaart.ek{border-color:var(--gold)}
+.fm-pl{flex:0 0 28px;font-size:21px;text-align:center;color:var(--dim)}
+.fm-mid{flex:1;min-width:0}
+.fm-nm{font-size:22px;line-height:1.05;overflow-wrap:anywhere}
+.fm-nm i{font-style:normal;color:var(--green)}.fm-nm span{color:var(--dim)}
+.fm-sub{font-size:17px;line-height:1.15;color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.fm-pt{flex:0 0 auto;font-size:23px;color:var(--gold);white-space:nowrap}
+.fm-kop{font-size:18px;line-height:1.25;color:var(--dim);text-align:center;padding:2px 4px;text-wrap:balance}
+.fm-kop b{display:block;font-weight:400;font-size:21px;color:var(--gold)}
+.fm-gesin{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.fm-kaart .fm-ko{display:flex;align-items:center;gap:10px}
+.fm-syf{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px;font-size:16px;line-height:1.1;color:var(--dim)}
+.fm-syf b{display:block;font-weight:400;font-size:21px;color:var(--ink)}
+.fm-mylpale{margin-top:8px}.fm-mylpale:empty{display:none}
+@media (max-width:560px){#scrBoard{padding:12px}}
+</style>
 <div class="screen" id="scrBoard"><div class="panel">
-  <div class="sub" style="color:var(--gold)">TELBORD</div>
+  <div class="sub" style="color:var(--gold)">FAMILIEMUUR</div>
   <p class="hint" id="lbStatus" style="margin-top:6px"></p>
-  <div style="margin:12px 0">
-    <label style="font-size:19px;color:var(--dim)">Jou naam: </label>
-    <input id="plName" maxlength="14" style="background:#222c19;border:2px solid var(--line);color:var(--ink);font-family:inherit;font-size:21px;padding:2px 10px;width:170px">
+  <div style="margin:10px 0 0">
+    <label for="plName" style="font-size:19px;color:var(--dim)">Jou naam: </label>
+    <input id="plName" maxlength="14" style="background:#222c19;border:2px solid var(--line);color:var(--ink);font-family:inherit;font-size:21px;padding:2px 10px;width:170px;min-height:44px">
   </div>
-  <div class="skills-list" id="lbList"></div>
-  <button class="btn ghost" id="bBack3" style="margin-top:16px">Terug</button>
+  <div class="fm-tabs" id="lbTabs" role="group" aria-label="Telbord-lyste">
+    <button class="fm-tab" data-t="beste" aria-pressed="true">Beste</button>
+    <button class="fm-tab" data-t="vegter" aria-pressed="false">Per vegter</button>
+    <button class="fm-tab" data-t="week" aria-pressed="false">Hierdie week</button>
+    <button class="fm-tab" data-t="gesin" aria-pressed="false">Gesin</button>
+  </div>
+  <div class="fm-lys" id="lbList"></div>
+  <p class="hint" style="margin-top:12px"><span style="color:var(--green)">★</span> = sonder Vaardighede gespeel</p>
+  <button class="btn ghost" id="bBack3" style="margin-top:12px">Terug</button>
 </div></div>
 
 <div class="screen" id="scrPause"><div class="panel" style="max-width:700px">
   <div class="sub" style="color:var(--gold)">POUSE</div>
-  <div id="pauseBody" style="margin-top:12px;text-align:left"></div>
-  <p class="hint" style="margin-top:12px">Die plaas wag. Jou lopie eindig as jy uitgaan.</p>
-  <div style="margin-top:12px">
-    <button class="btn" id="bResume">Speel voort</button>
+  <div style="margin-top:6px">
+    <div><button class="btn" id="bResume" style="min-width:min(290px,calc(100% - 12px))">Speel voort</button></div>
     <button class="btn ghost" id="bPauseGids">Handleiding</button>
-    <button class="btn ghost" id="bQuitYes">Terug na kieslys</button>
+    <button class="btn ghost" id="bPauseOpsies">Instellings</button>
+    <button class="btn ghost" id="bQuitYes">Gaan huis toe</button>
   </div>
+  <p class="hint" style="margin-top:10px">Die plaas wag. Gaan jy huis toe, eindig die lopie — jou munte en telling hou jy.</p>
+  <div id="pauseBody" style="margin-top:12px;text-align:left"></div>
+</div></div>
+
+<div class="screen" id="scrOpsies"><div class="panel" style="max-width:430px">
+  <div class="sub" style="color:var(--gold)">INSTELLINGS</div>
+  <div class="ops-lys" id="opsLys"></div>
+  <div class="ops-terug"><button class="btn ghost" id="bOpsTerug" style="margin:0">Terug</button></div>
 </div></div>
 
 <div class="screen" id="scrDead"><div class="panel dead-panel">
-  <div class="dead-title">JY IS DOOD</div>
+  <div class="dead-title" id="dTitel">JY IS DOOD</div>
   <p class="flavor" id="dFlavor"></p>
   <div class="dead-stats">
     <span>Tyd<b id="dTime">0:00</b></span>
@@ -276,6 +392,15 @@ if(SAVE.seenBy!=null&&(typeof SAVE.seenBy!=='object'||Array.isArray(SAVE.seenBy)
 if(SAVE.kanon!=null&&!Array.isArray(SAVE.kanon))SAVE.kanon=[];
 if(SAVE.board!=null&&!Array.isArray(SAVE.board))SAVE.board=[];
 if(SAVE.dieplaas&&(typeof SAVE.dieplaas!=='object'||!Array.isArray(SAVE.dieplaas.s)))SAVE.dieplaas={s:[],hv:SAVE.dieplaas&&+SAVE.dieplaas.hv>0?+SAVE.dieplaas.hv:0};
+/* ---- STELSEL: instellings ----
+   Object.assign hierbo is vlak: 'n halwe opsies-objek in die save sou al die verstekke
+   uitvee. Maak dit dus veld vir veld heel; onbekende velde bly behoue.                */
+const OPS_K={skud:[1,.4,0],flits:[1,.4],syfers:[1,0],tril:[1,0],kwal:['outo','laag']}; // eerste waarde = verstek
+if(!SAVE.opsies||typeof SAVE.opsies!=='object'||Array.isArray(SAVE.opsies)){
+  SAVE.opsies={};
+  try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)SAVE.opsies={skud:.4,flits:.4};}catch(_){} // net die eerste keer
+}
+for(const k in OPS_K)if(!OPS_K[k].includes(SAVE.opsies[k]))SAVE.opsies[k]=OPS_K[k][0];
 let stoorFout=false; // eenmalige waarskuwing as localStorage nie werk nie (privaat modus/kwota)
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){
   if(!stoorFout){stoorFout=true;
@@ -309,6 +434,12 @@ function seenOf(){
 /* ============================== AUDIO ============================== */
 let AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC}
+// iOS gebruik ook 'interrupted' (na 'n oproep) — hervat uit enige staat behalwe loop/toe, maar nooit terwyl ons weg is nie
+function wekAC(){if(!AC||AC.state==='running'||AC.state==='closed'||document.hidden)return;
+  
+  // resume() is asinchroon: is die speler intussen weer weg, sit dadelik terug
+  try{const p=AC.resume();if(p&&p.then)p.then(()=>{if(document.hidden)slaapAC();}).catch(()=>{});}catch(_){}}
+function slaapAC(){if(AC&&AC.state==='running')try{const p=AC.suspend();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
 // ZzFXMicro v1.3.2 (Zuper Zmall Zound Zynth) deur Frank Force, MIT — genereer die monsters vir 'n klankresep.
 // Nuwe resepte kan met die ontwerper gemaak word: https://killedbyapixel.github.io/ZzFX/
 const ZZ_VOL=.3;
@@ -334,7 +465,7 @@ function zz(p){
   const nw=performance.now();
   if(nw-toneWin>60){toneWin=nw;toneN=0;}
   if(++toneN>8)return;
-  if(a.state==='suspended')a.resume();
+  wekAC();
   const s=zzfxG(...p),buf=a.createBuffer(1,s.length,44100);
   buf.getChannelData(0).set(s);
   const src=a.createBufferSource();src.buffer=buf;src.connect(a.destination);src.start();
@@ -383,7 +514,7 @@ const SND={
   pick(){zz(ZZP.pick)},
 };
 // selfoon-tasterugvoer — deel die klank se af-skakelaar; doen niks op iOS (geen vibrate)
-const buzz=ms=>{if(!SAVE.muted&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{if(!SAVE.muted&&SAVE.opsies.tril&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 
 /* ---------- MUSIEK: "Nag op Groenfontein" (ZzFXM) ---------- */
 const zzfxR=44100;
@@ -394,7 +525,7 @@ const SONG=[[[1.6,0,60,0,.05,.12,0,1.6,-6,0,0,0,0,0,0,0,0,.7,.02],[.9,.1,180,0,.
 const MUS={buf:null,src:null,gain:null,besig:false};
 function musGo(){
   if(!G||SAVE.muted||!SAVE.musiek)return;const a=ac();if(!a)return;
-  if(a.state==='suspended')a.resume();
+  wekAC();
   if(!MUS.buf){
     if(MUS.besig)return;MUS.besig=true;
     // render buite die klik-pad — neem ~2s, een keer per sessie, dan gekas
@@ -617,7 +748,8 @@ const DEATH_LINES=['Die veld is stil vanaand.','Groenfontein onthou.','Die windp
    16x16 pixelkuns, met die hand geteken as karakterkaarte. Elke letter is 'n
    palet-kleur, '.' is deursigtig. Gebak na klein canvases met load. */
 const ICON_PAL={k:'#14160e',n:'#55606f',w:'#ece5cc',s:'#8a6f3f',S:'#c2a25f',g:'#e0b64f',
-  y:'#ffe0a0',r:'#c05038',o:'#e07830',p:'#a78bda',b:'#7ec8ff',m:'#9aa07f',e:'#5b614a'};
+  y:'#ffe0a0',r:'#c05038',o:'#e07830',p:'#a78bda',b:'#7ec8ff',m:'#9aa07f',e:'#5b614a',
+  d:'#5c4a2e',R:'#8a3426',v:'#7fc95e',V:'#4a7a38'};
 const ICON_ART={
  windbuks:['................','.............kk.','............knnk','...........knnk.','..........knnk..','.........knnk...','........knnk....','.......knnk.....','......kSSk......','.....kSSk.......','....kSSsk.......','...kSssk........','..kSssk.........','..kssk..........','..kkk...........','................'],
  rewolwer:['................','................','................','..kkkkkkkkkkkk..','.knwwnnnnnnnnnk.','.knnnnnnnnnnnnk.','..kkkknnnkkkkk..','.....knnnk......','.....knnnk......','....ksnnk.......','....kssk........','...kssk.........','...kssk.........','...kkk..........','................','................'],
@@ -649,6 +781,24 @@ const ICON_ART={
  inkspat:['................','.......p........','...p...p....p...','....p.ppp..p....','.....ppppp.p....','..p.ppppppp.....','...pppppppppp...','.pppppwwpppp.p..','..ppppwwppppp...','...ppppppppp..p.','..p.pppppppp....','.....ppppp.p....','....p.ppp.......','...p...p....p...','.......p........','................'],
  papierskild:['................','..kkkkkkkkkkkk..','.kwwwwwwwwwwwwk.','.kwnnnwwwnnnwwk.','.kwwwwwwwwwwwwk.','.kwnnnnnwnnnwwk.','.kwwwwwwwwwwwwk.','.kwwwwppppwwwwk.','..kwwwppppwwwk..','..kwwwwppwwwwk..','...kwwwwwwwwk...','....kwwwwwwk....','.....kwwwwk.....','......kwwk......','.......kk.......','................'],
  bibliotekwoede:['................','......p....p....','...p..pp..pp....','...pp.ppp.ppp.p.','..pppppppppppp..','..ppppwwppwwpp..','...pppwwwwwwpp..','.kkkkkkk.kkkkkkk','kwwwwwwkkwwwwwwk','kwnnnwwkkwwnnnwk','kwwwwwwkkwwwwwwk','kwnnnwwkkwwnnnwk','kwwwwwwkkwwwwwwk','.kkwwwwkkwwwwkk.','...kkkkssskkkk..','................'],
+ // ===== KAARTE: die passiewe se prentjies, en onderaan die drie los kaarte (padkos, munt, genade) =====
+ biltong:['................','.nnnnnnnnnnnnnn.','....n......n....','...kkk....kkk...','..kRrRk..kRrRk..','..kRrRk..kRrwk..','..kRwrRk.kRrRk..','..kRrrRk.kRwRk..','..kRrwRk.kwrRk..','..kRrrRk.kRrRk..','..kwrrRk.kRrwk..','..kRrRk..kRrRk..','..kRwRk..kRwRk..','...kRk....kRk...','....k......k....','................'],
+ veldskoene:['................','................','..kkkkkk........','.kSSSSSSk.......','.kSSSSSwk.......','.kSSSSwSSk......','.kSSSSSwSSkk....','.kSSSSwSSSSSkk..','.kSSSSSSSSSSSSk.','.kssSSSSSSSSSSSk','.kssssssssssssSk','.kddddddddddddkk','.kdddkkkkkddddk.','..kkk.....kkkk..','................','................'],
+ boeretroos:['....w...w.......','.....w...w......','....w...w.......','................','.kkkkkkkkkkk....','.kdddddddddkkk..','.kbbbbbbbbbkbbk.','.kwwwwwwwwwkkkbk','.kwwwwwwwwwk.kbk','.kwwwwwwwwwk.kbk','.kwwwwwwwwwkkkbk','.kwwwwwwwwwkbbk.','.kwwwwwwwwwkkk..','.kmwwwwwwwmk....','..kkkkkkkkk.....','................'],
+ boerewors:['.....kkkkkk.....','...kkorrrrokk...','..korrrrrrrrok..','.korrrkkkkrrrok.','.krrkkorrokkrrk.','korrkorrrrokrrok','krrkorrkkrrkrrrk','krrkrrkrrkrkrrRk','krrkrrkrrrrkrrRk','korkrrrkkkkrrrRk','.krrkrrrrrrrrRk.','.korrkkkRRRRRk..','..korrrrkkkkkkk.','...kkrrrrrrrrrRk','.....kkRRRRRRRk.','.......kkkkkkk..'],
+ kakie:['................','................','.....kkkkkk.....','....kSSksSSk....','...kSSSSSSSSk...','...kSSSSSSSSk...','...kSSSSSSSsk...','...kSSSSSSSsk...','...kddddddddk...','.kkkddddddddkkk.','kSSSSSSSSSSSSSSk','kSSSSSSSSSSSSssk','.kkssssssssskkk.','...kkkkkkkkk....','................','................'],
+ magneet:['................','.kkkkk....kkkkk.','.kwwwk....kwwwk.','.kwwwk....kwwwk.','.kkkkk....kkkkk.','.krrrk....krrrk.','.krrrk....krrrk.','.krrrk....krrrk.','.krrrrk..krrrrk.','.kRrrrrkkrrrrRk.','..kRrrrrrrrrRk..','...kRrrrrrrRk...','....kkRRRRkk....','......kkkk......','................','................'],
+ kruithoring:['................','.kkk............','.kgkkkkk........','.kgwwwwwkk......','.skSwwwwwwkk....','.s.kkSwwwwwwk...','.s...kkSwwwwwk..','..s....kSwwwwk..','..s.....kSwwwwk.','...s....kSwwwwk.','...s....kkkkkkk.','....s...kgyyggk.','.....ssskgggggk.','........kkkkkkk.','.........krrrk..','.........kkkkk..'],
+ slypsteen:['.y..............','...y.kkkkkk.....','.o..knnnnnnk....','...knwwnnnnnk...','.y.knwnnnnnnk...','..oknnnkknnnk...','...knnnkknnnkkk.','...knnnnnnnnk.k.','...kennnnnnek.kk','....keeeeeek....','....kSkkkkSk....','...kSk....kSk...','...kSkkkkkkSk...','..kSssssssssSk..','..kSk......kSk..','................'],
+ geluk:['................','....kkk..kkk....','...kvvvkkvvvk...','..kvvvvvvvvvvk..','..kvvvvVVvvvvk..','..kvvvvVVvvvvk..','...kvvVvvVvvk...','...kvvVvvVvvk...','..kvvvvVVvvvvk..','..kvvvvVVvvvvk..','..kvvvvkVvvvvk..','...kvvvkVkvvk...','....kkk.kVkk....','.........kVk....','..........k.....','................'],
+ wysheid:['................','..kk........kk..','..kskkkkkkkksk..','..ksssssssssskk.','.kswwwsssswwwsk.','.kwwwwwsswwwwwk.','.kwwkkwoowwkkwk.','.kwwkkwoowwkkwk.','.kswwwsoosswwwk.','.kssssssssssssk.','.kssSsSSSSsSssk.','..ksSSsSSsSSsk..','..kssSSSSSSssk..','...ksssssssk....','....kokkokk.....','................'],
+ selfdoen:['r......rr......r','.r............r.','................','..kkkkkkkkkkkk..','.kyyskyyskyyskk.','.kySskySskySskSk','.kSSskSSskSSskSk','.kSSskSSskSSskSk','.kkkkkkkkksskkSk','.kyyyyyyyyskSSSk','.kSSSSSSSsskSSsk','..kkkkkkkkSSSsk.','r..kSSSSSSSssk.r','...krrrrrrrRk...','...krrrrrrrRk...','r...kkkkkkkk...r'],
+ poese:['................','..kkkk....kkkk..','.krrrrk..krrrrk.','krwwrrrkkrrrrrrk','krwrrrrrrwrrrrrk','krrrrrrrwwrrrrrk','krrrrrrrwwrrrrrk','kwwwwwrwrrwwwwwk','.krrrrwwrwwrrrk.','..krrrrwrwrrrk..','...krrrrrrrrk...','....krrrrrrk....','.....krrrrk.....','......krrk......','.......kk.......','................'],
+ volgendeweek:['................','...kk......kk...','..knnk....knnk..','.kknnkkkkkknnkk.','.krrrrrrrrrrrrk.','.krrrrrrrrrrrrk.','.kwwwwwwwwwwwwk.','.kwnwwwwwowwwwk.','.kwwwwwwwoowwwk.','.kwnooooooooowk.','.kwnooooooooowk.','.kwwwwwwwoowwwk.','.kwnwwwwwowwwwk.','.kwwwwwwwwwwwwk.','..kkkkkkkkkkkk..','................'],
+ hoere:['................','.........kkkkk..','........kyyyk...','.......kyyyk....','.mmm..kyyyk.....','.....kyyykkkk...','....kyyyyyyyk...','mmm..kkkgyyk....','.......kgyk.....','......kgyk......','.mmm..kgk.......','.....kgk........','.....kk..mm.....','..mm....mmmm.mm.','.mmmm..mmmmmmmmm','................'],
+ padkos:['................','.......kkkkk....','.....kkoooook...','....koyyooooSk..','....koyoooooSk..','...kooooooooSk..','...koooooooSsk..','...kooooooSsk...','...kSooooSsk....','....kSSSsk......','....kwkkk.......','...kwwk.........','.kkwwk..........','.kwwwk..........','.kwkwk..........','..k.k...........'],
+ munt:['................','................','........kkkkk...','.......kyyyyyk..','.......kgggggk..','..kkkkkkkkkkkk..','.kyyyyyksssssk..','.kgggggkgggggk..','.kkkkkkkkkkkkkk.','.ksssskyyyyyksk.','.kggggkgggggkgk.','.kkkkkkkkkkkkkk.','.kssssksssssksk.','.kggggkgggggkgk.','..kkkkkkkkkkkk..','................'],
+ genade:['................','....kkkkkkkk....','...kwwwwwwwwk...','..kwwwwwwwwwwk..','..kwwwwwwwwwwk..','..kwkkkwwkkkwk..','..kwkrkwwkrkwk..','..kwkkkwwkkkwk..','..kwwwwkkwwwwk..','...kwwwwwwwwk...','....kwkwwkwk....','....kwkwwkwk....','....kwwwwwwk....','.....kkkkkk.....','................','................'],
 };
 const ICONS={};
 for(const id in ICON_ART){
@@ -675,7 +825,9 @@ function silImg(id,px){ // donker silhoeët van 'n ikoon — voorsmakie vir onon
 
 /* ============================== CANVAS ============================== */
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-let VW=0,VH=0,DPR=1,vign=null,vignCv=null,redVign=null,darkCv=null,darkCtx=null,warmCv=null,warmCtx=null;
+let VW=0,VH=0,DPR=1,vign=null,vignCv=null,redVign=null,redVignCv=null,darkCv=null,darkCtx=null;
+// warmCv/warmCtx is weg: die ligveld het dit vervang, maar die toewysing het by elke
+// resize bly loop sonder dat enigiets dit ooit gelees het.
 let COARSE=matchMedia('(pointer:coarse)').matches; // selfoon: die pouse-knoppie is 46px — HUD-teks moet padgee (herwaardeer in resize())
 // een keer gebak: wit lig-kol wat as prent gestempel word i.p.v. 'n gradiënt per lig per raam
 const lightSpr=document.createElement('canvas');lightSpr.width=lightSpr.height=128;
@@ -839,8 +991,6 @@ function resize(){
   cv.style.width=VW+'px';cv.style.height=VH+'px';
   darkCv=document.createElement('canvas');darkCv.width=VW;darkCv.height=VH;
   darkCtx=darkCv.getContext('2d');
-  warmCv=document.createElement('canvas');warmCv.width=VW;warmCv.height=VH;
-  warmCtx=warmCv.getContext('2d');
   // ligrooster — een sel se vulling aan elke kant, anders knip 'n lig net buite
   // die skerm sy bydrae af en jy sien 'n harde rand terwyl jy stap
   lgW=Math.ceil(VW/LG)+2; lgH=Math.ceil(VH/LG)+2;
@@ -860,11 +1010,20 @@ function resize(){
   // rooi gevaar-vignet (lae-LP-pols + tref-flits) — selfde bak-patroon
   redVign=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.34,VW/2,VH/2,Math.max(VW,VH)*.72);
   redVign.addColorStop(0,'rgba(192,50,35,0)');redVign.addColorStop(1,'rgba(192,50,35,.55)');
+  // en bak dit ook — die tref-flits en die lae-LP-pols het elke raam 'n LEWENDE
+  // radiale gradiënt oor die volle skerm gevul, presies wat vignCv hierbo vermy
+  redVignCv=document.createElement('canvas');redVignCv.width=vignCv.width;redVignCv.height=vignCv.height;
+  const rc=redVignCv.getContext('2d');rc.scale(DPR,DPR);rc.fillStyle=redVign;rc.fillRect(0,0,VW,VH);
 }
 window.addEventListener('resize',resize);resize();
 
 /* ============================== FARM MAP ============================== */
-const WORLD_W=4200, WORLD_H=3200, BGS=.5;
+const WORLD_W=4200, WORLD_H=3200;
+/* BGS is die bak-skaal. .5 was 'n halwe-resolusie bak wat op 'n retina-skerm
+   4x vergroot is — die grond was 100% van elke raam en het sag en kenmerkloos
+   gelees. Lessenaar bak nou by 1 (53 MB, 2x vergroot); fone bly by .5.
+   NOOIT 2 nie — dis 215 MB. setQual() verstel dit en herbak.                   */
+let BGS=matchMedia('(pointer:coarse)').matches?.5:1;
 /* OBST/ROADS/STASIES/HOME_LIGHTS is nou `let`: setChapter() ruil hulle per hoofstuk om.
    Die waardes hieronder is hoofstuk 1 (Groenfontein) s'n en bly die verstek. */
 let OBST=[
@@ -1010,6 +1169,26 @@ function roadPath(b,pts,w,col,alpha){
   for(let i=1;i<pts.length;i++)b.lineTo(pts[i][0],pts[i][1]);
   b.stroke();b.restore();
 }
+/* Waarde-ruis teël vir die grond-grein. Die rooster wrap sodat dit tile, 2 oktawe,
+   een keer gebak. Grys — met 'overlay' gemeng gee die sone-kleur self die tint. */
+const NOISE_TILE=(function(){
+  const S=256,L=16,c=document.createElement('canvas');c.width=c.height=S;
+  const x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data;
+  let s=0x9E3779B9;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+  const g=new Float32Array(L*L);for(let i=0;i<g.length;i++)g[i]=rnd();
+  const lat=(i,j)=>g[((i%L)+L)%L+(((j%L)+L)%L)*L];
+  for(let py=0;py<S;py++)for(let px=0;px<S;px++){
+    let v=0,amp=.62,f=1;
+    for(let o=0;o<2;o++){
+      const fx=px/S*L*f,fy=py/S*L*f,i=fx|0,j=fy|0,tx=fx-i,ty=fy-j;
+      const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+      v+=amp*((lat(i,j)*(1-sx)+lat(i+1,j)*sx)*(1-sy)+(lat(i,j+1)*(1-sx)+lat(i+1,j+1)*sx)*sy);
+      amp*=.5;f*=2;
+    }
+    const q=(py*S+px)*4,k=Math.round(v*255);d[q]=d[q+1]=d[q+2]=k;d[q+3]=255;
+  }
+  x.putImageData(im,0,0);return c;
+})();
 function buildBG(){
   bg=document.createElement('canvas');
   bg.width=WORLD_W*BGS;bg.height=WORLD_H*BGS;
@@ -1188,6 +1367,74 @@ function buildBG(){
   // braaiplek
   b.fillStyle='#3a3a35';b.beginPath();b.arc(1545,1545,9,0,TAU);b.fill();
   b.strokeStyle='#77716a';b.lineWidth=3;b.beginPath();b.arc(1545,1545,12,0,TAU);b.stroke();
+  /* ---- GROND: grein, dekals, wielspore, krake ----
+     Dit was plat kleur + 520 vaal ellipse, gebak by halfskaal. Alles hier word
+     EEN keer gebak — nul raamkoste — en by BGS=1 is elke tuf en klip skerp.
+     QUAL is 'n var wat ná hierdie eerste bak geïnitialiseer word; verstek 3.     */
+  {
+    const q=(typeof QUAL==='number')?QUAL:3;
+    if(q>=2){ // grein: wêreld-geankerde ruis-oorleg — stap lees nou as spoed
+      b.save();b.globalCompositeOperation='overlay';b.globalAlpha=.20;
+      b.fillStyle=b.createPattern(NOISE_TILE,'repeat');b.fillRect(0,0,WORLD_W,WORLD_H);b.restore();
+    }
+    if(q>=1){
+      b.save();b.lineCap='round';
+      for(let cy=0;cy<ZH;cy++)for(let cx=0;cx<ZW;cx++){
+        const z=ZMAP[cx+cy*ZW], x0=cx*ZC, y0=cy*ZC;
+        const px=()=>x0+R()*ZC, py=()=>y0+R()*ZC;
+        if(z===Z_VELD||z===Z_ONDER){
+          if(R()<(z===Z_VELD?.42:.28)){ // grastuf: drie kort donker strepe
+            const x=px(),y=py();b.strokeStyle=z===Z_VELD?'#4f6238':'#3d5029';b.lineWidth=1.6;b.globalAlpha=.55;
+            for(let k=0;k<3;k++){const a=-TAU/4+rand(-.7,.7),l=rand(5,9);
+              b.beginPath();b.moveTo(x+k*2-2,y);b.lineTo(x+k*2-2+Math.cos(a)*l,y+Math.sin(a)*l);b.stroke();}
+          }
+          if(R()<.06){ // klip met 'n liggie
+            const x=px(),y=py(),r=rand(2,4.2);b.globalAlpha=.85;
+            b.fillStyle='#86826f';b.beginPath();b.ellipse(x,y,r,r*.72,R(),0,TAU);b.fill();
+            b.fillStyle='#b6b2a0';b.beginPath();b.arc(x-r*.3,y-r*.3,r*.35,0,TAU);b.fill();
+          }
+        }else if(z===Z_VORE){
+          if(R()<.55){ // kluit
+            const x=px(),y=py(),r=rand(3,6);b.globalAlpha=.5;b.fillStyle='#6f4527';
+            b.beginPath();b.ellipse(x,y,r,r*.6,rand(-.3,.3),0,TAU);b.fill();
+          }
+          if(R()<.30){ // droë kraak, 2-4 segmente
+            b.strokeStyle='#4a2e18';b.lineWidth=1.5;b.globalAlpha=.42;
+            let x=px(),y=py();b.beginPath();b.moveTo(x,y);
+            const n=2+(R()*3|0);for(let k=0;k<n;k++){x+=rand(-14,14);y+=rand(6,18);b.lineTo(x,y);}
+            b.stroke();
+          }
+        }else if(z===Z_BOORD){
+          if(R()<.5){ // blaarstrooisel onder die bome
+            b.fillStyle=R()<.5?'#7a5a2e':'#8f6a36';b.globalAlpha=.5;
+            for(let k=0;k<2;k++){b.beginPath();b.ellipse(px(),py(),rand(1.5,3),rand(1,2),R()*TAU,0,TAU);b.fill();}
+          }
+        }else if(z===Z_PAD){
+          if(R()<.08){ // los klippie op die pad
+            const x=px(),y=py(),r=rand(1.5,3);b.globalAlpha=.7;b.fillStyle='#9a927c';
+            b.beginPath();b.ellipse(x,y,r,r*.7,R(),0,TAU);b.fill();
+          }
+        }
+      }
+      b.restore();
+      // wielspore: twee dun donker lyne langs elke pad, op die segment-normale
+      b.save();b.strokeStyle='#8a6f3c';b.globalAlpha=.38;b.lineWidth=3;b.lineCap='round';b.lineJoin='round';
+      for(const r of ROADS){
+        const P=r.pts, off=r.hw*.36;
+        for(const s of [-1,1]){
+          b.beginPath();
+          for(let i=0;i<P.length;i++){
+            const a=P[Math.max(0,i-1)], c=P[Math.min(P.length-1,i+1)];
+            let nx=-(c[1]-a[1]), ny=(c[0]-a[0]); const L=Math.hypot(nx,ny)||1; nx/=L;ny/=L;
+            const x=P[i][0]+nx*off*s, y=P[i][1]+ny*off*s;
+            if(i===0)b.moveTo(x,y);else b.lineTo(x,y);
+          }
+          b.stroke();
+        }
+      }
+      b.restore();
+    }
+  }
   // soomstruike: waar twee streke ontmoet, groei ruigte. Dit breek die kaal
   // snylyne by x=3560 en y=1900 en gee elke streek 'n leesbare rand.
   for(let cy=0;cy<ZH;cy++)for(let cx=0;cx<ZW;cx++){
@@ -1558,7 +1805,8 @@ let scr='menu';   // menu | chars | skills | play | lvl | dead
 let G=null;
 const CAP=280;
 function newGame(char,plaas){
-  if(LOWFX){LOWFX=false;LG=14;fxAvg=17;resize();} // nuwe lopie begin vol kwaliteit; die wag skop weer in as die foon rérig sukkel
+  const wilQ=SAVE.opsies.kwal==='laag'?0:3;
+  if(QUAL!==wilQ){fxAvg=17;setQual(wilQ);} // LAAG (instellings) bly laag; OUTO: nuwe lopie begin vol kwaliteit; die wag skop weer in as die foon rérig sukkel
   const beginXY=KK().start;
   G={
     char, chap:CHAP, time:0, kills:0, bossKills:0, munte:0, lvl:1, xp:0, pend:0,
@@ -1582,6 +1830,7 @@ function newGame(char,plaas){
     lyke:[],            // John se lyk speel sy death-ry uit en vervaag dan
     erdT:rand(150,210), // wanneer die volgende erdvark geroep word
     hitstop:0, hurtT:0, // gevoel: baas-doodslag-stop en tref-flits
+    telaf:0, // STELSEL: aftelling na pouse — die wêreld staan stil solank dit >0 is
   };
   if(plaas)G.plaas=true; // VOOR addWeapon — anders merk die toets Louw se gereedskap as ontdek (wolk-skryf!)
   addWeapon(char.weapon);
@@ -3893,25 +4142,28 @@ function bytFX(d,z,dood){ // hond-byt: twee tandmerke teen die lyf plus opskop-s
   }
 }
 function score(){return G.kills*10+Math.floor(G.time)*5+G.bossKills*500}
-function die(){
+function die(opgegee){ // opgegee: speler het self huis toe gegaan (pouse) — tel soos 'n gewone lopie
+  G.leeg=!!opgegee&&G.time<30; // 'n half minuut is nie 'n lopie nie: munte bank, maar geen telling, rekord of telbord
   musStop();
-  SND.dead();
+  if(opgegee)SND.pick();else SND.dead();
   const sc=score();
   let isRec;
-  if(G.chap===2){isRec=sc>(SAVE.best2||0);if(isRec)SAVE.best2=sc;} // eie beste per hoofstuk
+  if(G.leeg)isRec=false;
+  else if(G.chap===2){isRec=sc>(SAVE.best2||0);if(isRec)SAVE.best2=sc;} // eie beste per hoofstuk
   else{isRec=sc>SAVE.best;if(isRec)SAVE.best=sc;}
   const cb=SAVE.charBest[G.char.id]||0;
-  if(sc>cb)SAVE.charBest[G.char.id]=sc;
+  if(!G.leeg&&sc>cb)SAVE.charBest[G.char.id]=sc;
   const earned=Math.round(G.munte);
-  SAVE.munte+=earned;SAVE.runs++;persist();
+  SAVE.munte+=earned;if(!G.leeg)SAVE.runs++;persist();
   snapClear();
   const entry={n:(SAVE.name||G.char.name),c:G.char.id,s:sc,t:Math.round(G.time),k:G.kills,d:Date.now(),p:SAVE.skillsOff?1:0};
   /* Hoofstuk 2 bly voorlopig van die WOLK-telbord af — die scores-tabel het geen
      hoofstuk-kolom nie en dorp- en plaastellings hoort nie gemeng nie. Plaaslik tel dit wel. */
-  if(G.chap===2)lbLocalAdd(entry);else lbSubmit(entry);
+  if(G.leeg);else if(G.chap===2)lbLocalAdd(entry);else lbSubmit(entry);
   const rank=(SAVE.board||[]).findIndex(x=>x.d===entry.d)+1;
   document.getElementById('dRank').textContent=rank>0?('#'+rank+' op jou telbord as '+entry.n):'';
-  document.getElementById('dFlavor').textContent=pick(DEATH_LINES);
+  document.getElementById('dTitel').textContent=opgegee?'JY HET HUIS TOE GEGAAN':'JY IS DOOD';
+  document.getElementById('dFlavor').textContent=opgegee?'Ma het in elk geval geroep vir kos.':pick(DEATH_LINES);
   document.getElementById('dTime').textContent=fmtT(G.time);
   document.getElementById('dKills').textContent=fmt(G.kills);
   document.getElementById('dScore').textContent=fmt(sc);
@@ -4017,8 +4269,8 @@ function openLevelUp(){
     else if(c.kind==='heal'){tag='<span class="tag">PADKOS</span>';nm='Padkos';ds='Genees 40 LP.';}
     else{tag='<span class="tag">MUNTE</span>';nm='Blikkie Munte';ds='+30 munte.';}
     let cicon='';
-    const cid=c.kind==='w'?c.id:(c.kind==='combo'?c.combo.id:(c.kind==='r4'?'r4':null));
-    if(cid&&ICONS[cid])cicon='<div style="display:flex;justify-content:center;margin:6px 0 -2px">'+iconImg(cid,32)+'</div>';
+    const cid=c.id||(c.kind==='combo'?c.combo.id:({heal:'padkos'}[c.kind]||c.kind)); // w/p dra id; r4, genade en munt heet soos hul ikoon
+    cicon='<div class="ikoon">'+(iconImg(cid,32)||esc(nm[0]))+'</div>';
     el.innerHTML=tag+cicon+'<h3>'+nm+'</h3>'+pips+'<p>'+ds+'</p>'+hint+'<span class="key">'+(i+1)+'</span>';
     el.onclick=()=>pickChoice(i);
     el.onkeydown=e=>{if(e.key==='Enter')pickChoice(i)};
@@ -4268,6 +4520,21 @@ function drawBrother(c,x,y,ch,o){
   c.restore();
 }
 const ZTINTS=['#7fa05a','#74a06a','#8aa055'];
+/* KWALITEITSLEER. QUAL 0 = die ou LOWFX (DPR 1, horde 180, geen gradering), 3 = alles.
+   LOWFX bly bestaan as 'n afgeleide vlag want 62 plekke lees dit; setQual is die
+   ENIGSTE plek wat dit skryf. var, om dieselfde rede as LOWFX hieronder.        */
+var QUAL=3;
+function setQual(n){
+  n=Math.max(0,Math.min(3,n|0));
+  const wasBGS=BGS;
+  QUAL=n; LOWFX=(n===0);
+  LG=LOWFX?20:14;                             // grower naglig-rooster op 'n stadige foon (lgW/lgH word in resize() hieruit bereken)
+  resize();                                   // DPR/COARSE lees LOWFX
+  BGS=(n>=3&&!COARSE)?1:.5;                   // volle-resolusie bak net op lessenaar
+  // buildStreke() doen MUUR_N=0 en ZMAP.fill(Z_VELD) — dit vee DIE PLAAS se mure uit.
+  // buildBG() lees ZMAP net; ZMAP is wereld-selle en hang nie van BGS af nie.
+  if(BGS!==wasBGS&&bg){buildBG();}
+}
 var LOWFX=false; // stadige-foon modus: sonder skadu's/auras/naggloed, CAP 180, DPR 1 (sien LOOP). var, nie let nie: resize() loop reeds by laaityd, vóór hierdie reël, en 'n let sou daar 'n TDZ-fout gooi
 function zCols(z){
   let body=ZTINTS[z.tint], dark='#3c4f2e';
@@ -4676,7 +4943,7 @@ let menuCam=0;
 // nag-liggies: vaste poel — die ou weg het 40-60 vars {x,y,r,c}-objekte per raam gemaak,
 // elke nag-sekonde duisende kortstondige objekte (deel van die gemete GC-spykers)
 const LPOOL=Array.from({length:64},()=>({x:0,y:0,r:0,c:null}));let LN=0;
-const HUDC={lvl:-1,lvlS:'',hp:-1,mhp:-1,hpS:'',tm:-1,tmS:'',sc:-1,scS:'',kil:-1,kilS:'',mun:-1,munS:''}; // HUD-etiket-kas
+const HUDC={lvl:-1,lvlS:'',hp:-1,mhp:-1,hpS:'',tm:-1,tmS:'',sc:-1,scS:'',kil:-1,kilS:'',mun:-1,munS:'',smal:null,hn:-1,hnS:'',evT:'',evK:-1,evS:''}; // HUD-etiket-kas
 function addLight(x,y,r,c){if(LN<64){const l=LPOOL[LN++];l.x=x;l.y=y;l.r=r;l.c=c;}}
 function render(){
   // 'n weggesteekte oortjie by laai gee VW/VH = 0, en dan is darkCv 0x0 — drawImage
@@ -4689,9 +4956,10 @@ function render(){
     camX=clamp(G.x-VW/2,0,Math.max(0,WORLD_W-VW));
     camY=clamp(G.y-VH/2,0,Math.max(0,WORLD_H-VH));
     // klem NA die skud, anders lees 'n ontploffing naby die grens die bakteken buite perke
-    if(G.shake>0){
-      camX=clamp(camX+rand(-G.shake,G.shake),0,Math.max(0,WORLD_W-VW));
-      camY=clamp(camY+rand(-G.shake,G.shake),0,Math.max(0,WORLD_H-VH));
+    const skud=G.shake*SAVE.opsies.skud; // die ENIGSTE plek wat die skud-instelling toepas: skryf G.shake orals gewoon
+    if(skud>0){
+      camX=clamp(camX+rand(-skud,skud),0,Math.max(0,WORLD_W-VW));
+      camY=clamp(camY+rand(-skud,skud),0,Math.max(0,WORLD_H-VH));
     }
   }else if(scr==='dieplaas'){
     const pc=plCam();camX=pc[0];camY=pc[1];   // vrye pan — geen speler om aan vas te sweis nie
@@ -4705,7 +4973,7 @@ function render(){
   // Rond na 'n VEELVOUD VAN 2 af, nie na 1 nie. Die bak word by camX*BGS (BGS=.5)
   // gemonster, so 'n onewe camX land op 'n halwe teksel en die bilineêre fase flip
   // elke tweede wêreldpixel — dit is die res van die stapflikker wat oorgebly het.
-  camX=Math.round(camX/2)*2;camY=Math.round(camY/2)*2;
+  { const rq=BGS<1?2:1; camX=Math.round(camX/rq)*rq;camY=Math.round(camY/rq)*rq; } // by BGS=1 is 'n heelgetal reeds 'n heel teksel
   ctx.drawImage(bg,camX*BGS,camY*BGS,VW*BGS,VH*BGS,0,0,VW,VH);
   if(!G){
     if(scr==='dieplaas'){          // BOU-modus: wêreld + strukture + spook, geen entiteite
@@ -5440,29 +5708,35 @@ function render(){
   ctx.textAlign='center';
   ctx.font='17px VT323, monospace';
   for(const d of G.dnums){
-    if(d.crit)continue;
+    if(d.crit||(!SAVE.opsies.syfers&&skadeSyfer(d)))continue;
     ctx.globalAlpha=Math.min(1,d.t*2.5);
     ctx.fillStyle=d.hurt?'#ff6a4a':d.heal?'#7fc95e':'#f5edd0';
     ctx.fillText(d.v,d.x,d.y);
   }
   ctx.font='23px VT323, monospace';
   for(const d of G.dnums){
-    if(!d.crit)continue;
+    if(!d.crit||(!SAVE.opsies.syfers&&skadeSyfer(d)))continue;
     ctx.globalAlpha=Math.min(1,d.t*2.5);
     ctx.fillStyle='#f7d060';
     ctx.fillText(d.v,d.x,d.y);
   }
   ctx.globalAlpha=1;
+  // BEHEER: LP-balkie onder die broer sodra hy seer het — jou oe is reeds daar, nie in die hoek nie
+  if(!G.plaas&&G.dying==null&&G.hp<G.maxhp-.5){
+    ctx.fillStyle='#0a0e07';ctx.fillRect(G.x-21,G.y+25,42,7);
+    ctx.fillStyle='#4a2018';ctx.fillRect(G.x-20,G.y+26,40,5);
+    ctx.fillStyle='#e0523a';ctx.fillRect(G.x-20,G.y+26,40*clamp(G.hp/G.maxhp,0,1),5);
+  }
   ctx.restore();
   // nag: donkerte met lanternlig
   lgOn=false;
   if(na>.01){
     const dc=darkCtx;
-    dc.globalCompositeOperation='source-over';
-    if(window.D2){const n=nightRGB();dc.fillStyle='rgb('+n[0]+','+n[1]+','+n[2]+')';}
-    else dc.fillStyle='#05070d';
-    dc.fillRect(0,0,VW,VH);
-    dc.globalCompositeOperation='destination-out';
+    if(!window.D2){ // die ou laken-pad; onder D2 word darkCv nooit geblit nie, so moenie hom vul nie
+      dc.globalCompositeOperation='source-over';
+      dc.fillStyle='#05070d';dc.fillRect(0,0,VW,VH);
+      dc.globalCompositeOperation='destination-out';
+    }
     const now=performance.now();
     const flick=Math.sin(now/90)*8+Math.sin(now/37)*5;
     LN=0;addLight(G.x,G.y,(G.power?330:255)+flick,L_LANTERN);
@@ -5593,23 +5867,36 @@ function render(){
   }
   ctx.drawImage(vignCv,0,0,VW,VH);
   if(G&&G.hurtT>0&&G.dying==null&&!G.plaas){ // tref-flits: een rooi asem oor die rand
-    ctx.globalAlpha=G.hurtT/.28*.45;ctx.fillStyle=redVign;ctx.fillRect(0,0,VW,VH);ctx.globalAlpha=1;
+    ctx.globalAlpha=G.hurtT/.28*.45*SAVE.opsies.flits;ctx.drawImage(redVignCv,0,0,VW,VH);ctx.globalAlpha=1;
   }
   if(G&&G.dying!=null){ // doodsverdowwing: die wêreld dim om die vallende broer — die doodskerm land op 'n reeds-donker verhoog
     const dk=Math.min(1,(1.15-G.dying)/1.15);
     ctx.fillStyle='rgba(5,8,16,'+(dk*.6).toFixed(2)+')';ctx.fillRect(0,0,VW,VH);
   }
   drawHUD();
+  tekenTelaf();
 }
+/* ---- STELSEL: aftelling + skadesyfer-hek ---- */
+function tekenTelaf(){ // 3·2·1 onder die speler, los van die HUD bo en die banier op VH*.3
+  if(!G||!(G.telaf>0)||scr!=='play')return;
+  const n=Math.min(3,Math.ceil(G.telaf*2)),y=VH/2+104;
+  ctx.textAlign='center';ctx.font='48px "Press Start 2P", monospace';
+  ctx.fillStyle='#000';ctx.fillText(n,VW/2+4,y+4);
+  ctx.fillStyle='#e0b64f';ctx.fillText(n,VW/2,y);
+}
+// 'n kaal getal op 'n vyand; eie skade, genesing en woorde (BLOK, WOEF!) bly altyd sigbaar
+function skadeSyfer(d){if(d.hurt||d.heal)return false;const c=d.v.charCodeAt(0);return c>47&&c<58;}
 function drawHUD(){
   if(G&&G.plaas){drawPlaasHUD();return;}   // die toets het sy eie, kleiner HUD
   const pad=10, hudNow=performance.now();
+  const smal=VW<560; // regop foon: geen lopende telling, smaller LP-balk, baas-blok laer af
+  if(HUDC.smal!==smal){HUDC.smal=smal;HUDC.sc=HUDC.kil=HUDC.mun=-1;} // etikette verskil per uitleg
   // lae-LP-polsslag: gevaar moet lees sonder om na die klein balk te kyk
   if(G.dying==null){
     const hf=G.hp/G.maxhp;
     if(hf<.3){
-      ctx.globalAlpha=(1-hf/.3)*.4*(.6+.4*Math.sin(hudNow/(hf<.15?110:230)));
-      ctx.fillStyle=redVign;ctx.fillRect(0,0,VW,VH);ctx.globalAlpha=1;
+      ctx.globalAlpha=SAVE.opsies.flits*(1-hf/.3)*.4*(.6+.4*Math.sin(hudNow/(hf<.15?110:230)));
+      ctx.drawImage(redVignCv,0,0,VW,VH);ctx.globalAlpha=1;
     }
   }
   // teks-strings net herbou wanneer die getal verander — fmt() doen toLocaleString+regex per oproep
@@ -5618,18 +5905,17 @@ function drawHUD(){
   if(HUDC.hp!==hpI||HUDC.mhp!==G.maxhp){HUDC.hp=hpI;HUDC.mhp=G.maxhp;HUDC.hpS=hpI+'/'+G.maxhp;}
   const tmI=Math.floor(G.time);
   if(HUDC.tm!==tmI){HUDC.tm=tmI;HUDC.tmS=fmtT(G.time);}
-  const scI=score();
-  if(HUDC.sc!==scI){HUDC.sc=scI;HUDC.scS='Telling '+fmt(scI);}
-  if(HUDC.kil!==G.kills){HUDC.kil=G.kills;HUDC.kilS='Dooies '+fmt(G.kills);}
+  if(!smal){const scI=score();if(HUDC.sc!==scI){HUDC.sc=scI;HUDC.scS='Telling '+fmt(scI);}}
+  if(HUDC.kil!==G.kills){HUDC.kil=G.kills;HUDC.kilS=(smal?'':'Dooies ')+fmt(G.kills);}
   const munI=Math.floor(G.munte);
-  if(HUDC.mun!==munI){HUDC.mun=munI;HUDC.munS='Munte '+fmt(munI);}
+  if(HUDC.mun!==munI){HUDC.mun=munI;HUDC.munS=(smal?'':'Munte ')+fmt(munI);}
   // XP-balk
   ctx.fillStyle='rgba(10,14,7,.75)';ctx.fillRect(0,0,VW,14);
   ctx.fillStyle='#e0b64f';ctx.fillRect(0,2,VW*clamp(G.xp/xpNeed(G.lvl),0,1),10);
   ctx.font='19px VT323, monospace';ctx.textAlign='left';
   ctx.fillStyle='#ece5cc';ctx.fillText(HUDC.lvlS,pad,32);
   // LP — met 'n Brotato-agtige spook-strook: groot houe wys as 'n bleek stuk wat wegdreineer
-  const hw=170;
+  const hw=smal?Math.min(170,Math.round(VW*.36)):170;
   G.hpGhost=(G.hpGhost==null||G.hpGhost<G.hp)?G.hp:G.hpGhost+(G.hp-G.hpGhost)*.06;
   ctx.fillStyle='rgba(10,14,7,.75)';ctx.fillRect(pad,40,hw,18);
   const hpW=(hw-4)*clamp(G.hp/G.maxhp,0,1), ghW=(hw-4)*clamp(G.hpGhost/G.maxhp,0,1);
@@ -5639,14 +5925,26 @@ function drawHUD(){
   ctx.fillStyle='#ece5cc';ctx.fillText(HUDC.hpS,pad+hw/2,54);
   ctx.textAlign='left';ctx.font='19px VT323, monospace';
   // tyd
-  ctx.textAlign='center';ctx.font='34px VT323, monospace';
-  ctx.fillStyle='#ece5cc';ctx.fillText(HUDC.tmS,VW/2,44);
+  ctx.textAlign='center';ctx.font=smal?'30px VT323, monospace':'34px VT323, monospace';
+  ctx.fillStyle='#ece5cc';ctx.fillText(HUDC.tmS,VW/2,smal?40:44);
   // telling regs — op selfone skuif alles links verby die 46px pouse-knoppie
   const rOff=COARSE?48:0;
-  ctx.textAlign='right';ctx.font='21px VT323, monospace';
-  ctx.fillStyle='#e0b64f';ctx.fillText(HUDC.scS,VW-pad-(COARSE?48:34),32);
-  ctx.fillStyle='#9aa07f';ctx.fillText(HUDC.kilS,VW-pad-rOff,52);
-  ctx.fillStyle='#e0b64f';ctx.fillText(HUDC.munS,VW-pad-rOff,72);
+  ctx.textAlign='right';
+  if(smal){ // net getalle met 'n kopbeentjie/munt — self geteken, want ☠ word op party fone 'n emoji
+    const rx=VW-(COARSE?66:48);
+    ctx.font='19px VT323, monospace';
+    ctx.fillStyle='#c9cdb2';ctx.fillText(HUDC.kilS,rx-18,32);
+    ctx.fillRect(rx-13,20,12,8);ctx.fillRect(rx-11,28,8,4);
+    ctx.fillStyle='#14180e';ctx.fillRect(rx-11,23,3,3);ctx.fillRect(rx-6,23,3,3);ctx.fillRect(rx-8,29,1,3);ctx.fillRect(rx-6,29,1,3);
+    ctx.fillStyle='#e0b64f';ctx.fillText(HUDC.munS,rx-18,52);
+    ctx.beginPath();ctx.arc(rx-7,46,6,0,TAU);ctx.fill();
+    ctx.fillStyle='#8a6a24';ctx.fillRect(rx-8,43,2,6);
+  }else{
+    ctx.font='21px VT323, monospace';
+    ctx.fillStyle='#e0b64f';ctx.fillText(HUDC.scS,VW-pad-(COARSE?48:34),32);
+    ctx.fillStyle='#9aa07f';ctx.fillText(HUDC.kilS,VW-pad-rOff,52);
+    ctx.fillStyle='#e0b64f';ctx.fillText(HUDC.munS,VW-pad-rOff,72);
+  }
   // wapen-ikone — vou op na 'n tweede ry as die kit die skermrand sou oorloop (vol kit = 14 ikone)
   let ix=pad;
   let iy=VH-46;
@@ -5687,7 +5985,7 @@ function drawHUD(){
     ctx.fillStyle='rgba(10,14,7,.75)';ctx.fillRect(ix,iy,34,34);
     ctx.strokeStyle=uniq?'#e07830':'#5c4a2e';ctx.lineWidth=2;ctx.strokeRect(ix,iy,34,34);
     ctx.fillStyle=uniq?'#e07830':'#9aa07f';ctx.textAlign='center';
-    ctx.fillText(PASSIVES[id].name[0],ix+17,iy+22);
+    if(ICONS[id])drawIcon(ctx,ICONS[id],ix+1,iy+1,32);else ctx.fillText(PASSIVES[id].name[0],ix+17,iy+22);
     for(let k=0;k<G.passives[id];k++)ctx.fillRect(ix+3+k*6,iy+29,4,3);
     ix+=40;
   }
@@ -5700,32 +5998,42 @@ function drawHUD(){
     if(z.type==='boss'){const q=dist2(z.x,z.y,G.x,G.y);if(q<bq){bq=q;boss=z;}}
     else if(z.type==='hoed'){hs+=z.hp;hm+=z.maxhp;hn++;const q=dist2(z.x,z.y,G.x,G.y);if(q<hq){hq=q;hNear=z;}}
   }
+  if(hn&&HUDC.hn!==hn){HUDC.hn=hn;HUDC.hnS='DIE KLOMP ('+hn+')';}
   if(boss){
     bossLabel=boss.variant==='alicia'?'ALICIA':boss.variant==='jan'?'JAN'
       :boss.variant===VRIEND.id?VRIEND.naam:'SKAAP RAM';
     bossHp=boss.hp;bossMax=boss.maxhp;
-  }else if(hn){bossLabel='DIE KLOMP ('+hn+')';bossHp=hs;bossMax=hm;}
+  }else if(hn){bossLabel=HUDC.hnS;bossHp=hs;bossMax=hm;}
+  // die hele baas-blok (naam, balk, Jan, Klomp) hang aan bY: op 'n smal skerm onder die LP/munte, met die naam BO die balk
+  const bY=smal?82:58;
   if(bossLabel){
-    const bw=Math.min(420,VW-80);
-    ctx.fillStyle='rgba(10,14,7,.8)';ctx.fillRect(VW/2-bw/2,58,bw,14);
-    ctx.fillStyle='#c05038';ctx.fillRect(VW/2-bw/2+2,60,(bw-4)*clamp(bossHp/bossMax,0,1),10);
+    const bw=smal?VW-80:Math.min(420,VW-320); // liggende klein foon: bly tussen die LP-balk en die munte
+    ctx.fillStyle='rgba(10,14,7,.8)';ctx.fillRect(VW/2-bw/2,bY,bw,14);
+    ctx.fillStyle='#c05038';ctx.fillRect(VW/2-bw/2+2,bY+2,(bw-4)*clamp(bossHp/bossMax,0,1),10);
     ctx.textAlign='center';ctx.font='17px VT323, monospace';
-    ctx.fillStyle='#ece5cc';ctx.fillText(bossLabel,VW/2,84);
+    ctx.fillStyle='#ece5cc';ctx.fillText(bossLabel,VW/2,smal?bY-4:bY+26);
   }
-  let hudY=88;
+  const jY=smal?bY+27:bY+42;
+  let hudY=smal?bY+18:bY+30;
   if(G.janOn){ // Jan se ±25%-krag was heeltemal onsigbaar solank hy leef
-    ctx.textAlign='center';ctx.font='15px VT323, monospace';ctx.fillStyle='#9aa07f';
-    ctx.fillText((G.char.id==='pa'||G.char.id==='louw')?'-25% KRAG (JAN)':'+25% KRAG (JAN)',VW/2,100);
-    hudY=106;
+    ctx.textAlign='center';ctx.font='15px VT323, monospace';ctx.fillStyle='#d3d8b8';
+    ctx.fillText((G.char.id==='pa'||G.char.id==='louw')?'-25% KRAG (JAN)':'+25% KRAG (JAN)',VW/2,jY);
+    hudY=jY+6;
   }
   if(boss&&hn){ // albei leef: die Klomp kry 'n tweede, kleiner balk onder die baas s'n
     const bw2=Math.min(320,VW-120);
     ctx.fillStyle='rgba(10,14,7,.8)';ctx.fillRect(VW/2-bw2/2,hudY,bw2,10);
     ctx.fillStyle='#c05038';ctx.fillRect(VW/2-bw2/2+2,hudY+2,(bw2-4)*clamp(hs/hm,0,1),6);
     ctx.textAlign='center';ctx.font='15px VT323, monospace';
-    ctx.fillStyle='#ece5cc';ctx.fillText('DIE KLOMP ('+hn+')',VW/2,hudY+24);
+    ctx.fillStyle='#ece5cc';ctx.fillText(HUDC.hnS,VW/2,hudY+(smal?22:24));
   }
   // baas-pyl: wys waarheen as die baas van die skerm af is; sonder 'n baas wys hy die naaste hoed
+  // rand-pyle bly in 'n raam: onder die HUD-blok bo, en bokant die ikoon-rye onder (etiket hang 24px onder die pyl)
+  const ikRye=Math.ceil((G.weapons.length+pKeys.length)/(Math.floor((VW-60)/40)+1));
+  const blokO=boss&&hn?hudY+24:G.janOn?jY:bossLabel?bY+26:0; // onderkant van die baas-blok
+  const pBo=Math.min(VH/2-20,Math.max(110,blokO+22)); // net die HOOGTE word geklem, sodat die pyl steeds teen die skermrand sit
+  const pOnder=Math.max(VH/2+20,VH-Math.max(100,40+ikRye*40));
+  let bpX=-999,bpY=-999; // waar die baas-pyl staan, sodat die gebeurtenis-pyl nie bo-op hom land nie
   const arrowT=boss||hNear;
   if(arrowT){
     const cX=clamp(G.x-VW/2,0,Math.max(0,WORLD_W-VW)),cY=clamp(G.y-VH/2,0,Math.max(0,WORLD_H-VH));
@@ -5733,7 +6041,8 @@ function drawHUD(){
     if(bx<-20||bx>VW+20||by<-20||by>VH+20){
       const vx=bx-VW/2,vy=by-VH/2;
       const k=Math.min((VW/2-56)/Math.abs(vx||1),(VH/2-56)/Math.abs(vy||1));
-      const ax=VW/2+vx*k,ay=VH/2+vy*k,ang=Math.atan2(vy,vx);
+      const ax=VW/2+vx*k,ay=clamp(VH/2+vy*k,pBo,pOnder),ang=Math.atan2(vy,vx);
+      bpX=ax;bpY=ay;
       ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);
       ctx.globalAlpha=.55+Math.sin(performance.now()/200)*.3;
       ctx.fillStyle='#c05038';
@@ -5750,15 +6059,20 @@ function drawHUD(){
     if(ex<30||ex>VW-30||ey<70||ey>VH-30){
       const vx=ex-VW/2,vy=ey-VH/2;
       const k=Math.min((VW/2-56)/Math.abs(vx||1),(VH/2-56)/Math.abs(vy||1));
-      const ax=VW/2+vx*k,ay=VH/2+vy*k,ang=Math.atan2(vy,vx);
+      const ax=VW/2+vx*k,ang=Math.atan2(vy,vx);
+      let ay=clamp(VH/2+vy*k,pBo,pOnder);
+      if(Math.abs(ax-bpX)<90&&Math.abs(ay-bpY)<46)ay=bpY+(bpY>VH/2?-46:46);
       ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);
       ctx.globalAlpha=.6+Math.sin(performance.now()/160)*.3;
       ctx.fillStyle=G.event.type==='krag'?'#ff5030':G.event.type==='lettie'?'#e58fd0':G.event.type==='melk'?'#f2ead0':'#e0b64f';
       ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();
       ctx.restore();ctx.globalAlpha=1;
       ctx.textAlign='center';ctx.font='15px VT323, monospace';
-      ctx.fillStyle='#ece5cc';
-      ctx.fillText(G.event.type==='krag'?'KRAG':G.event.type==='lettie'?'LETTIE':G.event.type==='melk'?'MELK':'HEK',ax,ay+24);
+      const evS=Math.max(0,Math.ceil(G.event.t)); // tyd oor — teks net herbou wanneer die sekonde draai
+      if(HUDC.evK!==evS||HUDC.evT!==G.event.type){HUDC.evK=evS;HUDC.evT=G.event.type;
+        HUDC.evS=(G.event.type==='krag'?'KRAG':G.event.type==='lettie'?'LETTIE':G.event.type==='melk'?'MELK':'HEK')+' '+evS+'s';}
+      ctx.fillStyle=G.event.t<6?'#ff5030':'#ece5cc';
+      ctx.fillText(HUDC.evS,ax,ay+24);
     }
   }
   // banier — krimp om te pas: lang banier by 16px Press Start 2P loop op 'n 375px-foon oor albei rande
@@ -5771,8 +6085,9 @@ function drawHUD(){
       const fs=Math.max(9,Math.floor(16*(VW-24)/bwid));
       ctx.font=fs+'px "Press Start 2P", monospace';
     }
-    ctx.fillStyle='#000';ctx.fillText(G.banner.text,VW/2+3,VH*.3+3);
-    ctx.fillStyle='#e0b64f';ctx.fillText(G.banner.text,VW/2,VH*.3);
+    const bnY=Math.max(VH*.3,blokO+28); // liggende foon: nie bo-oor die Klomp-etiket nie
+    ctx.fillStyle='#000';ctx.fillText(G.banner.text,VW/2+3,bnY+3);
+    ctx.fillStyle='#e0b64f';ctx.fillText(G.banner.text,VW/2,bnY);
     ctx.globalAlpha=1;
   }
   // joystick
@@ -6341,9 +6656,10 @@ function plPointerUp(e){
 }
 
 /* ============================== UI / SCREENS ============================== */
-const SCREENS={menu:'scrMenu',chaps:'scrChaps',chars:'scrChars',skills:'scrSkills',lvl:'scrLvl',dead:'scrDead',board:'scrBoard',name:'scrName',pause:'scrPause',gids:'scrGids',kanon:'scrKanon'};
+const SCREENS={menu:'scrMenu',chaps:'scrChaps',chars:'scrChars',skills:'scrSkills',lvl:'scrLvl',dead:'scrDead',board:'scrBoard',name:'scrName',pause:'scrPause',gids:'scrGids',kanon:'scrKanon',opsies:'scrOpsies'};
 let screenAt=0;
 function show(name){
+  seker(false); // elke skermwissel ontwapen die huis-toe-knop
   scr=name;screenAt=performance.now();
   const q=document.getElementById('bQuit');if(q)q.style.display=name==='play'?'block':'none';
   for(const k in SCREENS)document.getElementById(SCREENS[k]).classList.toggle('on',k===name);
@@ -6352,7 +6668,6 @@ function refreshMenu(){
   document.getElementById('mBest').textContent=fmt(SAVE.best);
   document.getElementById('mMunte').textContent=fmt(SAVE.munte);
   document.getElementById('bToggleSkills').textContent='Vaardighede: '+(SAVE.skillsOff?'AF':'AAN');
-  document.getElementById('bToggleMus').textContent='Musiek: '+(SAVE.musiek?'AAN':'AF');
 }
 /* ============================== TELBORD ============================== */
 const SB_URL='https://zltdgmxlymlytlnkxjuy.supabase.co';
@@ -6418,19 +6733,25 @@ async function unlocksPush(){
       body:JSON.stringify({naam,seen:seenOf(),opgedateer:new Date().toISOString()})});
   }catch(_){}
 }
-async function lbFetch(){ // net die tellings-GET — gedeel deur boot én die Telbord-knoppie (Kanontjie-presedent)
+const LB_KOL='select=naam,karakter,telling,tyd,dooies,puur,geskep&order=telling.desc';
+function lbRy(n,c,s,t,k,p,d){ // een skoon ry, of dit nou van die wolk of van hierdie toestel af kom
+  const num=(v,hi)=>{v=Number(v);return Number.isFinite(v)?clamp(v,0,hi):0;};
+  return {n:String(n==null?'?':n).slice(0,16),
+    c:Object.prototype.hasOwnProperty.call(CHAR_LETTER,c)?c:'?',
+    s:num(s,9e9),t:num(t,9e6),k:num(k,9e7),p:p?1:0,d:num(d,9e15)};
+}
+async function lbLees(q){ // LEES net; gooi by enige fout. 9 s-perk sodat 'n dooie sein nie vir ewig hang nie
+  const ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),9000);
   try{
-    const r=await fetch(SB_URL+'/rest/v1/scores?select=naam,karakter,telling,tyd,dooies,puur&order=telling.desc&limit=25',{headers:SB_H});
-    if(r.ok){
-      const rows=await r.json();
-      const num=(v,hi)=>{v=Number(v);return Number.isFinite(v)?clamp(v,0,hi):0;};
-      LB.scores=(Array.isArray(rows)?rows:[]).map(x=>({
-        n:String(x.naam==null?'?':x.naam).slice(0,16),
-        c:Object.prototype.hasOwnProperty.call(CHAR_LETTER,x.karakter)?x.karakter:'?',
-        s:num(x.telling,9e9),t:num(x.tyd,9e6),k:num(x.dooies,9e7),p:x.puur?1:0}));
-      lbShared=true;lbWritable=true;
-    }
-  }catch(e){}
+    const r=await fetch(SB_URL+'/rest/v1/scores?'+LB_KOL+q,ac?{headers:SB_H,signal:ac.signal}:{headers:SB_H});
+    if(!r.ok)throw new Error('telbord '+r.status);
+    const rows=await r.json();
+    return (Array.isArray(rows)?rows:[]).filter(x=>x&&typeof x==='object')
+      .map(x=>lbRy(x.naam,x.karakter,x.telling,x.tyd,x.dooies,x.puur,Date.parse(x.geskep)));
+  }finally{clearTimeout(tm);}
+}
+async function lbFetch(){ // die klein top-25 by boot; die Telbord-knoppie haal die hele muur (muurHaal)
+  try{LB.scores=await lbLees('&limit=25');lbShared=true;lbWritable=true;}catch(e){}
 }
 async function lbInit(){
   unlocksPull();
@@ -6481,49 +6802,147 @@ async function lbSubmit(e){
   const q=pendLees();q.push(e);pendSkryf(q);
   lbFlush();
 }
+/* ---- FAMILIEMUUR: vier oortjies, alles op die foon uitgewerk uit LEES-navrae ---- */
+const MUUR_MAX=1000, MUUR_VARS=60000;
+// ry: alle rye (hoogste eerste) · onl: rye sedert verlede Maandag, net gehaal as ry vol is · kap: daar is meer rye as wat ons lees
+let MUUR={ry:null,onl:null,kap:false,ts:0,runs:-1,wag:false,fout:false,besig:null}, lbTab='beste';
+function weekBegin(ts,skuif){ // Maandag 00:00 plaaslike tyd; skuif in weke
+  const d=new Date(ts);
+  return +new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7+7*(skuif||0));
+}
+function muurHaal(){
+  if(MUUR.besig)return MUUR.besig;
+  // 'n nuwe lopie, of een wat nog in die tou was, maak die kas oud: jou vars telling moet dadelik wys
+  if(MUUR.ry&&!MUUR.fout&&!MUUR.wag&&MUUR.runs===SAVE.runs&&Math.abs(Date.now()-MUUR.ts)<MUUR_VARS)return Promise.resolve();
+  const runs=SAVE.runs,wag=pendLees().length>0;
+  return MUUR.besig=(async()=>{
+    try{
+      const ry=await lbLees('&limit='+MUUR_MAX),kap=ry.length>=MUUR_MAX;
+      const onl=kap?await lbLees('&geskep=gte.'+new Date(weekBegin(Date.now(),-1)).toISOString()+'&limit='+MUUR_MAX):null;
+      Object.assign(MUUR,{ry,onl,kap,ts:Date.now(),runs,wag,fout:false});
+      LB.scores=ry.slice(0,25);lbShared=true;lbWritable=true;
+    }catch(_){MUUR.fout=true;}
+    MUUR.besig=null;
+  })();
+}
+const muurSleutel=n=>{n=String(n==null?'':n);if(n.normalize)n=n.normalize('NFC');return n.trim().replace(/\s+/g,' ').toLowerCase()||'?';};
+const muurSort=ry=>ry.sort((a,b)=>b.s-a.s||(a.d||9e15)-(b.d||9e15)); // gelykop: wie dit eerste gedoen het, hou die plek
+function muurData(){ // {ry,onl,kap,bron}: die beste rye wat ons nou het, plus wat nog in die tou wag
+  const plaaslik=q=>(Array.isArray(q)?q:[]).filter(e=>e&&typeof e==='object').map(e=>lbRy(e.n,e.c,e.s,e.t,e.k,e.p,e.d));
+  let ry,kap=false,bron='wolk';
+  if(MUUR.ry){ry=MUUR.ry.slice();kap=MUUR.kap;}
+  else if(lbShared&&LB.scores.length){ry=plaaslik(LB.scores);kap=ry.length>=25;}
+  else{ry=plaaslik(SAVE.board);bron='toestel';}
+  const onl=MUUR.ry&&MUUR.onl?MUUR.onl.slice():null;
+  const id=e=>[muurSleutel(e.n),e.c,e.s,e.t,e.k].join('|');
+  for(const lys of onl?[ry,onl]:[ry]){
+    const het=new Set(lys.map(id));
+    for(const e of plaaslik(pendLees()))if(!het.has(id(e))){e.wag=1;lys.push(e);}
+    muurSort(lys);
+  }
+  return {ry,onl:onl||ry,kap,bron};
+}
+function muurSpelers(ry){ // sleutel → {k,n,best,lank,tel,veg}; ry is reeds hoogste-eerste
+  const m=new Map();
+  for(const e of ry){
+    const k=muurSleutel(e.n);let p=m.get(k);
+    if(!p)m.set(k,p={k,n:'',best:e,lank:0,tel:0,veg:'?',sp:new Map(),vg:new Map()});
+    p.tel++;if(e.t>p.lank)p.lank=e.t;
+    const s=e.n.trim()||'?';p.sp.set(s,(p.sp.get(s)||0)+1);
+    if(e.c!=='?')p.vg.set(e.c,(p.vg.get(e.c)||0)+1);
+  }
+  const meeste=(mp,v)=>{let b=0;mp.forEach((n,x)=>{if(n>b){b=n;v=x;}});return v;};
+  m.forEach(p=>{p.n=meeste(p.sp,'?');p.veg=meeste(p.vg,'?');});
+  return m;
+}
 function renderBoard(){
   const plEl=document.getElementById('plName');
   if(document.activeElement!==plEl)plEl.value=SAVE.name||''; // moenie die wyser spring terwyl iemand tik nie (die vars-haal herteken die bord)
+  document.querySelectorAll('#lbTabs .fm-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===lbTab)));
+  const nou=Date.now(),D=muurData(),ek=(SAVE.name||'').trim()?muurSleutel(SAVE.name):null;
+  const uurmin=ts=>{const d=new Date(ts);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};
   document.getElementById('lbStatus').textContent=
-    lbShared?'Gedeelde familie-bord — lewendig vir almal, oral.'
-    :'Bord is tans vanlyn — tellings wag en pos outomaties later.';
-  const box=document.getElementById('lbList');box.innerHTML='';
-  const mkspan=(cls,txt,style)=>{const s=document.createElement('span');s.className=cls;if(style)s.style.cssText=style;s.textContent=txt;return s;};
-  const row=(medal,e)=>{
-    const d=document.createElement('div');d.className='skill-row';
-    d.appendChild(mkspan('nm',medal,'min-width:30px'));
-    d.appendChild(charHead(e.c));
-    // naam word as teks gebou (geen HTML), so ’n kwaai naam kan niks injekteer nie
-    const nm=mkspan('nm','','flex:1;min-width:0');
-    nm.appendChild(document.createTextNode(String(e.n==null?'?':e.n).slice(0,16)));
-    if(CHAR_NAME[e.c])nm.appendChild(mkspan('',' · '+CHAR_NAME[e.c],'color:#6d7358'));
-    if(e.p)nm.appendChild(mkspan('',' ★','color:#7fc95e'));
-    d.appendChild(nm);
-    d.appendChild(mkspan('ds',fmtT(e.t||0),'flex:0;min-width:52px'));
-    d.appendChild(mkspan('nm',fmt(e.s),'color:var(--gold);min-width:76px;text-align:right'));
-    box.appendChild(d);
+    MUUR.besig?'Haal gou die jongste tellings…'
+    :D.bron==='toestel'?'Vanlyn. Net hierdie toestel se tellings; nuwes pos later vanself.'
+    :MUUR.fout?'Vanlyn. Dis die bord soos '+(MUUR.ts?'om '+uurmin(MUUR.ts):'laas gesien')+'; nuwe tellings pos later vanself.'
+    :'Lewendig en gedeel met die hele familie.';
+  const box=document.getElementById('lbList');box.textContent='';
+  // name word altyd as teks gebou (geen HTML), so ’n kwaai naam kan niks injekteer nie
+  const el=(cls,txt,ouer)=>{const s=document.createElement('div');s.className=cls;if(txt!=null)s.textContent=txt;if(ouer)ouer.appendChild(s);return s;};
+  const kop=(txt,groot)=>{const d=el('fm-kop',null,box);if(groot){const b=document.createElement('b');b.textContent=groot;d.appendChild(b);}d.appendChild(document.createTextNode(txt));return d;};
+  const ry=(plek,cid,naam,ster,sub,punte,myne,voor)=>{
+    const d=el('fm-ry'+(myne?' ek':''),null,box);
+    if(plek!=null)el('fm-pl',plek,d);
+    d.appendChild(charHead(cid));
+    const mid=el('fm-mid',null,d),nm=el('fm-nm',null,mid);
+    if(voor){const v=document.createElement('span');v.textContent=voor;nm.appendChild(v);}
+    nm.appendChild(document.createTextNode(naam));
+    if(ster){const i=document.createElement('i');i.textContent=' ★';nm.appendChild(i);}
+    if(sub)el('fm-sub',sub,mid);
+    if(punte!=null)el('fm-pt',fmt(punte),d);
   };
-  const meds=['🥇','🥈','🥉'];
-  if(lbShared&&LB.scores.length){
-    LB.scores.slice(0,10).forEach((e,i)=>row(meds[i]||(i+1)+'.',e));
-  }
-  if(SAVE.board&&SAVE.board.length){
-    const h=document.createElement('div');
-    h.style.cssText='font-size:16px;color:#6d7358;margin-top:10px';
-    h.textContent='— op hierdie toestel —';
-    box.appendChild(h);
-    SAVE.board.slice(0,5).forEach((e,i)=>row((i+1)+'.',e));
-  }
-  if(!LB.scores.length&&!(SAVE.board&&SAVE.board.length)){
-    const d=document.createElement('div');d.className='hint';
-    d.textContent='Nog geen tellings nie. Gaan maak die plaas trots.';
-    box.appendChild(d);
+  const meds=['🥇','🥈','🥉'],plek=i=>meds[i]||(i+1)+'.';
+  const veg=c=>CHAR_NAME[c]||'Vreemdeling';
+  const wag=e=>e.wag?' · wag nog vir sein':'';
+  const spelers=muurSpelers(D.ry),lys=[...spelers.values()],WYS=30; // perk op DOM-rye
+  const leeg='Nog geen tellings nie. Gaan maak die plaas trots.';
+  if(lbTab==='vegter'){
+    for(const c in CHAR_NAME){
+      let e=D.ry.find(x=>x.c===c),hier=false;
+      // die wolk ken dalk nie elke vegter nie: val terug op dié toestel se beste, eerlik gemerk
+      if(!e&&D.bron==='wolk'){e=muurSort((SAVE.board||[]).filter(x=>x&&x.c===c).map(x=>lbRy(x.n,x.c,x.s,x.t,x.k,x.p,x.d)))[0];hier=!!e;}
+      if(!e){ry(null,c,CHAR_NAME[c],0,'Nog niemand nie. Wie vat hom eerste?',null);continue;}
+      const k=muurSleutel(e.n),sp=spelers.get(k),myne=k===ek;
+      const my=!myne&&ek&&D.ry.find(x=>x.c===c&&muurSleutel(x.n)===ek);
+      ry(null,c,sp?sp.n:e.n.trim()||'?',e.p,
+        fmtT(e.t)+(hier?' · net op hierdie toestel':'')+wag(e)+(my?' · joune: '+fmt(my.s):''),e.s,myne,CHAR_NAME[c]+': ');
+    }
+  }else if(lbTab==='week'){
+    const van=weekBegin(nou),tot=weekBegin(nou,1),vorig=weekBegin(nou,-1);
+    const wk=[...muurSpelers(D.onl.filter(e=>e.d>=van&&e.d<tot)).values()];
+    const naam=p=>spelers.has(p.k)?spelers.get(p.k).n:p.n;
+    const uur=Math.floor((tot-nou)/36e5),dae=Math.floor(uur/24);
+    const oor=dae?dae+(dae===1?' dag':' dae')+' en '+uur%24+' uur':uur?uur+' uur':'minder as ’n uur';
+    const my=wk.findIndex(p=>p.k===ek);
+    const stand=!wk.length?'Nog niemand hierdie week nie. Die kroon lê in die stof.'
+      :my===0?(wk.length>1?'Jy dra die kroon! '+naam(wk[1])+' is '+fmt(wk[0].best.s-wk[1].best.s)+' agter jou.':'Jy dra die kroon! Nou nog iemand om te klop.')
+      :my>0?'Nog '+fmt(wk[my-1].best.s-wk[my].best.s+1)+' punte en jy steek '+naam(wk[my-1])+' verby.'
+      :naam(wk[0])+' dra die kroon. Gaan jy dit so los?';
+    kop('Nog '+oor+', dan begin almal weer by nul.',stand);
+    wk.slice(0,WYS).forEach((p,i)=>{const e=p.best;
+      ry(plek(i),e.c,naam(p),e.p,veg(e.c)+' · '+fmtT(e.t)+' · '+['So','Ma','Di','Wo','Do','Vr','Sa'][new Date(e.d).getDay()]+wag(e),e.s,p.k===ek);});
+    const v=[...muurSpelers(D.onl.filter(e=>e.d>=vorig&&e.d<van)).values()][0];
+    if(v)kop('Verlede week se kampioen: '+naam(v)+' met '+fmt(v.best.s)+'.');
+  }else if(lbTab==='gesin'){
+    if(!lys.length)kop(leeg);
+    const rooster=el('fm-gesin',null,box),plus=D.kap?'+':'';
+    lys.slice(0,WYS).forEach(p=>{
+      const d=el('fm-kaart'+(p.k===ek?' ek':''),null,rooster),ko=el('fm-ko',null,d);
+      ko.appendChild(charHead(p.veg));el('fm-nm',p.n,ko);
+      const syf=el('fm-syf',null,d);
+      for(const [w,l] of [[fmt(p.best.s),'beste telling'],[fmtT(p.lank),'langste lopie'],[fmt(p.tel)+plus,p.tel===1&&!plus?'lopie':'lopies'],[veg(p.veg),'speel meeste']]){
+        const c=el('',null,syf),b=document.createElement('b');b.textContent=w;c.appendChild(b);c.appendChild(document.createTextNode(l));
+      }
+      el('fm-mylpale',null,d).dataset.naam=p.k; // PLEK VIR MYLPALE: leeg = onsigbaar; data-naam = muurSleutel(naam), pas unlocks.naam deur dieselfde muurSleutel()
+    });
+    if(D.kap)kop('Net die top '+fmt(D.ry.length)+' lopies word getel. “+” beteken minstens soveel.');
+  }else{
+    if(!lys.length)kop(leeg);
+    lys.slice(0,WYS).forEach((p,i)=>{const e=p.best;ry(plek(i),e.c,p.n,e.p,veg(e.c)+' · '+fmtT(e.t)+wag(e),e.s,p.k===ek);});
+    if(D.bron==='wolk'&&SAVE.board&&SAVE.board.length){
+      kop('— op hierdie toestel —');
+      SAVE.board.filter(e=>e&&typeof e==='object').slice(0,5).map(e=>lbRy(e.n,e.c,e.s,e.t,e.k,e.p,e.d))
+        .forEach((e,i)=>ry((i+1)+'.',e.c,e.n,e.p,veg(e.c)+' · '+fmtT(e.t),e.s));
+    }
   }
 }
+document.getElementById('lbTabs').onclick=e=>{const b=e.target.closest('.fm-tab');if(b){lbTab=b.dataset.t;renderBoard();}};
+document.getElementById('plName').addEventListener('change',()=>{if(scr==='board')renderBoard();}); // nuwe naam: skuif die goue raam
 /* ============================== LOPIE-HERSTEL ============================== */
+const TELAF=1.5; // sekondes 3·2·1 voor die wêreld weer beweeg
 const SNAP_V=2; // bots as wapen/passief-ids of vlakke verander tussen weergawes
 function snapSave(){
-  if(!G||G.plaas||(scr!=='play'&&scr!=='lvl'&&scr!=='pause')||G.dying!=null)return; // pouse tel saam sodat die kiekie nie op die pouse-skerm verouder nie
+  if(!G||G.plaas||!['play','lvl','pause','gids','opsies'].includes(scr)||G.dying!=null)return; // pouse tel saam sodat die kiekie nie op die pouse-skerm verouder nie
   const s={v:SNAP_V,ts:Date.now(),chap:G.chap||1,time:G.time,hp:G.hp,lvl:G.lvl,xp:G.xp,x:G.x,y:G.y,
     munte:G.munte,kills:G.kills,bossKills:G.bossKills,bossT:G.bossT,bossN:G.bossN,bossStage:G.bossStage,
     waveT:G.waveT,eventT:G.eventT,char:G.char.id,pend:G.pend,rerolls:G.rerolls,revived:G.revived,
@@ -6542,7 +6961,14 @@ function snapSave(){
 }
 function snapClear(){try{sessionStorage.removeItem('dbgz_run');}catch(_){}}
 setInterval(snapSave,5000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)snapSave();});
+/* ---- STELSEL: pouse as jy weggaan ----
+   pauseGame() keer self vir die doodsanimasie en Die Plaas. */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){snapSave();pauseGame();slaapAC();}else wekAC();
+});
+window.addEventListener('blur',()=>{if(scr==='play'){pauseGame();if(scr==='pause')slaapAC();}}); // lessenaar: ander venster
+window.addEventListener('focus',wekAC);
+window.addEventListener('pageshow',wekAC);
 window.addEventListener('pagehide',snapSave); // selfoon-blaaiers vuur dié betroubaarder as visibilitychange by 'n tab-dood
 function tryResume(){
   try{
@@ -6599,7 +7025,7 @@ function tryResume(){
           tint:0,wob:R()*TAU,flank:rand(-.4,.4)});
       }
     }
-    show('play');banner('LOPIE HERSTEL');musGo();voiceLoad();
+    show('play');G.telaf=TELAF;banner('LOPIE HERSTEL');musGo();voiceLoad();
     return true;
   }catch(_){snapClear();return false;} // 'n gifkiekie word EEN keer verbruik — nie elke herlaai weer geparse nie
 }
@@ -6784,8 +7210,9 @@ document.getElementById('bAgain').onclick=()=>{ // selfde 250ms-wag as die Enter
 };
 document.getElementById('bHome').onclick=()=>{G=null;snapClear();refreshMenu();show('menu')};
 document.getElementById('bBoard').onclick=()=>{ // wys dadelik, haal dan vars — anders wys die bord vir ewig die boot-oomblik (of 'vanlyn')
+  const haal=muurHaal();
   renderBoard();show('board');
-  lbFetch().then(()=>{if(scr==='board')renderBoard();});
+  haal.then(()=>{if(scr==='board')renderBoard();});
 };
 /* ==================== KANONTJIE VIR PA (embed uit /Users/louw/Tank) ==================== */
 let kanonH=null;
@@ -6878,7 +7305,8 @@ function renderGids(){
   const seen=seenOf(); // die huidige speler-naam se eie ontsluitings
   const ibox=(id,col,sil)=>'<span style="width:34px;height:34px;flex:none;border:2px solid '+col+';background:rgba(10,14,7,.75);display:inline-flex;align-items:center;justify-content:center">'+(sil?silImg(id,26):iconImg(id,26))+'</span>';
   const lbox=(txt,col)=>'<span style="width:34px;height:34px;flex:none;border:2px solid '+col+';color:'+col+';background:rgba(10,14,7,.75);display:inline-flex;align-items:center;justify-content:center;font-size:20px">'+esc(txt)+'</span>';
-  const plus='<span style="color:#5b614a;font-size:22px;flex:none">+</span>', eq='<span style="color:#5b614a;font-size:22px;flex:none">=</span>';
+  const pbox=(id,col,sil)=>ICONS[id]?ibox(id,col,sil):lbox(sil?'?':PASSIVES[id].name[0],col); // passief: prentjie, anders die ou letter
+  const plus='<span style="color:#8a916f;font-size:22px;flex:none">+</span>', eq='<span style="color:#8a916f;font-size:22px;flex:none">=</span>';
   let h='<p class="hint" style="text-align:center;margin-bottom:12px">Speel met ’n wapen om sy kaart oop te sluit. Vlak 5 + maat-passief, dood dan die baas → EVOLUSIE.</p>';
   h+='<div style="font-family:\'Press Start 2P\',monospace;font-size:11px;color:var(--gold);margin:10px 0 8px">WAPENS → EVOLUSIES</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:10px">';
@@ -6888,7 +7316,7 @@ function renderGids(){
     h+='<div style="background:#222c19;border:2px solid #2c3a1e;padding:10px 12px">';
     if(!seen.w[id]){
       h+='<div style="display:flex;gap:10px;align-items:center">'+ibox(id,'#3a4530',true)+
-        '<div><span style="color:#5b614a;font-size:20px">???</span><br><span style="color:#4a5038;font-size:15px">speel daarmee om te ontsluit</span></div></div></div>';
+        '<div><span style="color:#8a916f;font-size:20px">???</span><br><span style="color:#8a916f;font-size:15px">speel daarmee om te ontsluit</span></div></div></div>';
       continue;
     }
     const wwho=W.only?' <span style="color:#6db3d6">('+(CHAR_NAME[W.only]||W.only)+')</span>':''; // vegter-eie wapen dra sy naam soos die Kenmerke
@@ -6898,14 +7326,14 @@ function renderGids(){
       const P=PASSIVES[E.pass], pSeen=!!seen.p[E.pass], eSeen=!!seen.e[id];
       h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;border-top:2px solid #2c3a1e;padding-top:8px;font-size:16px">';
       if(eSeen){
-        h+=lbox(P.name[0],'#9aa07f')+eq+ibox(id,'#f7d060')+
-          '<span style="flex:1;min-width:140px"><span style="color:var(--dim)">+ '+esc(P.name)+'</span> <span style="color:#f7d060">→ '+esc(E.name)+'</span><br><span style="color:#6d7358;font-size:14px">'+esc(E.desc)+'</span></span>';
+        h+=pbox(E.pass,'#9aa07f')+eq+ibox(id,'#f7d060')+
+          '<span style="flex:1;min-width:140px"><span style="color:var(--dim)">+ '+esc(P.name)+'</span> <span style="color:#f7d060">→ '+esc(E.name)+'</span><br><span style="color:#9aa07f;font-size:14px">'+esc(E.desc)+'</span></span>';
       }else if(pSeen){
-        h+=lbox(P.name[0],'#9aa07f')+eq+lbox('?','#5b614a')+
-          '<span style="flex:1;min-width:140px;color:var(--dim)">+ '+esc(P.name)+' <span style="color:#5b614a">→ ??? (vlak 5 + baas)</span></span>';
+        h+=pbox(E.pass,'#9aa07f')+eq+lbox('?','#8a916f')+
+          '<span style="flex:1;min-width:140px;color:var(--dim)">+ '+esc(P.name)+' <span style="color:#8a916f">→ ??? (vlak 5 + baas)</span></span>';
       }else{
-        h+=lbox('?','#5b614a')+eq+lbox('?','#5b614a')+
-          '<span style="flex:1;min-width:140px;color:#5b614a">+ ??? → ??? <span style="font-size:14px">(vlak 5 + regte passief + baas)</span></span>';
+        h+=lbox('?','#8a916f')+eq+lbox('?','#8a916f')+
+          '<span style="flex:1;min-width:140px;color:#8a916f">+ ??? → ??? <span style="font-size:14px">(vlak 5 + regte passief + baas)</span></span>';
       }
       h+='</div>';
     }
@@ -6919,28 +7347,28 @@ function renderGids(){
     h+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#222c19;border:2px solid #2c3a1e;padding:8px 12px;font-size:17px">';
     if(seen.c[cb.id]){
       h+=ibox(cb.a,'#f7d060')+plus+ibox(cb.b,'#f7d060')+eq+ibox(cb.id,'#ffe0a0')+
-        '<span style="flex:1;min-width:160px"><span style="color:var(--dim)">'+esc(en(cb.a))+' + '+esc(en(cb.b))+' → </span><span style="color:#ffe0a0">'+esc(cb.name)+'</span><br><span style="color:#6d7358;font-size:15px">'+esc(cb.desc)+'</span></span>';
+        '<span style="flex:1;min-width:160px"><span style="color:var(--dim)">'+esc(en(cb.a))+' + '+esc(en(cb.b))+' → </span><span style="color:#ffe0a0">'+esc(cb.name)+'</span><br><span style="color:#9aa07f;font-size:15px">'+esc(cb.desc)+'</span></span>';
     }else if(seen.e[cb.a]&&seen.e[cb.b]){
-      h+=ibox(cb.a,'#f7d060')+plus+ibox(cb.b,'#f7d060')+eq+lbox('?','#5b614a')+
-        '<span style="flex:1;min-width:160px;color:var(--dim)">'+esc(en(cb.a))+' + '+esc(en(cb.b))+' → <span style="color:#5b614a">??? (dra albei saam!)</span></span>';
+      h+=ibox(cb.a,'#f7d060')+plus+ibox(cb.b,'#f7d060')+eq+lbox('?','#8a916f')+
+        '<span style="flex:1;min-width:160px;color:var(--dim)">'+esc(en(cb.a))+' + '+esc(en(cb.b))+' → <span style="color:#8a916f">??? (dra albei saam!)</span></span>';
     }else{
-      h+=lbox('?','#5b614a')+plus+lbox('?','#5b614a')+eq+lbox('?','#5b614a')+
-        '<span style="color:#5b614a">??? + ??? → ???</span>';
+      h+=lbox('?','#8a916f')+plus+lbox('?','#8a916f')+eq+lbox('?','#8a916f')+
+        '<span style="color:#8a916f">??? + ??? → ???</span>';
     }
     h+='</div>';
   }
   // R4
   h+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#222c19;border:2px solid #2c3a1e;padding:8px 12px;font-size:17px">';
   if(seen.c.r4)h+=['windbuks','rewolwer','haelgeweer','uzi'].map(g=>ibox(g,'#e0b64f')).join(plus)+eq+ibox('r4','#ffe0a0')+
-    '<span style="flex:1;min-width:160px"><span style="color:var(--dim)">Pa + al vier gewere vlak 5 → </span><span style="color:#ffe0a0">R4</span><br><span style="color:#6d7358;font-size:15px">'+esc(WEAPONS.r4.desc)+'</span></span>';
-  else h+=lbox('?','#5b614a')+'<span style="color:#5b614a">Pa se geheim: ??? (iets met al die gewere...)</span>';
+    '<span style="flex:1;min-width:160px"><span style="color:var(--dim)">Pa + al vier gewere vlak 5 → </span><span style="color:#ffe0a0">R4</span><br><span style="color:#9aa07f;font-size:15px">'+esc(WEAPONS.r4.desc)+'</span></span>';
+  else h+=lbox('?','#8a916f')+'<span style="color:#8a916f">Pa se geheim: ??? (iets met al die gewere...)</span>';
   h+='</div></div>';
   h+='<div style="font-family:\'Press Start 2P\',monospace;font-size:11px;color:var(--gold);margin:16px 0 8px">PASSIEWE</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:4px 16px">';
   for(const id in PASSIVES){
     const P=PASSIVES[id];
     if(!seen.p[id]){
-      h+='<div style="font-size:16px;color:#5b614a;border-bottom:1px solid #2c3a1e;padding:2px 0">???</div>';
+      h+='<div style="display:flex;gap:10px;align-items:center;font-size:16px;color:#8a916f;border-bottom:1px solid #2c3a1e;padding:4px 0">'+pbox(id,'#3a4530',true)+'<span>???</span></div>';
       continue;
     }
     const pwie=P.only||P.who; // Kenmerk (.only) én vegter-eie gleuf-passief (.who) dra die naam
@@ -6950,7 +7378,7 @@ function renderGids(){
       const wl=Object.keys(EVOS).filter(w=>EVOS[w].pass===id).map(w=>seen.w[w]?WEAPONS[w].name:'???');
       if(wl.length)evl='<br><span style="color:var(--gold);font-size:14px">Evolueer: '+esc(wl.join(', '))+'</span>';
     }
-    h+='<div style="font-size:16px;color:var(--dim);border-bottom:1px solid #2c3a1e;padding:2px 0"><b style="color:var(--ink);font-weight:400">'+esc(P.name)+'</b>'+who+' — '+esc(P.desc)+evl+'</div>';
+    h+='<div style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--dim);border-bottom:1px solid #2c3a1e;padding:4px 0">'+pbox(id,P.only?'#e07830':'#9aa07f')+'<div><b style="color:var(--ink);font-weight:400">'+esc(P.name)+'</b>'+who+' — '+esc(P.desc)+evl+'</div></div>';
   }
   h+='</div>';
   h+='<div style="font-family:\'Press Start 2P\',monospace;font-size:11px;color:var(--gold);margin:16px 0 6px">BOSSE</div>';
@@ -6961,7 +7389,7 @@ function renderGids(){
   h+='<p style="font-size:17px;color:var(--dim);line-height:1.5">';
   h+=bossRoster.map(([tm,k,nm])=>{
     if(seen.b[k]){anyBoss=true;return tm+' <b style="color:var(--ink);font-weight:400">'+esc(nm)+'</b>';}
-    return tm+' <span style="color:#5b614a">???</span>';
+    return tm+' <span style="color:#8a916f">???</span>';
   }).join(' · ');
   h+='</p>';
   if(anyBoss)h+='<p style="font-size:16px;color:var(--dim)">Elke baas laat val ’n <span style="color:var(--red)">Genade</span>-kaart (maak alle gewone zombies dood).</p>';
@@ -6980,7 +7408,7 @@ function pChip(txt,col,pips,pmax,icid){
 function renderPause(){
   const b=document.getElementById('pauseBody');
   if(!G){b.innerHTML='';return;}
-  const dim='#5b614a', gold='#e0b64f', evoCol='#f7d060', supCol='#ffe0a0', pasCol='#9aa07f', leeg='#3a4530';
+  const dim='#8a916f', gold='#e0b64f', evoCol='#f7d060', supCol='#ffe0a0', pasCol='#9aa07f', leeg='#3a4530';
   const plus='<span style="color:'+dim+';font-size:19px">+</span>', eq='<span style="color:'+dim+';font-size:19px">=</span>';
   let h='<div style="font-size:17px;color:var(--dim);text-align:center;margin-bottom:10px">Vlak '+G.lvl+' · '+fmtT(G.time)+' · '+fmt(G.kills)+' dooies</div>';
   h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:17px;color:var(--dim);width:86px;flex:none">Wapens</span>';
@@ -6993,13 +7421,13 @@ function renderPause(){
   h+='</div>';
   h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="font-size:17px;color:var(--dim);width:86px;flex:none">Passiewe</span>';
   const pids=Object.keys(G.passives).filter(id=>!PASSIVES[id].only);
-  for(let i=0;i<MAX_P;i++)h+=pids[i]?pChip(PASSIVES[pids[i]].name[0],pasCol,G.passives[pids[i]],PASSIVE_MAX):pChip('',leeg,0,0);
+  for(let i=0;i<MAX_P;i++)h+=pids[i]?pChip(PASSIVES[pids[i]].name[0],pasCol,G.passives[pids[i]],PASSIVE_MAX,pids[i]):pChip('',leeg,0,0);
   h+='</div>';
   const uniq=Object.keys(G.passives).find(id=>PASSIVES[id].only);
   if(uniq){
     const U=PASSIVES[uniq];
     h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="font-size:17px;color:var(--dim);width:86px;flex:none">Kenmerk</span>'+
-      pChip(U.name[0],'#e07830',G.passives[uniq],PASSIVE_MAX)+
+      pChip(U.name[0],'#e07830',G.passives[uniq],PASSIVE_MAX,uniq)+
       '<span style="font-size:18px;color:#e07830">'+esc(U.name)+'</span>'+
       '<span style="font-size:15px;color:'+dim+'">— eie gleuf, tel nie saam nie</span></div>';
   }
@@ -7015,7 +7443,7 @@ function renderPause(){
     const P=PASSIVES[E.pass], has=!!G.passives[E.pass], maxed=w.lvl>=WEAPON_MAX;
     if(w.evo){
       rows.push('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;opacity:.8">'+
-        pChip(W.name[0],gold,0,0,w.id)+plus+pChip(P.name[0],pasCol,0,0)+eq+pChip(E.name[0],evoCol,0,0,w.id)+
+        pChip(W.name[0],gold,0,0,w.id)+plus+pChip(P.name[0],pasCol,0,0,E.pass)+eq+pChip(E.name[0],evoCol,0,0,w.id)+
         '<span style="color:'+evoCol+';font-size:18px">'+esc(E.name)+' ✓</span></div>');
     }else{
       let st;
@@ -7028,7 +7456,7 @@ function renderPause(){
       }
       rows.push('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+
         pChip(W.name[0],gold,w.lvl,WEAPON_MAX,w.id)+plus+
-        pChip(P.name[0],has?pasCol:dim,G.passives[E.pass]||0,PASSIVE_MAX)+eq+
+        pChip(P.name[0],has?pasCol:dim,G.passives[E.pass]||0,PASSIVE_MAX,E.pass)+eq+
         pChip(E.name[0],maxed&&has?evoCol:dim,0,0,w.id)+
         '<span style="font-size:18px"><span style="color:var(--ink)">'+esc(W.name)+'</span>'+
         '<span style="color:'+(has?pasCol:dim)+'"> + '+esc(P.name)+(has?' ✓':'')+'</span>'+
@@ -7076,16 +7504,63 @@ document.getElementById('bBack3').onclick=()=>{refreshMenu();show('menu')};
 document.getElementById('bToggleSkills').onclick=()=>{
   SAVE.skillsOff=!SAVE.skillsOff;persist();refreshMenu();SND.pick();
 };
-document.getElementById('bToggleMus').onclick=()=>{
-  SAVE.musiek=!SAVE.musiek;persist();refreshMenu();SND.pick();
-  if(SAVE.musiek)musGo();else musStop();
-};
 document.getElementById('bReroll').onclick=doReroll;
 document.getElementById('bSkip').onclick=doSkip;
-function pauseGame(){if(scr==='play'){joy.on=false;joy.dx=joy.dy=0;snapSave();renderPause();show('pause');}}
+function pauseGame(){if(scr==='play'&&G&&!G.plaas&&G.dying==null){G.shake=G.hurtT=0;joy.on=false;joy.dx=joy.dy=0;snapSave();renderPause();show('pause');}}
 document.getElementById('bQuit').onclick=pauseGame;
-document.getElementById('bResume').onclick=()=>{if(G)show('play');};
-document.getElementById('bQuitYes').onclick=()=>{musStop();G=null;snapClear();refreshMenu();show('menu');};
+document.getElementById('bResume').onclick=hervat;
+/* ---- STELSEL: hervat, huis toe gaan, instellings ---- */
+function hervat(){if(!G)return;wekAC();show('play');G.telaf=TELAF;}
+// huis toe: twee tikke binne 3 s; die tweede eindig die lopie deur die gewone die()-pad
+let sekerT=0,sekerOp=0;
+function seker(aan){
+  clearTimeout(sekerT);sekerOp=aan?performance.now():0;
+  const b=document.getElementById('bQuitYes');
+  b.classList.toggle('seker',aan);b.textContent=aan?'Seker? Tik weer':'Gaan huis toe';
+  if(aan)sekerT=setTimeout(()=>seker(false),3000);
+}
+document.getElementById('bQuitYes').onclick=()=>{
+  if(scr!=='pause'||!G)return;
+  if(!sekerOp){seker(true);return;}
+  if(performance.now()-sekerOp<250)return; // 'n dubbeltik is nie 'n ja nie
+  die(true);
+};
+document.getElementById('bQuitYes').addEventListener('keydown',e=>{if(e.repeat)e.preventDefault();}); // Enter inhou is nie 'n tweede tik nie
+let opsFrom=null;
+const opsWissel=(k,na)=>()=>{const L=OPS_K[k];SAVE.opsies[k]=L[(L.indexOf(SAVE.opsies[k])+1)%L.length];persist();if(na)na();};
+const opsAan=k=>()=>SAVE.opsies[k]?'AAN':'AF';
+const OPS_RYE=[ // [naam, onderskrif, waarde-teks, tik]
+  ['Klank','',()=>SAVE.muted?'AF':'AAN',()=>{SAVE.muted=!SAVE.muted;persist();if(SAVE.muted)musStop();else musGo();}],
+  ['Musiek','',()=>SAVE.musiek?'AAN':'AF',()=>{SAVE.musiek=!SAVE.musiek;persist();if(SAVE.musiek)musGo();else musStop();}],
+  ['Skermskud','As die plaas te veel wip.',()=>SAVE.opsies.skud===1?'VOL':SAVE.opsies.skud?'MIN':'AF',opsWissel('skud')],
+  ['Rooi flitse','As jy seerkry.',()=>SAVE.opsies.flits===1?'AAN':'SAG',opsWissel('flits')],
+  ['Skadesyfers','',opsAan('syfers'),opsWissel('syfers')],
+  ['Kwaliteit','LAAG vir Pa se ou foon.',()=>SAVE.opsies.kwal==='laag'?'LAAG':'OUTO',
+    opsWissel('kwal',()=>{fxAvg=17;setQual(SAVE.opsies.kwal==='laag'?0:3);})],
+];
+if(navigator.vibrate)OPS_RYE.splice(5,0,['Tril','Net as Klank ook aan is.',opsAan('tril'),opsWissel('tril',()=>buzz(40))]); // iOS kan nie tril nie — moenie 'n dooie knop wys nie
+if(document.documentElement.requestFullscreen&&document.fullscreenEnabled)
+  OPS_RYE.push(['Volskerm','',()=>document.fullscreenElement?'AAN':'AF',()=>{
+    const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+    if(p&&p.catch)p.catch(()=>{});}]);
+function opsVerf(){ // rye een keer gebou; daarna net die waardes, sodat die fokus bly
+  const box=document.getElementById('opsLys');
+  if(!box.children.length)for(const [n,sub,,tik] of OPS_RYE){
+    const b=document.createElement('button');b.className='ops-ry';
+    b.innerHTML='<span>'+n+(sub?'<small>'+sub+'</small>':'')+'</span><b></b>';
+    b.onclick=()=>{tik();SND.pick();opsVerf();};
+    box.appendChild(b);
+  }
+  OPS_RYE.forEach((o,i)=>{const el=box.children[i],w=o[2]();el.lastChild.textContent=w;el.classList.toggle('af',w==='AF');});
+}
+function opsOop(van){opsFrom=van;ac();opsVerf();show('opsies');}
+function opsTerug(){if(opsFrom==='pause'&&G){show('pause');}else{refreshMenu();show('menu');}opsFrom=null;}
+document.getElementById('bOpsies').onclick=()=>opsOop(null);
+document.getElementById('bPauseOpsies').onclick=()=>opsOop('pause');
+document.getElementById('bOpsTerug').onclick=opsTerug;
+document.addEventListener('fullscreenchange',()=>{if(scr==='opsies')opsVerf();});
+// keyup, nie keydown nie: M/N het dan klaar gewissel, en Esc sluit nie in een slag die pouse ook nie
+window.addEventListener('keyup',e=>{if(scr!=='opsies')return;if(e.key==='Escape')opsTerug();else opsVerf();});
 document.getElementById('plName').addEventListener('input',e=>{
   SAVE.name=e.target.value.trim().slice(0,14);persist(); // naam + persist per toetsaanslag sodat 'n doodgemaakte tab niks verloor nie
 });
@@ -7093,17 +7568,32 @@ document.getElementById('plName').addEventListener('input',e=>{
 document.getElementById('plName').addEventListener('change',()=>unlocksPullSoon());
 
 /* ============================== INPUT ============================== */
+const JOY_R=56; // px van anker tot duim voordat die anker begin volg
+const ESC_TERUG={chaps:'bBackChap',chars:'bBack1',skills:'bBack2',board:'bBack3',gids:'bBack4',opsies:'bOpsTerug'};
+function kaartFokus(d){ // links/regs op die vlak-op-skerm: skuif NET die fokus — kies bly Enter/spasie/1-3/klik
+  const ks=document.getElementById('lvlCards').children,n=ks.length;
+  if(!n)return;
+  let i=Array.prototype.indexOf.call(ks,document.activeElement);
+  i=i<0?(d>0?0:n-1):(i+d+n)%n;
+  ks[i].focus();
+}
 window.addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   const k=e.key.toLowerCase();
-  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
-  if(e.repeat)return;
+  // 'n gefokusde knoppie/kaart hanteer sy eie Enter/spasie — die globale tak vuur dan nie ook nog nie
+  const fok=e.target&&e.target.closest?e.target.closest('button,a,.card'):null;
+  const kaart=fok&&fok.classList.contains('card');
+  if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)||(k===' '&&(!fok||kaart)))e.preventDefault();
+  if(e.repeat){if(fok&&k==='enter')e.preventDefault();return;} // gehoude Enter mag nie 'n knoppie masjiengeweer nie ("Seker? Tik weer")
   if(k==='m'){SAVE.muted=!SAVE.muted;persist();if(SAVE.muted)musStop();else musGo();
     if(G&&scr==='play')banner(SAVE.muted?'KLANK AF':'KLANK AAN');return;} // gedemp = geen klank-terugvoer — wys dit
   if(k==='n'){SAVE.musiek=!SAVE.musiek;persist();if(SAVE.musiek)musGo();else musStop();
     if(G&&scr==='play')banner(SAVE.musiek?'MUSIEK AAN':'MUSIEK AF');return;}
   keys.add(k);
-  if((k==='escape'||k==='p')&&(scr==='play'||scr==='pause')){if(scr==='play')pauseGame();else if(G)show('play');return;}
+  if((k==='escape'||k==='p')&&(scr==='play'||scr==='pause')){if(scr==='play')pauseGame();else hervat();return;}
+  if(k==='escape'&&ESC_TERUG[scr]){document.getElementById(ESC_TERUG[scr]).click();return;}
+  if(fok&&(k==='enter'||k===' ')){if(kaart&&k===' ')fok.click();return;} // kaarte ken self net Enter
+  if(scr==='lvl'&&(k==='arrowleft'||k==='arrowright')){kaartFokus(k==='arrowleft'?-1:1);return;}
   if(scr==='lvl'&&k==='r'){doReroll();return;}
   if(scr==='lvl'&&k==='o'){doSkip();return;}
   if(scr==='lvl'&&['1','2','3'].includes(k))pickChoice(+k-1);
@@ -7113,7 +7603,7 @@ window.addEventListener('keydown',e=>{
   else if(scr==='chaps'&&k==='2'){const lc=document.querySelector('#chapCards .card.locked');if(lc)lockedShake(lc);} // gesluit: skud soos die klik-pad
   else if(scr==='chaps'&&k==='b'){enterPlaas();}
   else if(scr==='dieplaas'&&k==='escape'&&!PL.toets){exitPlaas();}
-  else if(scr==='menu'&&(k==='enter'||k===' ')){ac();buildChapCards();show('chaps');}
+  else if(scr==='menu'&&(k==='enter'||k===' ')){document.getElementById('bPlay').click();} // selfde pad as die knoppie: vra eers die naam
   else if(scr==='dead'&&(k==='enter'||k===' ')){if(performance.now()-screenAt<250)return;if(lastChar)startRun(lastChar);}
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -7131,8 +7621,13 @@ cv.addEventListener('pointermove',e=>{
   if(scr==='dieplaas'){plPointerMove(e);return;}
   if(!joy.on||e.pointerId!==joy.id)return;
   joy.dx=e.clientX-joy.ax;joy.dy=e.clientY-joy.ay;
+  // die anker sleep agter die duim aan sodra jy verder as die stok se bereik trek: omdraai werk dadelik
   const d=Math.hypot(joy.dx,joy.dy);
-  if(d>70){joy.dx*=70/d;joy.dy*=70/d;}
+  if(d>JOY_R){
+    const f=(d-JOY_R)/d;
+    joy.ax+=joy.dx*f;joy.ay+=joy.dy*f;
+    joy.dx=e.clientX-joy.ax;joy.dy=e.clientY-joy.ay;
+  }
 });
 function joyEnd(e){
   if(scr==='dieplaas'){plPointerUp(e);return;}
@@ -7153,10 +7648,11 @@ function frame(now){
   if((scr==='play'||scr==='dieplaas')&&G){
     // stadige-foon wag: hou 'n rollende gemiddelde; bly dit bo 40ms, skakel LOWFX aan vir die res van die lopie
     fxAvg+=(Math.min(raw,120)-fxAvg)*.05;
-    if(!LOWFX&&fxAvg>40){LOWFX=true;LG=20;resize();}
+    if(QUAL>0&&fxAvg>40)setQual(0);
     let wdt=dt; // hitstop: die wêreld staan 'n asem stil op 'n baas-doodslag (fxAvg meet steeds raw)
     if(G.hitstop>0){G.hitstop-=raw/1000;wdt=dt*.12;}
-    update(wdt);
+    if(G.telaf>0)G.telaf-=Math.min(raw,250)/1000; // 3·2·1 na pouse
+    else update(wdt);
   }
   render();
 }
