@@ -127,11 +127,15 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   #lvlCards .pip{width:10px;height:10px}
   #lvlCards .key{justify-self:start;margin-top:4px}
 }
-@media (max-width:374px){ /* smalste fone: kleiner prentjie, sodat al vyf vegters op een skerm kom */
+@media (max-width:374px),(max-width:600px) and (orientation:landscape){
+  #chapCards .best{position:static;margin-top:2px} /* te smal vir langs HOOFSTUK 1/2 */
+}
+@media (max-width:374px),(max-width:560px) and (max-height:600px){ /* smalste en kortste fone: kleiner prentjie, sodat al vyf vegters op een skerm kom */
   #charCards .card{grid-template-columns:56px 1fr;column-gap:8px;padding:3px 6px}
   #charCards .card canvas{width:56px}
   #charCards .card p,#charCards .trait{font-size:16px}
 }
+@media (max-width:560px) and (max-height:600px){#charCards .ttl{display:none}} /* foon met die blaaier se balk oop: Chow moet ook pas */
 @media (min-width:561px) and (max-height:480px){
   #lvlCards{flex-wrap:nowrap;align-items:stretch}
   #lvlCards .card{flex:1 1 0;width:auto;min-width:0;padding:6px 8px}
@@ -143,6 +147,23 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   #lvlCards .key{margin-top:3px}
   #lvlKnope{margin-top:8px}
   #charCards .card,#chapCards .card{width:calc(50% - 4px)}
+}
+@media (min-width:561px) and (max-height:350px){ /* foon dwars met die blaaier se balk oop */
+  #scrLvl{padding:4px}
+  #scrLvl .panel{padding:6px 8px}
+  #scrLvl .lu-title{font-size:12px}
+  #lvlMulti{margin:4px 0 0!important}
+  #scrLvl .cards{margin-top:5px}
+  #lvlCards .card{padding:4px 6px}
+  #lvlCards .card .ikoon{height:24px;margin:1px 0}
+  #lvlCards .ikoon img{width:24px!important;height:24px!important}
+  #lvlCards .card p{font-size:16px}
+  #lvlKnope{margin-top:5px}
+  #lvlKnope .btn{min-height:44px;padding:2px 8px}
+}
+@media (min-width:561px) and (max-width:600px) and (max-height:350px){
+  #scrLvl .lu-title{display:none}
+  #lvlCards .card p{font-size:15px;line-height:.95}
 }
 </style>
 
@@ -170,7 +191,7 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <div><button class="btn ghost" id="bToggleSkills" style="font-size:17px;margin-top:6px">Vaardighede: AAN</button>
   <button class="btn ghost" id="bOpsies" style="font-size:17px;margin-top:6px">Instellings</button></div>
   <p class="hint">Beweeg: WASD / pyltjies — of sleep op selfoon. Wapens skiet vanself.<br>Tel groen juwele op om op te vlak. Geen genade. <b>P</b>: pouse. <b>M</b>: klank. <b>N</b>: musiek.</p>
-  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein · <span id="wg">v25.12-1</span></p>
+  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein · <span id="wg">v25.12-2</span></p>
 </div></div>
 
 <div class="screen" id="scrChaps"><div class="panel" style="max-width:960px">
@@ -241,6 +262,7 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 .fm-tab{flex:1 1 0;min-width:0;min-height:48px;padding:4px 2px;font-family:'VT323',monospace;font-size:19px;line-height:1;color:var(--dim);background:var(--panel2);border:2px solid var(--line);cursor:pointer;touch-action:manipulation}
 .fm-tab:hover,.fm-tab:focus-visible{color:var(--ink);border-color:var(--gold);outline:none}
 .fm-tab[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#131a10}
+.fm-tab:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .fm-lys{display:flex;flex-direction:column;gap:8px;margin-top:12px;text-align:left}
 .fm-ry,.fm-kaart{background:var(--panel2);border:2px solid var(--line);padding:8px 10px}
 .fm-ry{display:flex;align-items:center;gap:10px}
@@ -253,7 +275,7 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 .fm-pt{flex:0 0 auto;font-size:23px;color:var(--gold);white-space:nowrap}
 .fm-kop{font-size:18px;line-height:1.25;color:var(--dim);text-align:center;padding:2px 4px;text-wrap:balance}
 .fm-kop b{display:block;font-weight:400;font-size:21px;color:var(--gold)}
-.fm-gesin{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.fm-gesin{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:10px}
 .fm-kaart .fm-ko{display:flex;align-items:center;gap:10px}
 .fm-syf{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px;font-size:16px;line-height:1.1;color:var(--dim)}
 .fm-syf b{display:block;font-weight:400;font-size:21px;color:var(--ink)}
@@ -6657,13 +6679,38 @@ function plPointerUp(e){
 
 /* ============================== UI / SCREENS ============================== */
 const SCREENS={menu:'scrMenu',chaps:'scrChaps',chars:'scrChars',skills:'scrSkills',lvl:'scrLvl',dead:'scrDead',board:'scrBoard',name:'scrName',pause:'scrPause',gids:'scrGids',kanon:'scrKanon',opsies:'scrOpsies'};
-let screenAt=0;
+let screenAt=0, skermNr=0; // skermNr: tel elke skermwissel, sodat 'n tik weet op watter skerm hy begin het
 function show(name){
   seker(false); // elke skermwissel ontwapen die huis-toe-knop
-  scr=name;screenAt=performance.now();
+  scr=name;screenAt=performance.now();skermNr++;
   const q=document.getElementById('bQuit');if(q)q.style.display=name==='play'?'block':'none';
   for(const k in SCREENS)document.getElementById(SCREENS[k]).classList.toggle('on',k===name);
 }
+/* ---- TIKKE: 'n tik tel net op die skerm waar die vinger NEERGESIT is ----
+   Die stuurduim rus op die glas as VLAK OP oopgaan: as hy lig, mag hy niks kies nie. En terwyl hy nog
+   rus, gee die blaaier vir die ANDER duim geen click nie — daarom kies raak hier self op pointerup.
+   Sleutels en el.click() (detail 0) gaan reguit deur; pickChoice() en kie hou hul eie screenAt-wag. */
+const TIK_WAG=['lvl','chaps','chars','dead']; // hier begin of eindig 'n tweede tik iets: 250 ms wag, by die NEERSIT gemeet
+const TIK_SELF='#scrLvl .card,#scrLvl button,#scrDead button';
+const drukke=new Map(); let laasLig=null; // laasLig: die vinger/muis wat pas gelig het — sy click volg dadelik
+window.addEventListener('pointerdown',e=>{
+  drukke.set(e.pointerId,{nr:skermNr,ok:!TIK_WAG.includes(scr)||performance.now()-screenAt>=250,
+    el:e.pointerType==='touch'&&e.target.closest?e.target.closest(TIK_SELF):null});
+},true);
+window.addEventListener('pointercancel',e=>drukke.delete(e.pointerId),true); // rol/veeg is nie 'n tik nie
+window.addEventListener('pointerup',e=>{
+  const d=drukke.get(e.pointerId);drukke.delete(e.pointerId);
+  laasLig=d||null;if(!d)return;
+  d.op=performance.now();
+  if(!d.el||!d.ok||d.nr!==skermNr)return;
+  const o=document.elementFromPoint(e.clientX,e.clientY);
+  if(o&&d.el.contains(o)){d.klaar=true;d.el.click();} // die blaaier se eie click hierna word gesluk
+},true);
+window.addEventListener('click',e=>{
+  if(!e.detail)return;
+  const d=laasLig;laasLig=null;
+  if(d&&performance.now()-d.op<700&&(d.klaar||!d.ok||d.nr!==skermNr)){e.preventDefault();e.stopPropagation();}
+},true);
 function refreshMenu(){
   document.getElementById('mBest').textContent=fmt(SAVE.best);
   document.getElementById('mMunte').textContent=fmt(SAVE.munte);
@@ -6734,9 +6781,11 @@ async function unlocksPush(){
   }catch(_){}
 }
 const LB_KOL='select=naam,karakter,telling,tyd,dooies,puur,geskep&order=telling.desc';
+// onsigbare en rigting-omkeer-tekens uit; sny per letterteken sodat 'n emoji nooit halfpad breek nie
+const naamSkoon=n=>[...String(n==null?'':n).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'')].slice(0,16).join('');
 function lbRy(n,c,s,t,k,p,d){ // een skoon ry, of dit nou van die wolk of van hierdie toestel af kom
   const num=(v,hi)=>{v=Number(v);return Number.isFinite(v)?clamp(v,0,hi):0;};
-  return {n:String(n==null?'?':n).slice(0,16),
+  return {n:naamSkoon(n)||'?',
     c:Object.prototype.hasOwnProperty.call(CHAR_LETTER,c)?c:'?',
     s:num(s,9e9),t:num(t,9e6),k:num(k,9e7),p:p?1:0,d:num(d,9e15)};
 }
@@ -6746,7 +6795,8 @@ async function lbLees(q){ // LEES net; gooi by enige fout. 9 s-perk sodat 'n doo
     const r=await fetch(SB_URL+'/rest/v1/scores?'+LB_KOL+q,ac?{headers:SB_H,signal:ac.signal}:{headers:SB_H});
     if(!r.ok)throw new Error('telbord '+r.status);
     const rows=await r.json();
-    return (Array.isArray(rows)?rows:[]).filter(x=>x&&typeof x==='object')
+    if(!Array.isArray(rows))throw new Error('telbord: geen lys');
+    return rows.filter(x=>x&&typeof x==='object')
       .map(x=>lbRy(x.naam,x.karakter,x.telling,x.tyd,x.dooies,x.puur,Date.parse(x.geskep)));
   }finally{clearTimeout(tm);}
 }
@@ -6805,42 +6855,53 @@ async function lbSubmit(e){
 /* ---- FAMILIEMUUR: vier oortjies, alles op die foon uitgewerk uit LEES-navrae ---- */
 const MUUR_MAX=1000, MUUR_VARS=60000;
 // ry: alle rye (hoogste eerste) · onl: rye sedert verlede Maandag, net gehaal as ry vol is · kap: daar is meer rye as wat ons lees
-let MUUR={ry:null,onl:null,kap:false,ts:0,runs:-1,wag:false,fout:false,besig:null}, lbTab='beste';
-function weekBegin(ts,skuif){ // Maandag 00:00 plaaslike tyd; skuif in weke
-  const d=new Date(ts);
-  return +new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7+7*(skuif||0));
+// pn: hoeveel lopies nog in die tou was toe ons gelees het
+let MUUR={ry:null,onl:null,kap:false,ts:0,runs:-1,pn:0,fout:false,besig:null}, lbTab='beste';
+const SA_TYD=72e5, WEEK=6048e5, MAANDAG1=3456e5; // MAANDAG1 = Maandag 5 Jan 1970 00:00 UTC
+function weekBegin(ts,skuif){ // Maandag 00:00 SUID-AFRIKAANSE tyd (vas UTC+2) vir almal, waar die foon ook al is; skuif in weke
+  return (Math.floor((ts+SA_TYD-MAANDAG1)/WEEK)+(skuif||0))*WEEK+MAANDAG1-SA_TYD;
+}
+async function muurLees(){
+  const pn=pendLees().length,ry=await lbLees('&limit='+MUUR_MAX),kap=ry.length>=MUUR_MAX;
+  let onl=null;
+  if(kap)try{onl=await lbLees('&geskep=gte.'+new Date(weekBegin(Date.now(),-1)).toISOString()+'&limit='+MUUR_MAX);}
+    catch(_){} // die groot lys staan nog; net die week is dan onvolledig (muurData: weekDeels)
+  return {ry,onl,kap,pn};
 }
 function muurHaal(){
   if(MUUR.besig)return MUUR.besig;
   // 'n nuwe lopie, of een wat nog in die tou was, maak die kas oud: jou vars telling moet dadelik wys
-  if(MUUR.ry&&!MUUR.fout&&!MUUR.wag&&MUUR.runs===SAVE.runs&&Math.abs(Date.now()-MUUR.ts)<MUUR_VARS)return Promise.resolve();
-  const runs=SAVE.runs,wag=pendLees().length>0;
+  if(MUUR.ry&&!MUUR.fout&&!MUUR.pn&&(!MUUR.kap||MUUR.onl)&&MUUR.runs===SAVE.runs&&Math.abs(Date.now()-MUUR.ts)<MUUR_VARS)return Promise.resolve();
+  const runs=SAVE.runs;
   return MUUR.besig=(async()=>{
     try{
-      const ry=await lbLees('&limit='+MUUR_MAX),kap=ry.length>=MUUR_MAX;
-      const onl=kap?await lbLees('&geskep=gte.'+new Date(weekBegin(Date.now(),-1)).toISOString()+'&limit='+MUUR_MAX):null;
-      Object.assign(MUUR,{ry,onl,kap,ts:Date.now(),runs,wag,fout:false});
-      LB.scores=ry.slice(0,25);lbShared=true;lbWritable=true;
+      let u=await muurLees();
+      // 'n lopie het gepos terwyl ons lees: dis uit die tou maar dalk nog nie in ons lys nie — lees een keer weer
+      if(pendLees().length<u.pn)try{u=await muurLees();}catch(_){}
+      Object.assign(MUUR,u,{ts:Date.now(),runs,fout:false});
+      LB.scores=u.ry.slice(0,25);lbShared=true;lbWritable=true;
     }catch(_){MUUR.fout=true;}
     MUUR.besig=null;
   })();
 }
-const muurSleutel=n=>{n=String(n==null?'':n);if(n.normalize)n=n.normalize('NFC');return n.trim().replace(/\s+/g,' ').toLowerCase()||'?';};
+const muurSleutel=n=>{n=naamSkoon(n);if(n.normalize)n=n.normalize('NFC');return n.trim().replace(/\s+/g,' ').toLowerCase()||'?';};
+const muurId=e=>[muurSleutel(e.n),e.c,e.s,e.t,e.k].join('|');
 const muurSort=ry=>ry.sort((a,b)=>b.s-a.s||(a.d||9e15)-(b.d||9e15)); // gelykop: wie dit eerste gedoen het, hou die plek
-function muurData(){ // {ry,onl,kap,bron}: die beste rye wat ons nou het, plus wat nog in die tou wag
+function muurData(){ // die beste rye wat ons nou het, plus wat nog in die tou wag. deels/weekDeels: daar kan lopies wees wat ons nie sien nie
   const plaaslik=q=>(Array.isArray(q)?q:[]).filter(e=>e&&typeof e==='object').map(e=>lbRy(e.n,e.c,e.s,e.t,e.k,e.p,e.d));
-  let ry,kap=false,bron='wolk';
-  if(MUUR.ry){ry=MUUR.ry.slice();kap=MUUR.kap;}
+  let ry,kap=false,bron='wolk',onl=null;
+  if(MUUR.ry){ry=MUUR.ry.slice();kap=MUUR.kap;onl=MUUR.onl&&MUUR.onl.slice();}
   else if(lbShared&&LB.scores.length){ry=plaaslik(LB.scores);kap=ry.length>=25;}
-  else{ry=plaaslik(SAVE.board);bron='toestel';}
-  const onl=MUUR.ry&&MUUR.onl?MUUR.onl.slice():null;
-  const id=e=>[muurSleutel(e.n),e.c,e.s,e.t,e.k].join('|');
+  else{ry=plaaslik(SAVE.board);kap=ry.length>=15;bron='toestel';}
+  // die wolk se geskep (OPLAAI-tyd) is die een waarheid, sodat elke foon dieselfde weekleier wys:
+  // wat nog in die tou wag, tel dus as "nou" — die week waarin dit sal pos
+  const tou=plaaslik(pendLees()),nou=Date.now();
   for(const lys of onl?[ry,onl]:[ry]){
-    const het=new Set(lys.map(id));
-    for(const e of plaaslik(pendLees()))if(!het.has(id(e))){e.wag=1;lys.push(e);}
+    const het=new Set(lys.map(muurId));
+    for(const e of tou)if(!het.has(muurId(e))){e.wag=1;e.d=nou;lys.push(e);}
     muurSort(lys);
   }
-  return {ry,onl:onl||ry,kap,bron};
+  return {ry,onl:onl||ry,kap,bron,deels:kap||bron==='toestel',weekDeels:bron==='toestel'||(kap&&!onl)};
 }
 function muurSpelers(ry){ // sleutel → {k,n,best,lank,tel,veg}; ry is reeds hoogste-eerste
   const m=new Map();
@@ -6859,11 +6920,12 @@ function renderBoard(){
   const plEl=document.getElementById('plName');
   if(document.activeElement!==plEl)plEl.value=SAVE.name||''; // moenie die wyser spring terwyl iemand tik nie (die vars-haal herteken die bord)
   document.querySelectorAll('#lbTabs .fm-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===lbTab)));
-  const nou=Date.now(),D=muurData(),ek=(SAVE.name||'').trim()?muurSleutel(SAVE.name):null;
+  const nou=Date.now(),D=muurData(),ek=naamSkoon(SAVE.name).trim()?muurSleutel(SAVE.name):null;
   const uurmin=ts=>{const d=new Date(ts);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};
   document.getElementById('lbStatus').textContent=
     MUUR.besig?'Haal gou die jongste tellings…'
-    :D.bron==='toestel'?'Vanlyn. Net hierdie toestel se tellings; nuwes pos later vanself.'
+    :D.bron==='toestel'?'Vanlyn. Kan nie nou die familielys sien nie; dis net hierdie toestel se tellings.'
+    :MUUR.fout&&!MUUR.ry&&D.deels?'Vanlyn. Kan nie nou die hele familielys sien nie; nuwe tellings pos later vanself.'
     :MUUR.fout?'Vanlyn. Dis die bord soos '+(MUUR.ts?'om '+uurmin(MUUR.ts):'laas gesien')+'; nuwe tellings pos later vanself.'
     :'Lewendig en gedeel met die hele familie.';
   const box=document.getElementById('lbList');box.textContent='';
@@ -6885,13 +6947,15 @@ function renderBoard(){
   const veg=c=>CHAR_NAME[c]||'Vreemdeling';
   const wag=e=>e.wag?' · wag nog vir sein':'';
   const spelers=muurSpelers(D.ry),lys=[...spelers.values()],WYS=30; // perk op DOM-rye
-  const leeg='Nog geen tellings nie. Gaan maak die plaas trots.';
+  // 'niemand' is 'n bewering oor die hele familie: maak dit net as ons die hele, vars lys het
+  const onseker=MUUR.besig?'Haal gou die familielys…':D.bron==='toestel'||MUUR.fout?'Kan nie nou die hele familielys sien nie. Geen sein.':'';
+  const leeg=onseker||'Nog geen tellings nie. Gaan maak die plaas trots.';
   if(lbTab==='vegter'){
     for(const c in CHAR_NAME){
       let e=D.ry.find(x=>x.c===c),hier=false;
       // die wolk ken dalk nie elke vegter nie: val terug op dié toestel se beste, eerlik gemerk
       if(!e&&D.bron==='wolk'){e=muurSort((SAVE.board||[]).filter(x=>x&&x.c===c).map(x=>lbRy(x.n,x.c,x.s,x.t,x.k,x.p,x.d)))[0];hier=!!e;}
-      if(!e){ry(null,c,CHAR_NAME[c],0,'Nog niemand nie. Wie vat hom eerste?',null);continue;}
+      if(!e){ry(null,c,CHAR_NAME[c],0,onseker||(D.deels?'Nog niemand in die top '+fmt(MUUR_MAX)+' nie. Vat hom!':'Nog niemand nie. Wie vat hom eerste?'),null);continue;}
       const k=muurSleutel(e.n),sp=spelers.get(k),myne=k===ek;
       const my=!myne&&ek&&D.ry.find(x=>x.c===c&&muurSleutel(x.n)===ek);
       ry(null,c,sp?sp.n:e.n.trim()||'?',e.p,
@@ -6902,17 +6966,19 @@ function renderBoard(){
     const wk=[...muurSpelers(D.onl.filter(e=>e.d>=van&&e.d<tot)).values()];
     const naam=p=>spelers.has(p.k)?spelers.get(p.k).n:p.n;
     const uur=Math.floor((tot-nou)/36e5),dae=Math.floor(uur/24);
-    const oor=dae?dae+(dae===1?' dag':' dae')+' en '+uur%24+' uur':uur?uur+' uur':'minder as ’n uur';
+    const oor=dae?dae+(dae===1?' dag':' dae')+(uur%24?' en '+uur%24+' uur':''):uur?uur+' uur':'minder as ’n uur';
     const my=wk.findIndex(p=>p.k===ek);
-    const stand=!wk.length?'Nog niemand hierdie week nie. Die kroon lê in die stof.'
-      :my===0?(wk.length>1?'Jy dra die kroon! '+naam(wk[1])+' is '+fmt(wk[0].best.s-wk[1].best.s)+' agter jou.':'Jy dra die kroon! Nou nog iemand om te klop.')
-      :my>0?'Nog '+fmt(wk[my-1].best.s-wk[my].best.s+1)+' punte en jy steek '+naam(wk[my-1])+' verby.'
+    const agter=wk.length>1?wk[0].best.s-wk[1].best.s:0,kort=my>0?wk[my-1].best.s-wk[my].best.s+1:0;
+    const stand=D.weekDeels?onseker||'Kan nie nou die hele week se lopies sien nie.'
+      :!wk.length?onseker||'Nog niemand hierdie week nie. Die kroon lê in die stof.'
+      :my===0?(wk.length>1?'Jy dra die kroon! '+naam(wk[1])+' is '+(agter?fmt(agter)+' agter jou.':'kop aan kop met jou.'):'Jy dra die kroon! Nou nog iemand om te klop.')
+      :my>0?'Nog '+fmt(kort)+(kort===1?' punt':' punte')+' en jy steek '+naam(wk[my-1])+' verby.'
       :naam(wk[0])+' dra die kroon. Gaan jy dit so los?';
     kop('Nog '+oor+', dan begin almal weer by nul.',stand);
     wk.slice(0,WYS).forEach((p,i)=>{const e=p.best;
-      ry(plek(i),e.c,naam(p),e.p,veg(e.c)+' · '+fmtT(e.t)+' · '+['So','Ma','Di','Wo','Do','Vr','Sa'][new Date(e.d).getDay()]+wag(e),e.s,p.k===ek);});
+      ry(plek(i),e.c,naam(p),e.p,veg(e.c)+' · '+fmtT(e.t)+' · '+['So','Ma','Di','Wo','Do','Vr','Sa'][new Date(e.d+SA_TYD).getUTCDay()]+wag(e),e.s,p.k===ek);});
     const v=[...muurSpelers(D.onl.filter(e=>e.d>=vorig&&e.d<van)).values()][0];
-    if(v)kop('Verlede week se kampioen: '+naam(v)+' met '+fmt(v.best.s)+'.');
+    if(v&&!D.weekDeels&&MUUR.ts>=van)kop('Verlede week se kampioen: '+naam(v)+' met '+fmt(v.best.s)+'.');
   }else if(lbTab==='gesin'){
     if(!lys.length)kop(leeg);
     const rooster=el('fm-gesin',null,box),plus=D.kap?'+':'';
@@ -6936,7 +7002,12 @@ function renderBoard(){
     }
   }
 }
-document.getElementById('lbTabs').onclick=e=>{const b=e.target.closest('.fm-tab');if(b){lbTab=b.dataset.t;renderBoard();}};
+document.getElementById('lbTabs').onclick=e=>{const b=e.target.closest('.fm-tab');if(!b)return;
+  lbTab=b.dataset.t;
+  const h=!MUUR.besig&&MUUR.pn>pendLees().length?muurHaal():null; // die tou het intussen gepos: haal daardie telling terug in die lys
+  renderBoard();
+  if(h)h.then(()=>{if(scr==='board')renderBoard();});
+};
 document.getElementById('plName').addEventListener('change',()=>{if(scr==='board')renderBoard();}); // nuwe naam: skuif die goue raam
 /* ============================== LOPIE-HERSTEL ============================== */
 const TELAF=1.5; // sekondes 3·2·1 voor die wêreld weer beweeg
@@ -7199,7 +7270,7 @@ function nameGo(){
   buildChapCards();show('chaps');
 }
 document.getElementById('bNameGo').onclick=nameGo;
-document.getElementById('firstName').addEventListener('keydown',e=>{if(e.key==='Enter')nameGo();});
+document.getElementById('firstName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat)nameGo();}); // ingehoue Enter vanaf die tuisskerm stoor jou nie as "Speler" nie
 document.getElementById('bSkills').onclick=()=>{buildSkillsList();show('skills')};
 document.getElementById('bBack1').onclick=()=>{buildChapCards();show('chaps')};
 document.getElementById('bBackChap').onclick=()=>{refreshMenu();show('menu')};
@@ -7396,14 +7467,14 @@ function renderGids(){
   b.innerHTML=h;
 }
 /* VS-styl pouse-oorsig: jou gleuwe, vlakke en evolusie-resepte */
-function pChip(txt,col,pips,pmax,icid){
+function pChip(txt,col,pips,pmax,icid,dof){ // dof: jy het hom nog nie
   let ph='';
   if(pmax)ph='<span style="display:flex;gap:2px;justify-content:center;margin-top:2px">'+
     Array.from({length:pmax},(_,k)=>'<span style="width:4px;height:4px;background:'+(k<pips?col:'#2c3a1e')+'"></span>').join('')+'</span>';
   const inner=(icid&&ICONS[icid])?iconImg(icid,28):esc(txt);
   return '<span style="display:inline-flex;flex-direction:column;align-items:center;width:40px;flex:none">'+
     '<span style="width:32px;height:32px;border:2px solid '+col+';background:rgba(10,14,7,.75);color:'+col+
-    ';display:flex;align-items:center;justify-content:center;font-size:19px">'+inner+'</span>'+ph+'</span>';
+    ';display:flex;align-items:center;justify-content:center;font-size:19px'+(dof?';opacity:.4':'')+'">'+inner+'</span>'+ph+'</span>';
 }
 function renderPause(){
   const b=document.getElementById('pauseBody');
@@ -7456,7 +7527,7 @@ function renderPause(){
       }
       rows.push('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+
         pChip(W.name[0],gold,w.lvl,WEAPON_MAX,w.id)+plus+
-        pChip(P.name[0],has?pasCol:dim,G.passives[E.pass]||0,PASSIVE_MAX,E.pass)+eq+
+        pChip(P.name[0],has?pasCol:dim,G.passives[E.pass]||0,PASSIVE_MAX,E.pass,!has)+eq+
         pChip(E.name[0],maxed&&has?evoCol:dim,0,0,w.id)+
         '<span style="font-size:18px"><span style="color:var(--ink)">'+esc(W.name)+'</span>'+
         '<span style="color:'+(has?pasCol:dim)+'"> + '+esc(P.name)+(has?' ✓':'')+'</span>'+
@@ -7597,7 +7668,7 @@ window.addEventListener('keydown',e=>{
   if(scr==='lvl'&&k==='r'){doReroll();return;}
   if(scr==='lvl'&&k==='o'){doSkip();return;}
   if(scr==='lvl'&&['1','2','3'].includes(k))pickChoice(+k-1);
-  else if(scr==='chars'&&['1','2','3','4','5'].includes(k)&&CHARS[+k-1])startRun(CHARS[+k-1]);
+  else if(scr==='chars'&&['1','2','3','4','5'].includes(k)&&CHARS[+k-1]){if(performance.now()-screenAt>=250)startRun(CHARS[+k-1]);} // 1-1 op die hoofstuk-skerm is nie 'n keuse nie
   else if(scr==='chaps'&&(k==='1'||k==='enter'||k===' ')){setChapter(1);buildCharCards();show('chars');}
   else if(scr==='chaps'&&k==='2'&&SAVE.h2){setChapter(2);buildCharCards();show('chars');}
   else if(scr==='chaps'&&k==='2'){const lc=document.querySelector('#chapCards .card.locked');if(lc)lockedShake(lc);} // gesluit: skud soos die klik-pad
