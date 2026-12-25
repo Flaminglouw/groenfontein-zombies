@@ -69,7 +69,7 @@
     <button class="btn ghost" id="bVoort" style="display:none;margin-top:10px">Gaan voort ▶</button>
     <div id="shopMenu"></div><br>
     <a class="btn ghost" href="index.html" style="text-decoration:none">← Terug Groenfontein toe</a>
-    <div class="ver" id="ver">v3.2</div>
+    <div class="ver" id="ver">v3.3</div>
   </div>
 </div>
 
@@ -302,7 +302,8 @@ let shake=0,fireAcc=0,tradeAcc=0,winT=0;
 let heldOn=false,heroAcc=0,bossSeen=false,cntPulse=0,railStreak=0,lastRailT=0;
 
 const XLAD=60,XMAKS=3,MAKS_KOEELS=140,BAASF=1.55,BAASK=2.5;
-let blikke=[];const BLIKR=.22,SNELT=6; // v3.1: Ouma se Beskuitblik; snelvuur duur SNELT sekondes // v3: koeëls om 'n ×-hek een trap op te skiet; hoogste ×; plafon op koeëls in die lug
+let blikke=[];const BLIKR=.22,SNELT=6;
+const REIK=51,KSPOED=63; // v3.3 B: koeëls dra 51 ver (was 34) en vlieg 63 vinnig (was 42): omtrent ewe veel koeëls in die lug // v3.1: Ouma se Beskuitblik; snelvuur duur SNELT sekondes // v3: koeëls om 'n ×-hek een trap op te skiet; hoogste ×; plafon op koeëls in die lug
 function fmtOp(g){return (g.op==='+'?'+':g.op==='-'?'−':g.op==='x'?'×':'÷')+g.n;}
 function hekNeutraal(g){return (g.op==='-'&&g.n===0)||(g.op==='d'&&g.n===1);}
 function gateCol(g){return hekNeutraal(g)?'#9aa39a':g.op==='+'?'#ffd23e':g.op==='x'?'#5ab4ff':g.op==='-'?'#ff5a4a':'#c05aff';}
@@ -360,12 +361,12 @@ function genLevel(v){
   const rnd=mulberry32(v*7919+13);
   blikke=[];
   gates=[];mobs=[];rails=[];bullets=[];floats=[];parts=[];boss=null;helds=[];
-  const len=210+v*30;
+  const len=Math.round((210+v*30)*1.5); // v3.3: die pad is anderhalf keer so lank
   let exp=5; // verwagte telling as jy goed kies EN jou hek voer
   let z=26;
   let side=rnd()<.5?1:-1;
   // v3: 'n horde tussen die hek-pare — skiet is nou die spel tussen die hekke
-  const ritme=['pair','mob','rail','pair','mob','pair','rail','mob'];
+  const ritme=['pair','mob','mob','rail','pair','mob','mob','pair','mob','rail','mob','mob']; // v3.3: omtrent twee keer soveel hordes tussen die hekke
   let ri=0,pi=0;
   const voer=e=>Math.round(Math.min(e,60)*.5*1.5); // koeëls wat 'n goeie speler in die aanloop in sy hek sit
   while(z<len-45){
@@ -390,10 +391,10 @@ function genLevel(v){
       exp+=geplaas*rv;
       z+=n*7+14;
     }else{ // horde op die pad: sy getal teen julle getal en julle vuurspoed
-      const c=Math.max(3,Math.round(exp*(v<=3?.25+rnd()*.25:.85+rnd()*.75)));
+      const c=Math.max(3,Math.round(exp*(v<=2?.25+rnd()*.25:1+rnd()*.8))); // v3.3: groter getalle vanaf vlak 3
       mobs.push({z:z+8,u:(rnd()*1.2-.6),count:c,agro:false,rad:.3,skade:0});
-      exp=Math.max(2,exp-Math.max(0,c-exp)); // 'n skare van die verwagte grootte skiet omtrent sy eie getal plat in die aanloop
-      z+=32+rnd()*10;
+      exp=Math.max(2,exp-Math.min(exp*.25,Math.max(0,c-exp))); // 'n skare van die verwagte grootte skiet omtrent sy eie getal plat; v3.3: hoogstens 'n kwart af per horde
+      z+=24+rnd()*8;
     }
   }
   // laaste stormloop: nog 'n gemene keuse voor die baas (kant wissel per vlak)
@@ -629,14 +630,14 @@ function update(dt){
   fireAcc+=dt*tempo*(G.snel>0?2:1); // v3.1: snelvuur uit die beskuitblik = dubbel vuurspoed
   while(fireAcc>=1){
     fireAcc--;
-    if(bullets.length<MAKS_KOEELS){const z0=G.z+1.5;bullets.push({u:G.u+(Math.random()-.5)*rad*1.6,z:z0,pz:z0,vz:42,w:gewig,snel:G.snel>0});G.skote++;SND.skoot();}
+    if(bullets.length<MAKS_KOEELS){const z0=G.z+1.5;bullets.push({u:G.u+(Math.random()-.5)*rad*1.6,z:z0,pz:z0,vz:KSPOED,w:gewig,snel:G.snel>0});G.skote++;SND.skoot();}
   }
   // Pa se masjiengeweer: 'n digte, vinnige straal reg voor die skare
   if(heldOn){
     heroAcc+=dt*22;
     while(heroAcc>=1){
       heroAcc--;
-      if(bullets.length<MAKS_KOEELS){const z0=G.z+2.6;bullets.push({u:G.u+(Math.random()-.5)*.08,z:z0,pz:z0,vz:60,w:Math.max(2,tempo*gewig*.5/22),hero:true});SND.skoot();}
+      if(bullets.length<MAKS_KOEELS){const z0=G.z+2.6;bullets.push({u:G.u+(Math.random()-.5)*.08,z:z0,pz:z0,vz:KSPOED*1.43,w:Math.max(2,tempo*gewig*.5/22),hero:true});SND.skoot();}
     }
   }
   for(let i=bullets.length-1;i>=0;i--){
@@ -675,7 +676,7 @@ function update(dt){
           }
         }
       }
-    }else if(b.z>G.z+34){bullets.splice(i,1);}
+    }else if(b.z>G.z+REIK){bullets.splice(i,1);}
   }
 
   // eenhede se dood-animasies, deeltjies, teks + hersinkroniseer
