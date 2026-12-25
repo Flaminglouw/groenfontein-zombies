@@ -88,7 +88,7 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <button class="btn ghost" id="bTelbord">Telbord</button>
   <div class="maps" id="mapGrid"></div>
   <a class="btn ghost" href="index.html" style="margin-top:18px">&larr; Terug na die plaas</a>
-  <div id="weergawe">v1.1</div>
+  <div id="weergawe">v1.2</div>
 </div></div>
 
 <div class="screen" id="scrBoard"><div class="panel" style="max-width:640px">
@@ -1145,13 +1145,15 @@ function lassoTouches(x,y,r){
   }
   return false;
 }
-cv.addEventListener('pointerdown',e=>{
-  if(demoOn||ended||screenState!=='game') return;
-  if(!e.isPrimary) return; // 'n tweede vinger of handpalm is geen bevel nie
-  if(e.button!==0&&!(e.button===2&&e.ctrlKey)) return;
-  if(dragging) return;
-  const v=toVirtual(e.clientX,e.clientY), vx=v[0], vy=v[1];
-  const hit=nodeAt(vx,vy);
+// 'n tik op 'n son of wolk; true = die tik het iets getref
+let tikSon=null,tikTyd=-1e9;
+function kiesAlmal(){ sel=nodes.filter(n=>n.owner===PLAYER).concat(packs.filter(p=>p.owner===PLAYER)); }
+function tikOp(vx,vy,e){
+  const hit=nodeAt(vx,vy), nou=performance.now();
+  // dubbeltik self meet: nie elke foon stuur 'n dblclick vir 'n vinger nie
+  const dubbel=hit&&hit===tikSon&&hit.owner===PLAYER&&!e.shiftKey&&nou-tikTyd<280;
+  tikSon=hit; tikTyd=nou;
+  if(dubbel){ if(upTimer){ clearTimeout(upTimer); upTimer=null; } kiesAlmal(); return true; }
   if(hit){
     if(hit.owner===PLAYER){
       if(e.shiftKey){ const i=sel.indexOf(hit); if(i>=0) sel.splice(i,1); else sel.push(hit); }
@@ -1164,11 +1166,19 @@ cv.addEventListener('pointerdown',e=>{
       }
       else sel=[hit];
     } else if(sel.length){ sendFromSelection(hit); sel=[]; }
-  } else {
-    // could become a lasso (drag) or a park order (tap) — decided on pointerup
-    lasso=[[vx,vy]]; dragging=true; dragPid=e.pointerId;
-    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    return true;
   }
+  return false;
+}
+cv.addEventListener('pointerdown',e=>{
+  if(demoOn||ended||screenState!=='game') return;
+  if(!e.isPrimary) return; // 'n tweede vinger of handpalm is geen bevel nie
+  if(e.button!==0&&!(e.button===2&&e.ctrlKey)) return;
+  if(dragging) return;
+  const v=toVirtual(e.clientX,e.clientY), vx=v[0], vy=v[1];
+  // alles word eers by pointerup besluit: 'n kring mag ook OP 'n son begin
+  lasso=[[vx,vy]]; dragging=true; dragPid=e.pointerId;
+  try{ cv.setPointerCapture(e.pointerId); }catch(_){}
 });
 cv.addEventListener('pointermove',e=>{
   if(!dragging||e.pointerId!==dragPid||!lasso.length) return;
@@ -1178,6 +1188,7 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',e=>{
   if(!dragging||e.pointerId!==dragPid) return;
+  if(demoOn||ended||screenState!=='game'){ cancelDrag(); return; }
   if(lasso.length){
     const v=toVirtual(e.clientX,e.clientY);
     const lp=lasso[lasso.length-1];
@@ -1189,13 +1200,15 @@ cv.addEventListener('pointerup',e=>{
     miny=Math.min(miny,p[1]); maxy=Math.max(maxy,p[1]);
   }
   // only a real drawn circle counts as a lasso — a wobbly tap stays a park/tap order
-  const moved=lasso.length>=3&&(maxx-minx>28||maxy-miny>28);
+  const moved=lasso.length>=3&&Math.max(maxx-minx,maxy-miny)>Math.max(28,20/scale); // minstens 20 skermpunte
   if(moved){
     if(!e.shiftKey) sel=[];
     for(const c of nodes.concat(packs)){
       if(c.owner!==PLAYER||sel.includes(c)) continue;
       if(inLasso(c.x,c.y)||lassoTouches(c.x,c.y,c.coreR)) sel.push(c);
     }
+  } else if(lasso.length&&tikOp(lasso[0][0],lasso[0][1],e)){
+    // die tik was op 'n son of wolk
   } else if(sel.length&&lasso.length){
     // tap on open space with a selection: park everything there
     // binne die veld hou: buite die rand word niks geteken nie en raak die swerm weg
