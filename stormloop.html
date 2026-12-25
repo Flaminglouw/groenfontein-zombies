@@ -69,7 +69,7 @@
     <button class="btn ghost" id="bVoort" style="display:none;margin-top:10px">Gaan voort ▶</button>
     <div id="shopMenu"></div><br>
     <a class="btn ghost" href="index.html" style="text-decoration:none">← Terug Groenfontein toe</a>
-    <div class="ver" id="ver">v3.1</div>
+    <div class="ver" id="ver">v3.2</div>
   </div>
 </div>
 
@@ -302,17 +302,23 @@ let shake=0,fireAcc=0,tradeAcc=0,winT=0;
 let heldOn=false,heroAcc=0,bossSeen=false,cntPulse=0,railStreak=0,lastRailT=0;
 
 const XLAD=60,XMAKS=3,MAKS_KOEELS=140,BAASF=1.55,BAASK=2.5;
-let blikke=[];const BLIKR=.17,SNELT=6; // v3.1: Ouma se Beskuitblik; snelvuur duur SNELT sekondes // v3: koeëls om 'n ×-hek een trap op te skiet; hoogste ×; plafon op koeëls in die lug
+let blikke=[];const BLIKR=.22,SNELT=6; // v3.1: Ouma se Beskuitblik; snelvuur duur SNELT sekondes // v3: koeëls om 'n ×-hek een trap op te skiet; hoogste ×; plafon op koeëls in die lug
 function fmtOp(g){return (g.op==='+'?'+':g.op==='-'?'−':g.op==='x'?'×':'÷')+g.n;}
 function hekNeutraal(g){return (g.op==='-'&&g.n===0)||(g.op==='d'&&g.n===1);}
 function gateCol(g){return hekNeutraal(g)?'#9aa39a':g.op==='+'?'#ffd23e':g.op==='x'?'#5ab4ff':g.op==='-'?'#ff5a4a':'#c05aff';}
 // v3: elke koeël wat 'n hek tref, verander hom — goeie hekke groei, slegtes word minder sleg
+let voerT=0;
+function voerKlank(n){ // v3.1: elke hou op dieselfde hek of blik klink 'n bietjie hoër; die volgende een begin weer laag
+  const nou=performance.now();if(nou-voerT<45)return;voerT=nou;
+  tone(420+Math.min(n,48)*18,.05,'sine',.05);
+}
+function hekRoep(g,txt,col){const p=proj((g.u0+g.u1)/2,Math.max(2,g.z-G.z));popFloat(p.x,p.y-84,txt,col,true);}
 function voerHek(g){
-  g.flits=1;
+  g.flits=1;g.voer=(g.voer||0)+1;voerKlank(g.voer);
   if(g.op==='+')g.n++;
-  else if(g.op==='-'){if(g.n>g.vloer)g.n--;}
-  else if(g.op==='x'){if(g.n<XMAKS&&++g.lad>=XLAD*(g.n-1)){g.lad=0;g.n++;SND.goed();}}
-  else if(g.n>1&&++g.lad>=XLAD){g.lad=0;g.n=1;SND.goed();}
+  else if(g.op==='-'){if(g.n>g.vloer&&--g.n===g.vloer)hekRoep(g,'OP SY KLEINSTE!','#ff9a8a');}
+  else if(g.op==='x'){if(g.n<XMAKS&&++g.lad>=XLAD*(g.n-1)){g.lad=0;g.n++;SND.goed();if(g.n===XMAKS)hekRoep(g,'HEK VOL: ×'+XMAKS+'!','#8ad4ff');}}
+  else if(g.n>1&&++g.lad>=XLAD){g.lad=0;g.n=1;SND.goed();hekRoep(g,'SKADELOOS!','#d9e2d9');}
 }
 function applyOp(count,g){
   if(g.op==='+')return count+g.n;
@@ -342,7 +348,7 @@ function killUnits(n){
 // ---------- vlak-bou ----------
 // v3.1: Ouma se Beskuitblik — skiet sy getal af tot 0 en hy bars oop met 'n beloning; hardloop julle verby, kry julle niks
 function raakBlik(k){
-  k.flits=1;
+  k.flits=1;k.houe=(k.houe||0)+1;voerKlank(k.houe);
   if(--k.n>0)return;
   k.n=0;k.done=true;k.oop=1;SND.wen();shake=Math.max(shake,5);
   const p=proj(k.u,Math.max(2,k.z-G.z));
@@ -571,7 +577,7 @@ function update(dt){
         tradeAcc-=0.1;
         const k=Math.max(1,Math.ceil(Math.min(G.count,m.count)*.09));
         const kk=Math.min(k,m.count,G.count);
-        m.count-=kk;G.count-=kk;G.byt+=kk;killUnits(kk);addMunt(kk);
+        m.count-=kk;G.count-=kk;G.byt+=kk;m.gebyt=(m.gebyt||0)+kk;killUnits(kk);addMunt(kk);
         shake=Math.max(shake,3);SND.slaan();
         const p=proj(m.u,dz+4);if(parts.length<240)burst(p.x,p.y-20,'#7a9a48',6,120);
         if(m.count<=0){SND.dood();popFloat(p.x,p.y-60,'horde dood!','#9fbf7a');break;}
@@ -662,7 +668,11 @@ function update(dt){
         if(k>0){
           tm.skade-=k;tm.count-=k;G.geskiet+=k;addMunt(k);
           const p=proj(tm.u,tm.z-G.z+4);if(parts.length<240)burst(p.x,p.y-24,'#7a9a48',3,90);
-          if(tm.count<=0){SND.dood();popFloat(p.x,p.y-50,'horde dood!','#9fbf7a');}
+          if(tm.count<=0){ // v3.1: 'n horde wat platgeskiet is sonder dat hy een broer gevat het, kry 'n uitroep
+            SND.dood();
+            if(tm.gebyt)popFloat(p.x,p.y-50,'horde dood!','#9fbf7a');
+            else{popFloat(p.x,p.y-50,'SKOON GESKIET!','#ffd23e',true);SND.goed();cntPulse=Math.max(cntPulse,.6);}
+          }
         }
       }
     }else if(b.z>G.z+34){bullets.splice(i,1);}
@@ -785,7 +795,7 @@ function drawGate(c,g){
 function drawBlik(c,k){ // Ouma se Beskuitblik: rooi blik, roomkleur band, sy getal groot op die band
   const dz=k.z-G.z;if(dz<-2||dz>85)return;
   if(k.done&&k.oop<=0&&!k.mis)return;
-  const p=proj(k.u,dz),w=RHALF*.3*p.s,hgt=58*p.s,x=p.x-w/2,y=p.y-hgt;
+  const p=proj(k.u,dz),w=RHALF*.44*p.s,hgt=58*p.s,x=p.x-w/2,y=p.y-hgt;
   c.globalAlpha=(k.mis?.25:k.done?k.oop:.96)*Math.max(0,Math.min(1,(85-dz)/20));
   c.fillStyle='#b8322a';c.fillRect(x,y,w,hgt);
   c.fillStyle='#f3e3b3';c.fillRect(x,y+hgt*.3,w,hgt*.46);
@@ -794,7 +804,7 @@ function drawBlik(c,k){ // Ouma se Beskuitblik: rooi blik, roomkleur band, sy ge
   c.strokeStyle='rgba(19,26,16,.9)';c.lineWidth=Math.max(1,2.5*p.s);c.strokeRect(x,y,w,hgt);
   if(!k.done){
     outlineText(c,k.n,p.x,y+hgt*.53,Math.max(10,hgt*.42)*(1+k.flits*.15),'#fff');
-    if(hgt>26)outlineText(c,'BESKUIT',p.x,y-hgt*.32,Math.max(7,hgt*.2),'#ffd23e');
+    if(hgt>30)outlineText(c,'BESKUIT',p.x,y+hgt*.16,Math.max(6,hgt*.17),'#ffd23e');
   }
   c.globalAlpha=1;
 }
