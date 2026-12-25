@@ -220,7 +220,7 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <div><button class="btn ghost" id="bToggleSkills" style="font-size:17px;margin-top:6px">Vaardighede: AAN</button>
   <button class="btn ghost" id="bOpsies" style="font-size:17px;margin-top:6px">Instellings</button></div>
   <p class="hint">Beweeg: WASD / pyltjies — of sleep op selfoon. Wapens skiet vanself.<br>Tel groen juwele op om op te vlak. Geen genade. <b>P</b>: pouse. <b>M</b>: klank. <b>N</b>: musiek.</p>
-  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein · <span id="wg">v25.12-3</span></p>
+  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein · <span id="wg">v25.12-4</span></p>
 </div></div>
 
 <div class="screen" id="scrChaps"><div class="panel" style="max-width:960px">
@@ -5283,6 +5283,13 @@ function drawZombie(c,z){
   }
   c.restore();
 }
+/* KNOP — NAG_SIG: hoeveel van die nag se donkerte GETEKEN word. 1 = die ou nag (85-90% donker van 5:30 af),
+   0 = geen nag op die skerm nie. Louw, 25 Des: "maybe we should remove the night thing" — die donker het die
+   vegter en die vyande die grootste deel van 'n lopie weggesteek. Nou is die nag 'n ligte aandtint.
+   Net die TEKENWERK lees nagSig(); die spel se nag-LOGIKA (erdvarke grawe snags, die krag kan snags uitval)
+   lees steeds nightAlpha() self, sodat geen lopie anders verloop nie. */
+const NAG_SIG=.25;
+function nagSig(){return nightAlpha()*NAG_SIG;}
 function nightAlpha(){ // dag → nag → dagbreek → dieper nag
   const t=G.time;
   if(t<150)return 0;
@@ -5341,7 +5348,7 @@ function render(){
     }
     ctx.fillStyle='rgba(10,14,7,.2)';ctx.fillRect(0,0,VW,VH);ctx.drawImage(vignCv,0,0,VW,VH);return;
   }
-  const na=nightAlpha();
+  const na=nagSig();
   ctx.save();ctx.translate(-camX,-camY);
   if(CHAP===3)drawPlaasWereld(ctx);   // die toets: strukture onder die entiteite
   // ERDVARKGATE — donker gat plus 'n BLEEK uitgegooide sandwal. Die wal is nie versiering nie:
@@ -6209,7 +6216,7 @@ function render(){
   if(window.D2&&!LOWFX){ // LOWFX-fone spaar die twee volskerm-multiply/overlay-passe — van die duurste CPU-raster-ops
     // Die gradering moet met die NAG opkom. Voorheen het dit vol krag by na=0
     // geloop en die eerste 150 sekondes van elke lopie verniet ontversadig.
-    const na2=nightAlpha();
+    const na2=nagSig();
     if(na2>.02){
       ctx.globalCompositeOperation='multiply';
       ctx.fillStyle='rgba(196,198,214,'+(0.08+na2*0.34).toFixed(3)+')';  // druk die middeltone af, koel hulle
