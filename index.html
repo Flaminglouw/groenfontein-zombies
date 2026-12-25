@@ -191,9 +191,20 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   #lvlKnope .btn{min-height:44px;padding:2px 8px}
 }
 @media (min-width:561px) and (max-width:600px) and (max-height:350px){
-  #scrLvl .lu-title{display:none}
   #lvlCards .card p{font-size:15px;line-height:.95}
+  #lvlMulti[style*="block"]{display:inline-block!important;vertical-align:middle}
 }
+/* kort skerms: die eerste-keer-wenk staan LANGS die opskrif, nie op sy eie reël nie — anders rol Slaan oor onder die vou in.
+   openLevelUp() sit display:block op die element self, vandaar [style*="block"] */
+@media (max-width:560px) and (max-height:600px),(min-width:561px) and (max-height:480px){
+  #scrLvl .panel{line-height:1;padding:8px 10px}
+  #scrLvl .cards,#lvlKnope{margin-top:6px}
+  #lvlMulti{margin:4px 0 0!important}
+  #scrLvl .lu-title{display:inline-block;vertical-align:middle}
+  #lesVlak[style*="block"]{display:inline-block!important;vertical-align:middle;margin:0 0 0 10px!important;font-size:18px!important;line-height:1!important}
+}
+@media (min-width:561px) and (max-width:600px) and (max-height:350px){#scrLvl .lu-title{display:none}}
+@media (min-width:561px) and (max-height:350px){#scrLvl .panel{padding:6px 8px}#scrLvl .cards,#lvlKnope{margin-top:5px}}
 </style>
 
 <canvas id="cv"></canvas>
@@ -315,7 +326,7 @@ body.kk #scrMenu.kk-bord #kkBord{display:block}
   <a class="btn ghost" href="groenfontein.html" style="text-decoration:none">Bou Groenfontein</a>
   <div><button class="btn ghost" id="bOpsies" style="font-size:17px;margin-top:6px">Instellings</button></div>
   <p class="hint">Beweeg: WASD / pyltjies — of sleep op selfoon. Wapens skiet vanself.<br>Tel groen juwele op om op te vlak. Geen genade. <b>P</b>: pouse. <b>M</b>: klank. <b>N</b>: musiek.</p>
-  <p class="credits"><span class="kk-heel">vir Louw, Altus &amp; Danie</span> <span class="kk-heel"><span class="kk-punt">· </span>Groenfontein · <span id="wg">v25.12-6</span></span></p>
+  <p class="credits"><span class="kk-heel">vir Louw, Altus &amp; Danie</span> <span class="kk-heel"><span class="kk-punt">· </span>Groenfontein · <span id="wg">v25.12-7</span></span></p>
   </div>
 </div></div>
 
@@ -2901,6 +2912,7 @@ function newGame(char,plaas,wie){ // wie: {naam,skillsOff} van 'n kiekie; anders
   recalc();G.hp=G.maxhp;
   G.pend+=G.sk.voorsprong||0;
   G.rerolls=G.sk.herrol||0;
+  rebuildGrid(); // maak die vorige lopie se lywe skoon: wapens skiet VOOR update() die rooster self bou
 }
 function scatterProps(){
   const beginXY=KK().start;
@@ -9866,6 +9878,7 @@ function tryResume(kies){ // kies: 'n gekeurde kiekie van die kieslys-kaart; and
       }
     }
     for(const k in vars)if(G[k]===undefined||G[k]!==G[k])G[k]=vars[k]; // reël 2 hierbo: nooit undefined/NaN nie
+    rebuildGrid(); // die herstelde basse staan reeds in die rooster vir die eerste raam se skote
     show('play');G.telaf=TELAF;snapSave(true);
     saveVers();
     if(nm&&nm!==SAVE.name){SAVE.name=nm;persist();unlocksPull();banner(naamSkoon(nm).trim().toUpperCase()+' SPEEL NOU WEER');}else banner('LOPIE HERSTEL');
