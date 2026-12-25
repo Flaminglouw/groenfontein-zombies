@@ -63,12 +63,12 @@
   <div class="panel">
     <h1>STORMLOOP!</h1>
     <div class="sub">Drie Broers teen die Horde — Groenfontein se grondpad</div>
-    <p>Sleep <b>links en regs</b> om jou broers te stuur. Hardloop deur die <b style="color:#ffd23e">goeie hekke</b> (+ en ×) en vermy die <b style="color:#ff7a6a">slegtes</b> (− en ÷). Hoe meer broers, hoe harder skiet julle!</p>
+    <p>Sleep <b>links en regs</b>. Julle skiet vanself op wat <b>voor julle</b> is: skiet die hordes plat voor hulle by julle kom, en skiet jou <b style="color:#ffd23e">hek</b> groter voor julle deurhardloop. <b style="color:#ff7a6a">Rooi hekke</b> kos broers — skiet hulle kleiner, of bly weg.</p>
     <p class="sub" id="mBest"></p>
     <button class="btn" id="bSpeel">SPEEL ▶</button>
     <div id="shopMenu"></div><br>
     <a class="btn ghost" href="index.html" style="text-decoration:none">← Terug Groenfontein toe</a>
-    <div class="ver" id="ver">v2.1</div>
+    <div class="ver" id="ver">v3.0</div>
   </div>
 </div>
 
@@ -300,8 +300,18 @@ let units=[],mobs=[],gates=[],bullets=[],floats=[],parts=[],boss=null,rails=[],h
 let shake=0,fireAcc=0,tradeAcc=0,winT=0;
 let heldOn=false,heroAcc=0,bossSeen=false,cntPulse=0,railStreak=0,lastRailT=0;
 
+const XLAD=60,XMAKS=3,MAKS_KOEELS=140,BAASF=1.55,BAASK=2.5; // v3: koeëls om 'n ×-hek een trap op te skiet; hoogste ×; plafon op koeëls in die lug
 function fmtOp(g){return (g.op==='+'?'+':g.op==='-'?'−':g.op==='x'?'×':'÷')+g.n;}
-function gateCol(g){return g.op==='+'?'#ffd23e':g.op==='x'?'#5ab4ff':g.op==='-'?'#ff5a4a':'#c05aff';}
+function hekNeutraal(g){return (g.op==='-'&&g.n===0)||(g.op==='d'&&g.n===1);}
+function gateCol(g){return hekNeutraal(g)?'#9aa39a':g.op==='+'?'#ffd23e':g.op==='x'?'#5ab4ff':g.op==='-'?'#ff5a4a':'#c05aff';}
+// v3: elke koeël wat 'n hek tref, verander hom — goeie hekke groei, slegtes word minder sleg
+function voerHek(g){
+  g.flits=1;
+  if(g.op==='+')g.n++;
+  else if(g.op==='-'){if(g.n>g.vloer)g.n--;}
+  else if(g.op==='x'){if(g.n<XMAKS&&++g.lad>=XLAD*(g.n-1)){g.lad=0;g.n++;SND.goed();}}
+  else if(g.n>1&&++g.lad>=XLAD){g.lad=0;g.n=1;SND.goed();}
+}
 function applyOp(count,g){
   if(g.op==='+')return count+g.n;
   if(g.op==='-')return Math.max(0,count-g.n);
@@ -332,50 +342,52 @@ function genLevel(v){
   const rnd=mulberry32(v*7919+13);
   gates=[];mobs=[];rails=[];bullets=[];floats=[];parts=[];boss=null;helds=[];
   const len=210+v*30;
-  let exp=5; // verwagte telling as jy goed kies
+  let exp=5; // verwagte telling as jy goed kies EN jou hek voer
   let z=26;
   let side=rnd()<.5?1:-1;
-  // vaste ritme sodat elke vlak dieselfde soort reis is — net die syfers verskil
-  const ritme=['pair','rail','pair','mob','pair','rail','mob','pair'];
+  // v3: 'n horde tussen die hek-pare — skiet is nou die spel tussen die hekke
+  const ritme=['pair','mob','rail','pair','mob','pair','rail','mob'];
   let ri=0;
+  const voer=e=>Math.round(Math.min(e,60)*.5*1.5); // koeëls wat 'n goeie speler in die aanloop in sy hek sit
   while(z<len-45){
     const stap=ritme[ri++%ritme.length];
     if(stap==='pair'){ // hek-paar: goed teenoor sleg
       const goed=rnd()<.3?{op:'x',n:2}:{op:'+',n:4+Math.round(rnd()*(6+v*3))};
       const sleg=rnd()<.4?{op:'d',n:2}:{op:'-',n:3+Math.round(rnd()*(4+v*2))};
       const L=rnd()<.5;
-      gates.push(Object.assign({z:z,u0:-1,u1:0},L?goed:sleg,{done:false}));
-      gates.push(Object.assign({z:z,u0:0,u1:1},L?sleg:goed,{done:false}));
-      exp=applyOp(exp,goed);
+      gates.push(Object.assign({z:z,u0:-1,u1:0},L?goed:sleg,{done:false,lad:0,flits:0}));
+      gates.push(Object.assign({z:z,u0:0,u1:1},L?sleg:goed,{done:false,lad:0,flits:0}));
+      if(goed.op==='x')exp*=(exp>=50?3:2);else exp+=goed.n+voer(exp);
       z+=26+rnd()*10;
-    }else if(stap==='rail'){ // reling van klein +hekkies langs een kant (soos die advertensie se leer)
+    }else if(stap==='rail'){ // reling van klein +hekkies langs een kant
       const n=4+((rnd()*4)|0),ru=side*.72;side=-side;
       const rv=1+Math.min(4,((v-1)/3)|0); // leer-waarde groei stadig met vlak
       let geplaas=0;
       for(let i=0;i<n;i++){const rz=z+i*7;if(rz<len-45){rails.push({z:rz,u:ru,n:rv,done:false});geplaas++;}}
       exp+=geplaas*rv;
       z+=n*7+14;
-    }else{ // vyandelike gepeupel op die pad
-      const c=Math.max(5,Math.round(exp*(.45+rnd()*.3)));
-      mobs.push({z:z+8,u:(rnd()*1.2-.6),count:c,agro:false,rad:.3,melt:0});
-      exp=Math.max(2,exp-Math.round(Math.max(0,c-60)*.45)); // koeëls maai die eerste stuk verniet
+    }else{ // horde op die pad: sy getal teen julle getal en julle vuurspoed
+      const c=Math.max(3,Math.round(exp*(v<=3?.25+rnd()*.25:.85+rnd()*.75)));
+      mobs.push({z:z+8,u:(rnd()*1.2-.6),count:c,agro:false,rad:.3,skade:0});
+      exp=Math.max(2,exp-Math.max(0,c-exp)); // 'n skare van die verwagte grootte skiet omtrent sy eie getal plat in die aanloop
       z+=32+rnd()*10;
     }
   }
   // laaste stormloop: nog 'n gemene keuse voor die baas (kant wissel per vlak)
   const LF=rnd()<.5,sA={u0:-1,u1:0},sB={u0:0,u1:1};
-  gates.push(Object.assign({z:len-28},LF?sA:sB,{op:'x',n:2,done:false}));
-  gates.push(Object.assign({z:len-28},LF?sB:sA,{op:'-',n:Math.round(exp*.5),done:false}));
+  gates.push(Object.assign({z:len-28},LF?sA:sB,{op:'x',n:2,done:false,lad:0,flits:0}));
+  gates.push(Object.assign({z:len-28},LF?sB:sA,{op:'-',n:Math.round(exp),done:false,lad:0,flits:0}));
   exp*=2;
-  boss={z:len,u:0,hp:Math.max(80,Math.round(exp*1.55+v*24)),mhp:0,hit:0,stampT:2.5,dood:0};
+  for(const g of gates)g.vloer=g.op==='-'?Math.ceil(g.n/2):0; // minus-hekke: skiet hulle tot op die helfte
+  boss={z:len,u:0,hp:Math.max(80,Math.round(exp*BAASF+v*24)),mhp:0,hit:0,stampT:2.5,dood:0};
   boss.mhp=boss.hp;
-  // die masjiengeweer-kaart (soos die advertensie se 375-soldaat) — halfpad, effens eenkant
+  // die masjiengeweer-kaart — halfpad, effens eenkant
   helds.push({z:Math.round(len*.5),u:rnd()<.5?-.5:.5,done:false});
   return len;
 }
 
 function startVlak(v){
-  G.vlak=v;G.count=5+META.b*2;G.u=0;G.z=0;G.spd=10;G.len=genLevel(v);
+  G.vlak=v;G.count=5+META.b*2;G.u=0;G.z=0;G.spd=10;G.len=genLevel(v);G.byt=0;G.geskiet=0;G.vas=false;
   steerTarget=0;dragging=false;dragId=null;
   units=[];addUnits(G.count);
   G.mode='speel';winT=0;shake=0;fireAcc=0;tradeAcc=0;
@@ -450,12 +462,6 @@ cv.addEventListener('touchcancel',raakEinde);
 
 // ---------- opdatering ----------
 function popFloat(x,y,txt,col,big){floats.push({x,y,txt,col,t:0,big:!!big});}
-function nabyTeiken(){
-  let tgt=null,tdz=30;
-  for(const m of mobs){if(m.count>0){const dz=m.z-G.z;if(dz>2&&dz<tdz){tdz=dz;tgt=m;}}}
-  if(!tgt&&boss&&boss.dood===0){const dz=boss.z-G.z;if(dz>2&&dz<30)tgt=boss;}
-  return tgt;
-}
 function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(.4+Math.random())*(sp||90);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,col});}}
 
 function cosmetics(dt){ // animasies wat ook oor die wen/dood-oorgang moet aanhou speel
@@ -483,10 +489,11 @@ function update(dt){
   // beweeg vorentoe (stop teen die baas); tempo klim effens deur die vlak
   G.spd=10+(G.z/G.len)*3;
   let stopZ=boss&&boss.dood===0?boss.z-5:1e9;
-  G.z=Math.min(G.z+G.spd*dt,stopZ);
+  G.z=Math.min(G.z+G.spd*dt*(G.vas?.3:1),stopZ); // 'n horde wat julle beet het, hou julle op
 
   // hekke
   for(const g of gates){
+    if(g.flits>0)g.flits=Math.max(0,g.flits-dt*5);
     if(g.done||g.z<G.z-2||g.z>G.z+1.2)continue;
     if(G.z>=g.z-0.6&&G.u>=g.u0&&G.u<=g.u1){
       g.done=true;
@@ -525,32 +532,37 @@ function update(dt){
     }
   }
 
-  // gepeupel
+  // hordes (v3): skiet hulle plat voor hulle by julle kom — elke zombie wat deurkom, vat presies EEN broer saam
+  let vas=false;
   for(const m of mobs){
     if(m.count<=0)continue;
     const dz=m.z-G.z;
     if(dz<26&&dz>-4){m.agro=true;}
     if(m.agro){m.z-=2.4*dt;const du=G.u-m.u;m.u+=Math.max(-dt*.28,Math.min(dt*.28,du*dt*1.5));}
-    // kontak: 1-vir-1 smelt (net as die groepe regtig oorvleuel — jy KAN verbyskram)
     if(dz<3.6+rad*3&&dz>-3&&Math.abs(m.u-G.u)<rad+m.rad){
+      vas=true;
+      if(m.z<G.z+2)m.z=G.z+2; // die horde hou julle vas: hy glip nie agter julle verby nie (jy kan nog sywaarts wegskram)
       tradeAcc+=dt;
       while(tradeAcc>0.1){
         tradeAcc-=0.1;
         const k=Math.max(1,Math.ceil(Math.min(G.count,m.count)*.09));
         const kk=Math.min(k,m.count,G.count);
-        m.count-=kk;G.count-=kk;killUnits(kk);addMunt(kk);
+        m.count-=kk;G.count-=kk;G.byt+=kk;killUnits(kk);addMunt(kk);
         shake=Math.max(shake,3);SND.slaan();
-        const p=proj(m.u,dz+4);burst(p.x,p.y-20,'#7a9a48',6,120);
+        const p=proj(m.u,dz+4);if(parts.length<240)burst(p.x,p.y-20,'#7a9a48',6,120);
         if(m.count<=0){SND.dood();popFloat(p.x,p.y-60,'horde dood!','#9fbf7a');break;}
         if(G.count<=0)return sterf('Die horde was net te veel...');
       }
     }
   }
+  G.vas=vas;
   // baas
   if(boss&&boss.dood===0){
     const dz=boss.z-G.z;
     if(!bossSeen&&dz<42){bossSeen=true;SND.baas();shake=Math.max(shake,8);popFloat(W/2,H*.38,'DIE BAAS KOM!','#ff5a4a',true);}
     if(dz<40)boss.z-=1.1*dt;
+    // v3: die baas is 'n behoorlike einde — sy getal pas by die skare wat regtig by hom aankom (nooit minder as die vlak s'n nie)
+    if(!boss.gemeet&&dz<24){boss.gemeet=true;const nuut=Math.round(G.count*BAASK);if(nuut>boss.mhp){boss.hp+=nuut-boss.mhp;boss.mhp=nuut;}}
     boss.hit=Math.max(0,boss.hit-dt*4);
     if(dz<7){ // broers spring in!
       tradeAcc+=dt;
@@ -581,43 +593,50 @@ function update(dt){
   }
   if(boss&&boss.dood>1.6)wen(); // dood-vordering self gebeur in cosmetics()
 
-  // skietwerk — almal skiet, so 'n groot skare maai soos 'n masjiengeweer
-  const shooters=Math.min(G.count,60);
-  fireAcc+=dt*shooters*.5*(1+META.s*.18);
+  // skietwerk (v3) — die broers skiet reguit vorentoe op wat VOOR hulle is: 'n horde, 'n hek of die baas.
+  // Sigbare koeëls is beperk; 'n groot skare se koeëls weeg na verhouding swaarder.
+  const tempo=Math.min(G.count,60)*.5*(1+META.s*.18),gewig=Math.max(1,G.count/60);
+  fireAcc+=dt*tempo;
   while(fireAcc>=1){
     fireAcc--;
-    const tgt=nabyTeiken();
-    if(tgt){
-      const su=G.u+(Math.random()-.5)*rad*1.6;
-      bullets.push({u:su,z:G.z+1.5,vz:42,tu:(tgt.u!==undefined?tgt.u:0),tgt,t0z:tgt.z});
-      SND.skoot();
-    }
+    if(bullets.length<MAKS_KOEELS){const z0=G.z+1.5;bullets.push({u:G.u+(Math.random()-.5)*rad*1.6,z:z0,pz:z0,vz:42,w:gewig});SND.skoot();}
   }
-  // Pa se masjiengeweer: 'n digte, vinnige straal soos die advertensie se 375-soldaat
+  // Pa se masjiengeweer: 'n digte, vinnige straal reg voor die skare
   if(heldOn){
     heroAcc+=dt*22;
     while(heroAcc>=1){
       heroAcc--;
-      const tgt=nabyTeiken();
-      if(tgt){bullets.push({u:G.u+(Math.random()-.5)*.08,z:G.z+2.6,vz:60,tu:(tgt.u!==undefined?tgt.u:0),tgt,hero:true});SND.skoot();}
+      if(bullets.length<MAKS_KOEELS){const z0=G.z+2.6;bullets.push({u:G.u+(Math.random()-.5)*.08,z:z0,pz:z0,vz:60,w:Math.max(2,tempo*gewig*.5/22),hero:true});SND.skoot();}
     }
   }
   for(let i=bullets.length-1;i>=0;i--){
     const b=bullets[i];
-    b.z+=b.vz*dt;
-    const tz=b.tgt.z;
-    b.u+=(b.tu-b.u)*Math.min(1,dt*6);
-    if(b.z>=tz-.5){
+    b.pz=b.z;b.z+=b.vz*dt;
+    // die EERSTE ding in die koeël se baan vang hom
+    let tz=1e9,tm=null,tg=null,tb=false;
+    for(const m of mobs){
+      if(m.count<=0||m.z>=tz)continue;
+      if(b.z>=m.z-.5&&b.pz<=m.z+1.2&&Math.abs(b.u-m.u)<=m.rad+.1){tz=m.z;tm=m;}
+    }
+    for(const g of gates){
+      if(g.done||g.z>=tz)continue;
+      if(b.pz<g.z&&b.z>=g.z&&b.u>=g.u0&&b.u<=g.u1){tz=g.z;tg=g;tm=null;}
+    }
+    if(boss&&boss.dood===0&&boss.z-.5<tz&&b.z>=boss.z-.5){tz=boss.z;tb=true;tm=null;tg=null;}
+    if(tz<1e9){
       bullets.splice(i,1);
-      if(b.tgt===boss){
-        if(boss.dood===0){boss.hp=Math.max(0,boss.hp-(b.hero?3:1+META.k*.5));boss.hit=1;}
-      }else if(b.tgt.count>0){
-        const k=Math.min(b.tgt.count,b.hero?2:1);
-        b.tgt.count-=k;addMunt(k);
-        const p=proj(b.tgt.u,tz-G.z+4);burst(p.x,p.y-24,'#7a9a48',3,90);
-        if(b.tgt.count<=0){SND.dood();popFloat(p.x,p.y-50,'horde dood!','#9fbf7a');}
+      if(tb){boss.hp=Math.max(0,boss.hp-b.w*(b.hero?1.5:1+META.k*.5));boss.hit=1;}
+      else if(tg)voerHek(tg);
+      else{
+        tm.skade+=b.w;
+        const k=Math.min(tm.count,Math.floor(tm.skade));
+        if(k>0){
+          tm.skade-=k;tm.count-=k;G.geskiet+=k;addMunt(k);
+          const p=proj(tm.u,tm.z-G.z+4);if(parts.length<240)burst(p.x,p.y-24,'#7a9a48',3,90);
+          if(tm.count<=0){SND.dood();popFloat(p.x,p.y-50,'horde dood!','#9fbf7a');}
+        }
       }
-    }else if(b.z>G.z+60){bullets.splice(i,1);}
+    }else if(b.z>G.z+34){bullets.splice(i,1);}
   }
 
   // eenhede se dood-animasies, deeltjies, teks + hersinkroniseer
@@ -712,19 +731,25 @@ function drawGate(c,g){
   const dz=g.z-G.z;if(dz<-2||dz>85)return;
   const p0=proj(g.u0,dz),p1=proj(g.u1,dz);
   const hgt=64*p0.s;
-  const col=gateCol(g.op==='d'?{op:'÷'}:g);
-  c.globalAlpha=(g.done?.25:.82)*Math.max(0,Math.min(1,(85-dz)/20));
+  const col=gateCol(g);
+  const a0=(g.done?.25:.82)*Math.max(0,Math.min(1,(85-dz)/20));
+  c.globalAlpha=a0;
   c.fillStyle=col;
   c.fillRect(p0.x,p0.y-hgt,p1.x-p0.x,hgt);
-  c.globalAlpha=Math.min(1,c.globalAlpha*1.3);
+  if(g.flits>0&&!g.done){c.globalAlpha=a0*g.flits*.5;c.fillStyle='#fff';c.fillRect(p0.x,p0.y-hgt,p1.x-p0.x,hgt);} // 'n koeël het pas getref
+  c.globalAlpha=Math.min(1,a0*1.3);
   c.fillStyle='rgba(19,26,16,.85)';
   c.fillRect(p0.x,p0.y-hgt,(p1.x-p0.x),hgt*.16);
   c.fillRect(p0.x,p0.y-hgt,4*p0.s,hgt);c.fillRect(p1.x-4*p0.s,p0.y-hgt,4*p0.s,hgt);
   c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=Math.max(1,2.5*p0.s);
   c.strokeRect(p0.x,p0.y-hgt,p1.x-p0.x,hgt);
   if(!g.done){
-    const label=(g.op==='+'?'+':g.op==='-'?'−':g.op==='x'?'×':'÷')+g.n;
-    outlineText(c,label,(p0.x+p1.x)/2,p0.y-hgt*.45,Math.max(10,hgt*.5),'#fff');
+    outlineText(c,fmtOp(g),(p0.x+p1.x)/2,p0.y-hgt*.45,Math.max(10,hgt*.5)*(1+g.flits*.12),'#fff');
+    if((g.op==='x'&&g.n<XMAKS)||(g.op==='d'&&g.n>1)){ // laai-balkie: hoe ver tot die volgende trap
+      const nodig=g.op==='x'?XLAD*(g.n-1):XLAD,bw=(p1.x-p0.x)*.7,bx=(p0.x+p1.x)/2-bw/2,bh=Math.max(2,hgt*.09),by=p0.y-bh-hgt*.06;
+      c.fillStyle='rgba(19,26,16,.75)';c.fillRect(bx,by,bw,bh);
+      c.fillStyle='#fff';c.fillRect(bx,by,bw*Math.min(1,g.lad/nodig),bh);
+    }
   }
   c.globalAlpha=1;
 }
