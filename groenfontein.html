@@ -155,7 +155,7 @@ body{background:var(--grond);color:var(--ink);font-family:'VT323',ui-monospace,m
   <div class="b" id="hVrees" style="display:none" title="Werktempo deur vrees">😨 <b id="hVr">0</b></div>
   <div id="dagwys">Dag 1</div>
   <a id="terug" href="index.html" title="Terug na Drie Broers">&larr;</a>
-  <span id="weergawe">v1.1</span>
+  <span id="weergawe">v1.2</span>
 </div>
 <div id="glkaart"><h4>DIE MENSE SE HUMEUR</h4><div id="glrye"></div></div>
 <div id="belkaart"><h4>BELASTING</h4><div id="belrye"></div></div>
@@ -220,7 +220,9 @@ try{const s=JSON.parse(localStorage.getItem(GF_KEY));if(s&&typeof s==='object'&&
   if(S.rally&&!(isFinite(S.rally.x)&&isFinite(S.rally.y)))S.rally=null;
 }
 let persistT=0;
+let STOOR_OUD=false;          // 'n ander oortjie het 'n nuwer plaas gestoor: hierdie een mag nooit weer skryf nie
 function persist(){
+  if(STOOR_OUD)return;
   try{
     /* BENOEMDE REKORD, NIE 'n POSISIONELE SKIKKING NIE.
        Die 20-agent-hersiening het gewys dat drie kenmerke elk indeks 7 vir 'n ANDER ding
@@ -263,7 +265,7 @@ function stoorBeeld(){
   }
   return u;
 }
-function persistSoon(){persistT=1.5;}
+function persistSoon(){if(!(persistT>0))persistT=1.5;}   // nooit uitstel nie: 'n besige dorp sou anders nooit stoor nie
 
 /* ============================== DIE BOU-KATALOGUS ==============================
    Alles wat jy kan bou. koste in hulpbronne; w/h is die voetstuk; `werk` maak dit
@@ -1380,7 +1382,7 @@ function gelukFaktore(){
   }else rye.push(['Geen braaiplek',-2,'gerief']);
   // VEILIGHEID
   const naby=DWALERS.filter(d=>!d.weg&&dist2(d.x,d.y,WERF.x,WERF.y)<460*460).length;
-  if(naby)rye.push([naby+' dwaler naby',-3*naby,'veiligheid']);
+  if(naby)rye.push([naby+(naby===1?' dwaler':' dwalers')+' naby',-3*naby,'veiligheid']);
   {                                            // die sterkste toring tel, nie die som nie
     let beste=null;
     for(const g of GEB)if(g.klaar&&GT[g.tipe].lig&&(!beste||gVlak(g)>gVlak(beste)))beste=g;
@@ -1733,12 +1735,18 @@ GLBRONNE.push(rye=>{
 
 /* ============================== KLOK / DWALERS / PA ============================== */
 let KLOKAAN=false, klokSwaai=0;
+/* Terwyl hy lui staan alle werk stil: sê dit, en sê hoe om dit te stop. 'n Ander opdrag gaan voor. */
+function klokWenk(){
+  if(!KLOKAAN||PLAAS||MODUS)return;
+  const p=document.getElementById('prompt');
+  if(p.style.display!=='block')wysPrompt('Almal skuil. Tik weer die klok: terug werk toe.');
+}
 function luiKlok(){
   KLOKAAN=!KLOKAAN;klokSwaai=1.6;
   klank(KLOKAAN?880:660,.4,.22);setTimeout(()=>klank(KLOKAAN?740:560,.4,.17),250);
   if(KLOKAAN)for(const h of HOENDERS){h.vx=(h.x<WERF.x?-1:1)*40;h.vy=30;h.stapT=2.5;}
   setTimeout(()=>paSê(KLOKAAN?'Binne toe! Los die planke!':'Reg, terug werk toe.'),380);
-  S.g3=1;persistSoon();wysPrompt(null);
+  S.g3=1;persistSoon();wysPrompt(null);klokWenk();
 }
 const DWALERS=[];
 function maakDwaler(){
@@ -1983,9 +1991,6 @@ function bouBalk(){
       r.appendChild(mkB);
     }
     broerKnoppie(r);
-    const pf=document.createElement('button');pf.className='kn'+(METE?' aan':'');pf.textContent='meet';
-    pf.onclick=()=>{METE=!METE;mTye=[];document.getElementById('perf').style.display=METE?'block':'none';bouBalk();};
-    r.appendChild(pf);
   }
 }
 document.getElementById('hGeluk').onclick=()=>{
@@ -2258,12 +2263,32 @@ function kiesGebou(g){
   GEKIES=g;
   if(NESKIES){NESKIES=null;nesKnoppe(false);}   // die twee deel een kaart
   bouBalk();   // die kaserne se krygsry leef in die balk, nie in die gebou-kaart nie
-  const kaart=document.getElementById('gebkaart');
-  {const mkKn=document.getElementById('gkMark');if(mkKn)mkKn.style.display=(g&&GT[g.tipe].mark&&g.klaar)?'block':'none';}
-  if(!g){kaart.style.display='none';return;}
+  gkOu={};     // die nes-kaart skryf in dieselfde elemente, dus begin elke oopmaak skoon
+  if(g)gebKaartVul(g);
+  else{const mkKn=document.getElementById('gkMark');if(mkKn)mkKn.style.display='none';}
+  document.getElementById('gebkaart').style.display=g?'block':'none';
+}
+/* Die oop kaart bly eerlik terwyl jy kyk. Skryf NET wat verander het, vervang nooit 'n knoppie self
+   nie, en raak niks aan terwyl 'n vinger op die kaart druk nie: anders gaan die tik verlore. */
+let gkOu={}, gkT=0, gkDruk=false, gkVryT=0;
+function gkSkryf(id,h){if(gkOu[id]!==h){gkOu[id]=h;document.getElementById(id).innerHTML=h;}}
+addEventListener('pointerdown',e=>{gkDruk=document.getElementById('gebkaart').contains(e.target);},{capture:true,passive:true});
+for(const n of ['pointerup','pointercancel'])
+  addEventListener(n,()=>{if(gkDruk){gkDruk=false;gkVryT=performance.now()+120;}},{capture:true,passive:true});
+function gebKaartVars(){
+  const nou=performance.now();
+  if(!GEKIES||gkDruk||nou<gkVryT||nou-gkT<200)return;
+  if(document.getElementById('gebkaart').style.display!=='block')return;
+  gkT=nou;
+  const wys=()=>['gkMark','gkSloop'].map(id=>{const e=document.getElementById(id);return e?e.style.display:'';}).join();
+  const voor=wys();
+  gebKaartVul(GEKIES);
+  if(wys()!==voor)KAART_OOP.gebkaart=nou;   // 'n knoppie het onder die duim verskyn: wag weer 350ms
+}
+function gebKaartVul(g){
+  {const mkKn=document.getElementById('gkMark');if(mkKn)mkKn.style.display=(GT[g.tipe].mark&&g.klaar)?'block':'none';}
   const G2=GT[g.tipe], v=gVlak(g), maks=maxVlak(g.tipe);
-  document.getElementById('gkNaam').textContent=(G2.ikoon||'')+' '+G2.naam.toUpperCase()+
-    (maks>1?'  ·  VLAK '+v+'/'+maks:'');
+  gkSkryf('gkNaam',(G2.ikoon||'')+' '+G2.naam.toUpperCase()+(maks>1?'  ·  VLAK '+v+'/'+maks:''));
   const rye=[];
   if(G2.bed)rye.push(['Beddens',gBed(g)]);
   if(G2.werk)rye.push(['Werkplekke',g.werkers.length+'/'+gPlekke(g)]);
@@ -2277,25 +2302,24 @@ function kiesGebou(g){
   if(G2.vrees){rye.push(['Vrees','+'+gVrees(g)]);rye.push(['Werktempo nou','+'+Math.round((WTEMPO-1)*100)+'%']);rye.push(['Hulle loop eers onder',vertrekDrempel()]);}
   if(!g.klaar)rye.push([g.opgradeer?'Word opgegradeer':'Word gebou',
                         g.gelewer+'/'+sKoste(g)+' vragte']);
-  document.getElementById('gkRye').innerHTML=
+  gkSkryf('gkRye',
     rye.map(r=>'<div class="r"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')||
-    '<div class="r"><span>'+(G2.help||'')+'</span></div>';
+    '<div class="r"><span>'+(G2.help||'')+'</span></div>');
   const kn=document.getElementById('gkOpg');
-  if(g.opgradeer){kn.textContent='Opgradering aan die gang…';kn.disabled=true;}
-  else if(v>=maks){kn.textContent=maks>1?'Ten volle opgegradeer':'Kan nie opgradeer nie';kn.disabled=true;}
+  if(g.opgradeer){gkSkryf('gkOpg','Opgradering aan die gang…');kn.disabled=true;}
+  else if(v>=maks){gkSkryf('gkOpg',maks>1?'Ten volle opgegradeer':'Kan nie opgradeer nie');kn.disabled=true;}
   else{
     const k=opgKoste(g);
     const genoeg=voorraad('hout')>=(k.hout||0)&&voorraad('klip')>=(k.klip||0);
-    kn.innerHTML='⬆ Opgradeer na vlak '+(v+1)+
-      '<small>'+(k.hout?k.hout+'🪵 ':'')+(k.klip?k.klip+'🪨':'')+'</small>';
+    gkSkryf('gkOpg','⬆ Opgradeer na vlak '+(v+1)+
+      '<small>'+(k.hout?k.hout+'🪵 ':'')+(k.klip?k.klip+'🪨':'')+'</small>');
     kn.disabled=!genoeg;
   }
   {const sl=document.getElementById('gkSloop');
    const mag=!!(G2.sloopbaar&&g.klaar&&!g.opgradeer);
    sl.style.display=mag?'block':'none';
    if(mag){const tr=sloopKoste(g);
-     sl.innerHTML='🧨 Sloop<small>'+((tr.hout||tr.klip)?'kry '+(tr.hout?tr.hout+'🪵 ':'')+(tr.klip?tr.klip+'🪨':'')+' terug':'niks kom terug nie')+'</small>';}}
-  kaart.style.display='block';
+     gkSkryf('gkSloop','🧨 Sloop<small>'+((tr.hout||tr.klip)?'kry '+(tr.hout?tr.hout+'🪵 ':'')+(tr.klip?tr.klip+'🪨':'')+' terug':'niks kom terug nie')+'</small>');}}
 }
 document.getElementById('gkOpg').onclick=()=>{
   if(GEKIES&&beginOpgradeer(GEKIES))kiesGebou(GEKIES);
@@ -2828,9 +2852,10 @@ function update(dt){
   }
   for(let i=DWALERS.length-1;i>=0;i--)if(DWALERS[i].dood)DWALERS.splice(i,1);
   // regie
-  if(!S.g1&&T>13&&GEB.length===0)
+  if(!S.g1&&T>13&&GEB.length===0&&!PLAAS&&!MODUS&&!KLOKAAN&&!DWALERS.length)   // moenie 'n ander opdrag elke raam oorskryf nie
     wysPrompt('Twee slaap buite. Kies ⛺ Skerm hieronder en bou hom.');
   // klok, Pa, ambient
+  klokWenk();
   if(klokSwaai>0)klokSwaai-=dt;
   PA.steam+=dt;
   if(PA.lynT>0)PA.lynT-=dt;
@@ -5182,7 +5207,7 @@ function roepBroer(id){
   const T2=BROERT[id];
   if(!broerVereisOk(id)){plToast(broerVereisTeks(id)+'.');klank(150,.18,.1);return false;}
   if(!munteBetaal(T2.koste)){
-    plToast('Te min munte — '+T2.koste+' nodig. Ry ’n zombie-lopie.');klank(150,.18,.1);return false;}
+    plToast('Te min munte — '+T2.koste+' nodig. Speel ’n zombie-lopie.');klank(150,.18,.1);return false;}
   /* Hy kom met die grondpad in, presies waar 'n swerwer inkom: die speler weet
      reeds wat daardie hoek beteken. */
   const b={id,broer:true,x:1760,y:WH-60,
@@ -5707,7 +5732,7 @@ function raam(now){
   requestAnimationFrame(raam);
   const rou=now-laas;laas=now;
   const dt=Math.min(.05,rou/1000);
-  update(dt);render();kaarteMeet();
+  update(dt);render();gebKaartVars();kaarteMeet();
   if(METE){
     mTye.push(rou);if(mTye.length>240)mTye.shift();
     const s2=[...mTye].sort((a,b)=>a-b);
@@ -6428,4 +6453,14 @@ requestAnimationFrame(raam);
 /* Stoor as die blad weggaan. HEEL LAASTE: val iets hierbo, mag 'n halwe plaas nooit oor die goeie een nie. */
 addEventListener('pagehide',persist);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();});
+/* TWEE OORTJIES, of 'n ou blad wat die terug-knoppie wakker maak: die ou plaas mag nie oor die nuwe een skryf nie.
+   Herlaai eers as iemand weer na hierdie blad kyk of hom aanraak; dadelik herlaai sou twee sigbare vensters
+   mekaar vir ewig laat herlaai. STOOR_OUD gaan altyd eerste aan, want die herlaai self vuur pagehide. */
+function herlaaiOud(){STOOR_OUD=true;location.reload();}
+addEventListener('storage',e=>{if(e.key==='gf_v2')STOOR_OUD=true;});
+addEventListener('pageshow',e=>{if(e.persisted)herlaaiOud();});
+document.addEventListener('visibilitychange',()=>{if(STOOR_OUD&&!document.hidden)herlaaiOud();});
+addEventListener('focus',()=>{if(STOOR_OUD)herlaaiOud();});
+for(const n of ['pointerdown','click','keydown'])
+  addEventListener(n,e=>{if(STOOR_OUD){e.stopImmediatePropagation();herlaaiOud();}},{capture:true,passive:true});
 </script>
