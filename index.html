@@ -205,22 +205,25 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
     <div class="lk-s" id="lkStand"></div>
     <button class="btn" id="bHervat">Hervat</button>
     <button class="btn ghost" id="bLosDit">Los dit</button>
-    <div class="lk-w">Begin jy ’n nuwe een, is hierdie een weg.</div>
+    <div class="lk-w">Begin jy ’n nuwe een, hou jy hierdie een se munte.</div>
   </div>
   <h1>DRIE BROERS</h1>
   <div class="sub">GROENFONTEIN ZOMBIES</div>
   <p class="story">Die nag toe die ligte oor die bult doodgegaan het, het die eerste gekreun deur die doringdraad gekom. Drie broers. Een plaas. Geen genade. Hou Groenfontein — so lank as wat jy kan.</p>
   <div class="stats-row"><span>Beste telling: <b id="mBest">0</b></span><span>Munte: <b id="mMunte">0</b></span></div>
   <div><button class="btn ghost" id="bSpeler" style="display:none;text-transform:none;letter-spacing:1px;max-width:100%"></button></div>
+  <p class="hint" id="mMyl" style="display:none;margin:6px 0 2px;color:var(--gold)"></p>
   <button class="btn" id="bPlay">Speel</button>
+  <button class="btn" id="bWeerMenu" style="display:none;font-size:20px"></button>
   <button class="btn ghost" id="bSkills">Vaardighede</button>
   <button class="btn ghost" id="bBoard">Telbord</button>
   <button class="btn ghost" id="bGids">Handleiding</button>
+  <button class="btn ghost" id="bMyl">Mylpale</button>
   <a class="btn ghost" href="groenfontein.html" style="text-decoration:none">🏡 Bou Groenfontein</a>
   <div><button class="btn ghost" id="bToggleSkills" style="font-size:17px;margin-top:6px">Vaardighede: AAN</button>
   <button class="btn ghost" id="bOpsies" style="font-size:17px;margin-top:6px">Instellings</button></div>
   <p class="hint">Beweeg: WASD / pyltjies — of sleep op selfoon. Wapens skiet vanself.<br>Tel groen juwele op om op te vlak. Geen genade. <b>P</b>: pouse. <b>M</b>: klank. <b>N</b>: musiek.</p>
-  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein · <span id="wg">v25.12-4</span></p>
+  <p class="credits">vir Louw, Altus &amp; Danie · Groenfontein · <span id="wg">v25.12-5</span></p>
 </div></div>
 
 <div class="screen" id="scrChaps"><div class="panel" style="max-width:960px">
@@ -280,6 +283,28 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   <button class="btn" id="bNameGo">Speel</button>
   <button class="btn ghost" id="bNaamTerug" style="display:none">Terug</button>
   <p class="hint">Jou naam gaan saam met jou telling op die telbord. Elke boer hou sy eie handleiding.<br>Die munte en vaardighede bly op hierdie foon, en almal deel dit. Net die naam op die telbord verander.</p>
+</div></div>
+
+<!-- MYLPALE: doelwitte + die "wat het dit gebring"-blok op die telling-skerm -->
+<style>
+.myl-ry{background:var(--panel2);border:2px solid var(--line);padding:7px 11px;text-align:left}
+.myl-ry.klaar{border-color:#7a6430}
+.myl-kop,.myl-voet{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.myl-kop{font-size:21px;color:var(--ink)}.myl-kop b{font-weight:400;color:var(--gold);white-space:nowrap}
+.myl-voet{font-size:17px;color:var(--dim);line-height:1.2}.myl-voet b{font-weight:400;color:var(--ink);white-space:nowrap}
+.myl-balk{height:6px;background:#334022;margin-top:6px}.myl-balk i{display:block;height:100%;background:var(--gold)}
+#dKnope{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 -16px;bottom:-20px;padding:8px 0 10px} /* -20px: die .screen se rand, anders loer die reëls onder die knoppe uit */
+#dKnope .btn{margin:0;min-height:48px;padding:6px 14px!important;font-size:20px}#dKnope #bAgain{flex:1 0 100px;max-width:240px}
+#dBring{margin:14px auto 0;max-width:460px;text-align:left}
+.br-ry{display:flex;align-items:center;gap:10px;background:var(--panel2);border-left:4px solid var(--gold);padding:6px 10px;margin-top:6px;font-size:18px;line-height:1.2;color:var(--ink)}
+.br-ry span{flex:1;min-width:0;overflow-wrap:anywhere}.br-ry b{font-weight:400;color:var(--gold);white-space:nowrap}
+.br-ry button{flex:none;min-height:44px;margin:0;padding:4px 14px;font-size:19px}
+</style>
+<div class="screen" id="scrMyl"><div class="panel">
+  <div class="sub" style="color:var(--gold)">MYLPALE <span id="mylTel"></span></div>
+  <p class="hint" id="mylKop" style="margin-top:6px"></p>
+  <div class="skills-list" id="mylLys"></div>
+  <button class="btn ghost" id="bBackMyl" style="margin-top:16px">Terug</button>
 </div></div>
 
 <div class="screen" id="scrGids"><div class="panel" style="max-width:860px;text-align:left">
@@ -361,9 +386,11 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
   </div>
   <div class="record" id="dRecord" style="display:none">NUWE PLAASREKORD!</div>
   <p class="hint" id="dRank" style="margin-top:10px"></p>
-  <div style="margin-top:18px">
+  <div id="dBring"></div>
+  <div class="ops-terug" id="dKnope">
     <button class="btn" id="bAgain">Weer</button>
-    <button class="btn ghost" id="bHome">Tuis</button>
+    <button class="btn ghost" id="bAnder" style="padding:9px 14px">Ander vegter</button>
+    <button class="btn ghost" id="bHome" style="padding:9px 14px">Tuis</button>
   </div>
 </div></div>
 
@@ -437,32 +464,118 @@ function spriteReady(id){const im=SPRITES[id];return im&&im.complete&&im.natural
 
 /* ============================== SAVE ============================== */
 const SAVE_KEY='dbgz_v1';
-/* ---- STELSEL: instellings ----
-   Object.assign in saveLaai is vlak: 'n halwe opsies-objek in die save sou al die verstekke
-   uitvee. Maak dit dus veld vir veld heel; onbekende velde bly behoue.                */
-const OPS_K={skud:[1,.4,0],flits:[1,.4],syfers:[1,0],tril:[1,0],kwal:['outo','laag']}; // eerste waarde = verstek
-let SAVE;
-function saveLaai(teks){ // die gestoorde teks -> 'n heel SAVE; by die laai, en weer as 'n ander oortjie gestoor het (saveHerlaai)
-SAVE={best:0,munte:0,skills:{},charBest:{},runs:0,muted:false,musiek:true};
-try{const s=JSON.parse(teks);if(s&&typeof s==='object')SAVE=Object.assign(SAVE,s);}catch(e){}
-// strukturele velde kan uit 'n ou/gekrapte save as null/verkeerd terugkom — dwing elke vorm af
-if(!SAVE.skills||typeof SAVE.skills!=='object'||Array.isArray(SAVE.skills))SAVE.skills={};
-if(!SAVE.charBest||typeof SAVE.charBest!=='object'||Array.isArray(SAVE.charBest))SAVE.charBest={};
-if(SAVE.seenBy!=null&&(typeof SAVE.seenBy!=='object'||Array.isArray(SAVE.seenBy)))SAVE.seenBy=null;
-if(SAVE.kanon!=null&&!Array.isArray(SAVE.kanon))SAVE.kanon=[];
-if(SAVE.board!=null&&!Array.isArray(SAVE.board))SAVE.board=[];
-if(SAVE.dieplaas&&(typeof SAVE.dieplaas!=='object'||!Array.isArray(SAVE.dieplaas.s)))SAVE.dieplaas={s:[],hv:SAVE.dieplaas&&+SAVE.dieplaas.hv>0?+SAVE.dieplaas.hv:0};
-if(!SAVE.opsies||typeof SAVE.opsies!=='object'||Array.isArray(SAVE.opsies)){
-  SAVE.opsies={};
-  try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)SAVE.opsies={skud:.4,flits:.4};}catch(_){} // net die eerste keer
+const VUIL=/^(__proto__|constructor|prototype)$/; // sleutels uit 'n save wat nooit 'n veld mag word nie: hulle raak elke objek op die blad
+const naamVeilig=n=>VUIL.test(n.trim().toLowerCase())?'':n; // die naam is self 'n sleutel in seenBy, mylTop en mylEie
+const plat=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const OPS_K={skud:[1,.4,0],flits:[1,.4],syfers:[1,0],tril:[1,0],kwal:['outo','laag']}; // STELSEL se instellings; eerste waarde = verstek
+/* Strukturele velde kan uit 'n ou/gekrapte save as null/verkeerd terugkom: dwing elke vorm af, veld vir veld.
+   Dit loop oor die geheue by laai EN oor elke save wat 'n ander blad geskryf het (saveVers). 'n Nuwe veld se
+   verstek, of 'n eenmalige omskakeling, hoort dus HIER en nêrens anders nie. Onbekende velde bly behoue. */
+function saveHeel(o){
+  if(!plat(o.skills))o.skills={};
+  if(!plat(o.charBest))o.charBest={};
+  if(o.seenBy!=null&&!plat(o.seenBy))o.seenBy=null;
+  if(o.kanon!=null&&!Array.isArray(o.kanon))o.kanon=[];
+  if(o.board!=null&&!Array.isArray(o.board))o.board=[];
+  if(!o.dieplaas)o.dieplaas={s:[],hv:0}; // s=[[t,selIdx,hp]], hv=hoogste vlak gehou
+  else if(!Array.isArray(o.dieplaas.s))o.dieplaas={s:[],hv:+o.dieplaas.hv>0?+o.dieplaas.hv:0};
+  if(!o.v)o.v=3; // v3 het die plaas bygevoeg
+  if(!plat(o.opsies)){
+    o.opsies={};
+    try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)o.opsies={skud:.4,flits:.4};}catch(_){} // net die eerste keer
+  }
+  for(const k in OPS_K)if(!OPS_K[k].includes(o.opsies[k]))o.opsies[k]=OPS_K[k][0];
+  // STELSEL-2: wenke. {} = wys alles nog een keer; {klaar:1} = nooit. Wie klaar gespeel het voor dit bestaan het, word nie gepreek nie
+  if(!plat(o.les))o.les=(o.runs>0||o.best>0)?{klaar:1}:{};
+  // MYLPALE se velde: mylBet = watter mylpale hierdie TOESTEL al uitbetaal het, mylTop = beste syfers per naam, laas = laaste vegter + hoofstuk
+  for(const k of ['mylBet','mylTop'])if(!plat(o[k]))o[k]={};
+  if(o.laas!=null&&!plat(o.laas))o.laas=null;
+  // lopies = klaar gespeelde lopies, id → [munte, lopies getel, wanneer]. IN die save, sodat betaling en merk EEN skryf is
+  if(!plat(o.lopies))o.lopies={};
+  for(const k in o.lopies){const e=o.lopies[k];if(!Array.isArray(e)||e.length!==3||!e.every(x=>Number.isFinite(x)&&x>=0))delete o.lopies[k];}
+  if(o.name!=null&&typeof o.name!=='string')o.name=String(o.name);
+  if(o.name)o.name=naamVeilig(o.name);
+  if(!Number.isFinite(o.munte))o.munte=+o.munte||0;
+  /* mylEie = wat HIERDIE FOON self ontdek het, per naam. seenBy kry ook die wolk se rekord by, en dít gee net die
+     kenteken: munte word net uit mylEie betaal. Die eerste keer tel alles wat reeds in die save staan as eie. */
+  if(!plat(o.mylEie)){
+    o.mylEie={};
+    for(const n in o.seenBy||{})if(plat(o.seenBy[n]))for(const c of EIE_K)if(plat(o.seenBy[n][c]))
+      for(const id in o.seenBy[n][c])if(o.seenBy[n][c][id])eieMerk(o.mylEie,n,c,id);
+  }
+  return o;
 }
-for(const k in OPS_K)if(!OPS_K[k].includes(SAVE.opsies[k]))SAVE.opsies[k]=OPS_K[k][0];
-// STELSEL-2: wenke. {} = wys alles nog een keer; {klaar:1} = nooit. Wie klaar gespeel het voor dit bestaan het, word nie gepreek nie
-if(!SAVE.les||typeof SAVE.les!=='object'||Array.isArray(SAVE.les))SAVE.les=(SAVE.runs>0||SAVE.best>0)?{klaar:1}:{};
+const EIE_K=['w','e','c','b'];
+function eieMerk(m,n,c,id){ // true as dit nuut is
+  if(VUIL.test(n)||VUIL.test(id))return false;
+  const p=plat(m[n])?m[n]:(m[n]={}),q=plat(p[c])?p[c]:(p[c]={});
+  if(q[id])return false;q[id]=1;return true;
 }
-{let teks=null;try{teks=localStorage.getItem(SAVE_KEY);}catch(_){}saveLaai(teks);}
+function saveSuiwer(o,d){ // haal VUIL-sleutels uit; 'n save is so 6 vlakke diep, dus is 60 gemors wat later die stapel laat oorloop
+  if(d>60)throw new Error('te diep');
+  for(const k of Object.keys(o)){if(VUIL.test(k))delete o[k];else if(o[k]&&typeof o[k]==='object')saveSuiwer(o[k],d+1);}
+}
+function saveLees(teks,streng){ // rou teks → 'n heel save, of null. streng (saveVers): sonder 'n regte muntsyfer is dit nie 'n save nie
+  let s=null;try{s=JSON.parse(teks);if(s&&typeof s==='object')saveSuiwer(s,0);}catch(_){s=null;}
+  if(streng&&!(plat(s)&&Number.isFinite(typeof s.munte==='string'&&s.munte.trim()?+s.munte:s.munte)))return null;
+  return s&&typeof s==='object'?saveHeel(Object.assign({best:0,munte:0,skills:{},charBest:{},runs:0,muted:false,musiek:true},s)):null;
+}
+/* ---- VEILIGE SAVE: twee blaaie, een berging ----
+   DIE REËL: 'n blad skryf nooit 'n veld oor 'n nuwer gestoorde waarde tensy daardie blad self daardie veld verander het.
+   saveTeks = die rou string wat hierdie blad laas gelees of geskryf het; saveBasis = dieselfde oomblik as 'n heel save.
+   Staan daar iets anders in die berging, het 'n ander oortjie of groenfontein.html intussen geskryf, en saveVers()
+   smelt drie kante saam: hier onveranderd → vat die gestoorde; hier verander → hou ons s'n; tellers tel albei se
+   verskil by, rekords vat die hoogste. Een ding kan smelt nie regmaak nie: twee blaaie wat dieselfde rang koop.
+   Dus: ROEP saveVers() VOOR jy munte teen iets ruil (koop, verkoop, terugbetaal) en lees dan eers die prys en die rang. */
+const SAVE_RUG='dbgz_v1_voor_2512';                              // die save soos dit was voor hierdie weergawe; word nooit oorskryf nie
+const SAVE_TEL=/^(munte|runs)$/;                                 // lopende tellers: tel albei blaaie se verskil by
+const SAVE_MAX=/^(best2?|charBest\..+|mylTop\..+|dieplaas\.hv)$/; // rekords: die hoogste wen
+const SAVE_HEEL=/^laas$/;                                        // objekte wat as een waarde tel
+const eieVeld=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
+const selfde=(a,b)=>a===b||(!!a&&!!b&&typeof a==='object'&&JSON.stringify(a)===JSON.stringify(b));
+function saveSmelt(b,o,s,pad,T){ // basis, ons s'n, gestoor → in ons s'n in; T.in = die geheue het verander, T.uit = die berging moet verander
+  for(const k of new Set([...Object.keys(o),...Object.keys(s)])){
+    if(VUIL.test(k))continue;
+    const p=pad+k,x=eieVeld(o,k),y=eieVeld(s,k),z=eieVeld(b,k);
+    if(plat(x)&&plat(y)&&!SAVE_HEEL.test(p)){saveSmelt(plat(z)?z:{},x,y,p+'.',T);continue;}
+    const syf=Number.isFinite(x)&&Number.isFinite(y);
+    const v=syf&&SAVE_TEL.test(p)?Math.max(0,x+y-(Number.isFinite(z)?z:0)):syf&&SAVE_MAX.test(p)?Math.max(x,y):selfde(x,z)?y:x;
+    if(!selfde(v,x)){T.in=true;if(v===undefined)delete o[k];else o[k]=v;}
+    if(!selfde(v,y))T.uit=true;
+  }
+}
+let saveTeks=null;try{saveTeks=localStorage.getItem(SAVE_KEY);}catch(_){}
+let SAVE=saveLees(saveTeks)||saveLees('{}'), saveBasis=JSON.stringify(SAVE);
+let saveSkoon=null; // die geheue net nadat ons 'n ander blad se save oorgeneem het sonder iets van ons eie by
+function saveVers(){ // bring die geheue by met die berging; true as iets in die geheue verander het
+  let t=null;try{t=localStorage.getItem(SAVE_KEY);}catch(_){}
+  if(t===saveTeks)return false;
+  try{
+    const s=saveLees(t,true);if(!s){saveSkoon=null;return false;} // weg of onleesbaar: skryf ons s'n, soos altyd
+    const T={in:false,uit:false},b=JSON.stringify(s);
+    const b0=JSON.parse(saveBasis);
+    for(const id in SAVE.lopies)if(s.lopies[id]&&!eieVeld(b0.lopies||{},id)){ // ons skryf het misluk en 'n ander blad het dieselfde lopie intussen gebank: een keer is genoeg
+      SAVE.munte-=SAVE.lopies[id][0];SAVE.runs-=SAVE.lopies[id][1];SAVE.lopies[id]=s.lopies[id];T.in=true;}
+    saveSmelt(b0,SAVE,s,'',T);saveHeel(SAVE);
+    saveTeks=t;saveBasis=b;saveSkoon=T.uit?null:JSON.stringify(SAVE);
+    return T.in;
+  }catch(_){saveSkoon=null;return false;} // persist() moet altyd nog kan skryf
+}
+function saveVars(){if(saveVers()){refreshMenu();if(scr==='skills')buildSkillsList();}}
+window.addEventListener('storage',e=>{if(e.key===SAVE_KEY)saveVars();});
+window.addEventListener('pageshow',e=>{if(e.persisted)saveVars();}); // terug-knoppie: die ou blad word wakker met 'n ou save
+let rugKlaar=false;
+function saveRug(){ // EEN keer per toestel, voor die eerste skryf
+  if(rugKlaar)return;rugKlaar=true;
+  try{if(saveTeks!==null&&localStorage.getItem(SAVE_RUG)===null&&!/"mylBet"/.test(saveTeks))localStorage.setItem(SAVE_RUG,saveTeks);}catch(_){}
+}
 let stoorFout=false; // eenmalige waarskuwing as localStorage nie werk nie (privaat modus/kwota)
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){
+let skuld=false; // 'n skryf het misluk: die geheue weet van munte wat die berging nog nie het nie
+function persist(){saveRug();saveVers();try{ // true = die berging het nou alles
+  const t=JSON.stringify(SAVE);if(t===saveSkoon){skuld=false;return true;} // niks van ons eie by nie: laat die ander blad se save net so
+  localStorage.setItem(SAVE_KEY,t);saveTeks=saveBasis=t;saveSkoon=null;skuld=false;return true;
+}catch(e){
+  skuld=true;
   if(!stoorFout){stoorFout=true;
     try{const d=document.createElement('div');
       d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#222c19;border:2px solid #c05038;color:#ece5cc;font-family:VT323,monospace;font-size:18px;padding:6px 14px;max-width:90vw;text-align:center';
@@ -470,27 +583,27 @@ function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catc
       document.body.appendChild(d);setTimeout(()=>d.remove(),9000);
       if(typeof G!=='undefined'&&G&&typeof banner==='function')banner('KAN NIE STOOR NIE!');
     }catch(_){}}
+  return false;
 }
 }
 /* Ontsluitings per speler-naam: elke naam het sy eie Handleiding-vordering wat
    oor dae hou (localStorage) en oor toestelle volg (wolk, verder af). */
-function seenOf(){
-  const k=((SAVE.name||'').trim().toLowerCase()||'speler');
+function naamSleutel(n){return naamVeilig((n||'').trim().toLowerCase())||'speler';} // die een plek waar 'n naam 'n sleutel word
+function seenOf(k=mylNaam()){
   SAVE.seenBy=SAVE.seenBy||{};
   return SAVE.seenBy[k]=SAVE.seenBy[k]||{w:{},e:{},c:{},p:{},b:{}};
 }
-function saveMigreer(){ // eenmalige migrasie: ou gedeelde ontsluitings word die huidige naam s'n
+(function(){ // eenmalige migrasie: ou gedeelde ontsluitings word die huidige naam s'n
   if(SAVE.seen){
-    const s=seenOf();
+    const s=seenOf(naamSleutel(SAVE.name)); // (G bestaan nog nie hier nie)
     for(const cat in SAVE.seen){s[cat]=s[cat]||{};Object.assign(s[cat],SAVE.seen[cat]);}
-    delete SAVE.seen;persist();
+    delete SAVE.seen;SAVE.mylEie=null;saveHeel(SAVE);persist();
   }
   // terugwerkend: enigiemand op hierdie toestel wat die Ram al geslaan het, het Zithobeni verdien
   if(!SAVE.h2&&SAVE.seenBy)for(const k in SAVE.seenBy){
     if(SAVE.seenBy[k]&&SAVE.seenBy[k].b&&SAVE.seenBy[k].b.ram){SAVE.h2=true;persist();break;}
   }
-}
-saveMigreer();
+})();
 
 /* ============================== AUDIO ============================== */
 let AC=null;
@@ -891,6 +1004,210 @@ const SKILLS=[
  {id:'tweedekans',name:'Tweede Kans',desc:'Herleef een keer per lopie met halwe LP',max:1,cost:()=>1200},
 ];
 const DEATH_LINES=['Die veld is stil vanaand.','Groenfontein onthou.','Die windpomp draai alleen verder.','Nog ’n kruis langs die grondpad.','Die boerboel huil by die hek.','Die braai brand uit.'];
+
+/* ---- MYLPALE: doelwitte wat een keer betaal, en "wat het dit gebring?" na elke lopie ----
+   pr(F) gee [het,nodig]; klaar = het>=nodig. F kom uit mylFeite(). Die kenteken staan per NAAM in
+   seenOf().m (sinkroniseer saam met die Handleiding); die munte per TOESTEL in SAVE.mylBet, en net vir
+   wat hierdie foon self bewys (SAVE.mylEie, die toestel-bord, mylTop): die naam dra die kentekens, die foon die beursie. 'n Nuwe mylpaal = net 'n nuwe ry; moenie 'n id hergebruik nie. */
+const MYL_LEWE=(id,nm,min,m)=>({id,nm,ds:'Oorleef '+min+':00',m,tyd:1,pr:F=>[F.t,min*60]});
+const MYL_DOOIES=(id,nm,n,m)=>({id,nm,ds:fmt(n)+' dooies in een lopie',m,pr:F=>[F.k,n]});
+const MYL_VLAK=(id,nm,n,m)=>({id,nm,ds:'Bereik vlak '+n,m,pr:F=>[F.l,n]});
+const MYL_BAAS=(id,nm,ds,m)=>({id,nm,ds,m,pr:F=>[F.het('b',id),1]});
+const MYLPALE=[
+ MYL_LEWE('t2','Vroeg uit die Vere',2,20),
+ MYL_LEWE('t5','Vyf Minute, Nes Ma Gesê Het',5,50),
+ MYL_LEWE('t10','Dagbreek',10,100),
+ MYL_LEWE('t15','Taai Soos Biltong',15,150),
+ MYL_LEWE('t20','Die Hoenders Slaap Al',20,200),
+ MYL_DOOIES('k100','Opgewarm',100,20),
+ MYL_DOOIES('k1000','Kunsmis vir ’n Jaar',1000,60),
+ MYL_DOOIES('k5000','Die Kraaie Stuur Dankie',5000,150),
+ MYL_VLAK('l10','Slim Kind',10,20),
+ MYL_VLAK('l25','Hoër Landbouskool',25,60),
+ MYL_VLAK('l50','Professor in Zombies',50,150),
+ MYL_BAAS('ram','Skaaptjop','Klap die eerste baas plat',80),
+ MYL_BAAS('john','Laat Hom Maar Sy Manne Roep','Kry die tweede baas onder',100),
+ MYL_BAAS('hoede','Hoede Af','Ruim die derde baas se hele klomp op',120),
+ MYL_BAAS('alicia','Totsiens, Alicia','Groet die vierde baas vir goed',150),
+ MYL_BAAS('jan','Jan Se Geheim','Wen teen die vyfde baas',200),
+ {id:'e1',nm:'Iets Het Gegroei',ds:'Laat ’n wapen evolueer',m:60,pr:F=>[F.tel('e',EVOS),1]},
+ {id:'e5',nm:'Teelboer',ds:'Ontdek 5 evolusies',m:120,pr:F=>[F.tel('e',EVOS),5]},
+ {id:'eA',nm:'Die Hele Stoet',ds:'Ontdek elke evolusie',m:300,pr:F=>[F.tel('e',EVOS),Object.keys(EVOS).length]},
+ {id:'c1',nm:'Saamgesmelt',ds:'Smelt twee evolusies saam',m:150,pr:F=>[COMBOS.some(c=>F.het('c',c.id))?1:0,1]},
+ {id:'r4',nm:'Pa Se Trots',ds:'Bou Pa se R4',m:200,pr:F=>[F.het('c','r4'),1]},
+ {id:'w10',nm:'Vol Gereedskapskas',ds:'Ontdek 10 wapens',m:40,pr:F=>[F.tel('w',WEAPONS),10]},
+ {id:'wA',nm:'Niks Meer om te Leen Nie',ds:'Ontdek elke gewone wapen',m:150,
+  pr:F=>[F.tel('w',WEAPONS),Object.keys(WEAPONS).filter(id=>!WEAPONS[id].super).length]},
+ {id:'z5',nm:'Dorp Toe',ds:'Oorleef 5:00 in Zithobeni',m:80,tyd:1,pr:F=>[F.z,300]},
+ {id:'puur5',nm:'Kaalvoet Gebore',ds:'Oorleef 5:00 met Vaardighede AF',m:100,tyd:1,pr:F=>[F.p,300]},
+ ...CHARS.map(c=>({id:'f_'+c.id,nm:c.name+' Hou Stand',ds:'Oorleef 5:00 met '+c.name,m:40,tyd:1,pr:F=>[F.v[c.id]||0,300]})),
+ {id:'f5',nm:'Die Hele Gesin',ds:'Oorleef 5:00 met elke vegter',m:100,
+  pr:F=>[CHARS.filter(c=>F.v[c.id]>=300||F.het('m','f_'+c.id)).length,CHARS.length]},
+ {id:'plaas5',nm:'Die Muur Hou',ds:'Hou vlak 5 in Die Plaas',m:60,pr:()=>[SAVE.dieplaas&&+SAVE.dieplaas.hv||0,5]},
+ {id:'ryk',nm:'Beursie Bars',ds:'Tel 300 munte op in een lopie',m:50,pr:F=>[F.m,300]},
+ {id:'buur',nm:'Goeie Buurman',ds:'Handel 4 plaastake af in een lopie',m:50,pr:F=>[F.g,4]},
+ {id:'een',nm:'Een Ding op ’n Slag',ds:'Haal 5:00 met net een wapen',m:80,pr:F=>[F.een?1:0,1]},
+];
+/* 'n Lopie behoort aan die naam en die Vaardighede-skakelaar waarmee hy BEGIN het (G.naam, G.skillsOff, G.sk uit newGame()).
+   SAVE kan onderweg verander: saveVers() bring 'n ander oortjie se naam en range in. Van die eerste raam tot en met die
+   telling-skerm praat alles wat die speler noem dus deur hierdie een; daarna geld die naam op die kieslys weer. */
+const speelNaam=()=>G&&!G.plaas&&G.naam!=null&&(!G.klaar||scr==='play'||scr==='pause'||scr==='dead')?G.naam:(SAVE.name||'');
+function mylNaam(){return naamSleutel(speelNaam());}
+/* Wat hierdie naam bewysbaar al reggekry het: ontdekkings, die toestel-bord se rye, die beste syfers
+   uit vorige lopies en (lopie=true) die een wat nou loop. eie=true: net wat hierdie FOON bewys, sonder die wolk (dus ook geen kentekens nie: .m kom uit die wolk). Die bord ken nie hoofstukke nie, dus tel z net uit mylTop. */
+function mylFeite(lopie,eie){
+  const naam=mylNaam(),s=eie?SAVE.mylEie[naam]||{}:seenOf(),top=SAVE.mylTop[naam]||{};
+  const F={t:0,k:0,l:0,m:0,g:0,z:0,p:0,b:0,v:{},een:false,
+    het:(c,id)=>s[c]&&s[c][id]?1:0,
+    tel:(c,tab)=>{let n=0;for(const id in s[c]||{})if(s[c][id]&&tab[id]&&!tab[id].super)n++;return n;}};
+  const vat=(o,k,v)=>{v=+v;if(Number.isFinite(v)&&v>(o[k]||0))o[k]=v;};
+  for(const k of ['t','k','l','m','g','z','p','b'])vat(F,k,top[k]);
+  for(const c of CHARS)vat(F.v,c.id,top.v&&top.v[c.id]);
+  for(const e of SAVE.board||[]){
+    if(!e||String(e.n==null?'':e.n).trim().toLowerCase()!==naam)continue;
+    vat(F,'t',e.t);vat(F,'k',e.k);if(e.p)vat(F,'p',e.t);
+    if(CHARS.some(c=>c.id===e.c))vat(F.v,e.c,e.t);
+  }
+  if(lopie&&G&&!G.plaas){
+    vat(F,'t',G.time);vat(F,'k',G.kills);vat(F,'l',G.lvl);vat(F,'m',G.munte);vat(F,'g',G.gebeure);
+    if(G.chap===2)vat(F,'z',G.time);
+    if(G.skillsOff)vat(F,'p',G.time);
+    vat(F.v,G.char.id,G.time);F.een=G.een===true;
+  }
+  return F;
+}
+// kyk wat klaar is, merk en betaal in EEN persist, en gee die nuwes terug as [{id,m}]
+function mylToets(lopie){
+  saveVers();
+  const F=mylFeite(lopie),E=mylFeite(lopie,true),s=seenOf(),uit=[],haal=(M,f)=>{const [h,n]=M.pr(f);return h>=n;};
+  if(!s.m||typeof s.m!=='object')s.m={};
+  for(const M of MYLPALE){
+    const betaal=!SAVE.mylBet[M.id]&&haal(M,E);
+    if(!betaal&&(s.m[M.id]||!haal(M,F)))continue;
+    s.m[M.id]=true;
+    if(betaal){SAVE.mylBet[M.id]=1;SAVE.munte+=M.m;}
+    uit.push({id:M.id,m:betaal?M.m:0});
+  }
+  if(uit.length)persist();
+  return uit;
+}
+const mylVan=id=>MYLPALE.find(M=>M.id===id);
+const mylSom=a=>a.reduce((n,x)=>n+x.m,0);
+let mylNuus=null;  // {n,m}: stil toegekende ou prestasies, vir EEN reël op die kieslys
+let skillsVan=null; // 'dead' = die winkel is van die telling-skerm af oopgemaak
+function mylKrediet(){ // 'n gekrapte save mag nooit die laai-pad laat val nie
+  try{const n=mylToets(false);if(n.length)mylNuus={n:(mylNuus?mylNuus.n:0)+n.length,m:(mylNuus?mylNuus.m:0)+mylSom(n)};}catch(_){}
+}
+const mylNuusTeks=()=>mylNuus?'Jy het al '+(mylNuus.n===1?'’n mylpaal':mylNuus.n+' mylpale')+' verdien.'+(mylNuus.m?' +'+fmt(mylNuus.m)+' munte.':''):'';
+function mylTik(){ // een keer per sekonde uit update()
+  if(!G||G.plaas||G.dying!=null||G.time<30)return; // korter as 30 s en dan huis toe is nie 'n lopie nie (G.leeg in die()): betaal dus eers daarna
+  const las=onthouLaas();if(eieVas()||las)persist();
+  if(G.een==null&&G.time>=300)G.een=G.weapons.length===1;
+  const n=mylToets(true);
+  if(n.length){G.mylNuut.push(...n);G.mylWag.push(...n);unlocksPushSoon();SND.coin();}
+  const w=G.mylWag;if(!w.length||G.banner||G.bannerQ.length||G.onthul.length)return; // nooit oor ander nuus nie: 'n evolusie wag dalk nog
+  const nm=mylVan(w[0].id).nm;
+  banner(w.length===1?(nm.length>20?'':'MYLPAAL: ')+nm.toUpperCase().replace(/’N\b/g,'’n')+'!':w.length+' MYLPALE GEHAAL!',3);
+  w.length=0;
+}
+function eieVas(){ // wat die lopie self ontdek het, tel eers as die lopie tel (30 s); true as iets nuut is
+  let n=false;for(const [c,id] of G.eieWag)if(eieMerk(SAVE.mylEie,mylNaam(),c,id))n=true;
+  G.eieWag.length=0;return n;
+}
+function onthouLaas(){ // vir "Weer met ..." op die kieslys; true as dit verander het
+  const L=SAVE.laas,ch=G.chap===2?2:1;
+  if(L&&L.c===G.char.id&&L.ch===ch)return false;
+  SAVE.laas={c:G.char.id,ch};return true;
+}
+function mylEinde(sc){ // uit die(): laaste toets, en onthou die beste syfers vir die vorderingsbalke
+  if(G.leeg)return;
+  onthouLaas();eieVas();
+  if(G.een==null&&G.time>=300)G.een=G.weapons.length===1;
+  const F=mylFeite(true);
+  if(G.chap!==2&&sc>F.b)F.b=sc;
+  const v={};for(const c in F.v)v[c]=Math.floor(F.v[c]);
+  SAVE.mylTop[mylNaam()]={t:Math.floor(F.t),k:F.k,l:F.l,m:Math.floor(F.m),g:F.g,z:Math.floor(F.z),p:Math.floor(F.p),b:F.b,v};
+  const n=mylToets(true);
+  if(n.length){G.mylNuut.push(...n);unlocksPushSoon();}
+}
+function mylPlaas(){ // DIE PLAAS se uitslag (G is reeds null)
+  const n=mylToets(false);if(!n.length)return;
+  unlocksPushSoon();SND.coin();
+  document.getElementById('prTeks').textContent+=' MYLPAAL: '+n.map(x=>mylVan(x.id).nm).join(', ')+(mylSom(n)?' +'+fmt(mylSom(n))+' munte':'')+'!';
+}
+function mylStand(){ // elke mylpaal met sy vordering; naaste aan klaar eerste, klaar onderaan
+  const F=mylFeite(false),m=seenOf().m||{};
+  return MYLPALE.map(M=>{const [h,n]=M.pr(F);return {M,h:Math.min(h,n),n,klaar:!!m[M.id],d:m[M.id]?-1:Math.min(1,h/n)};})
+    .sort((a,b)=>b.d-a.d);
+}
+const mylSyfer=x=>x.M.tyd?fmtT(x.h)+' / '+fmtT(x.n):fmt(x.h)+' / '+fmt(x.n);
+const mkEl=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+function renderMyl(){
+  const lys=mylStand(),box=document.getElementById('mylLys');box.innerHTML='';
+  document.getElementById('mylTel').textContent=lys.filter(x=>x.klaar).length+'/'+lys.length;
+  document.getElementById('mylKop').textContent=mylNuusTeks()||'Elke mylpaal betaal een keer per foon. Die naaste een staan bo.';
+  for(const x of lys){
+    const r=mkEl('div','myl-ry'+(x.klaar?' klaar':'')),kop=mkEl('div','myl-kop'),voet=mkEl('div','myl-voet');
+    kop.appendChild(mkEl('span','',(x.klaar?'✓ ':'')+x.M.nm));
+    kop.appendChild(mkEl('b','',x.klaar?'KLAAR':SAVE.mylBet[x.M.id]?'al betaal':'+'+x.M.m+' munte'));
+    voet.appendChild(mkEl('span','',x.M.ds));
+    r.appendChild(kop);r.appendChild(voet);
+    if(!x.klaar){
+      if(x.n>1)voet.appendChild(mkEl('b','',mylSyfer(x)));
+      const bk=mkEl('div','myl-balk'),i=mkEl('i');i.style.width=Math.round(x.d*100)+'%';
+      bk.appendChild(i);r.appendChild(bk);
+    }
+    box.appendChild(r);
+  }
+}
+function laasteLopie(){ // vir "Weer met ..." — net as die vegter en die hoofstuk nog bestaan/oop is
+  const L=SAVE.laas,c=L&&CHARS.find(x=>x.id===L.c);
+  return c&&SAVE.name&&(L.ch!==2||SAVE.h2)?{c,ch:L.ch===2?2:1}:null;
+}
+function mylMenu(){ // uit refreshMenu()
+  const q=id=>document.getElementById(id),m=seenOf().m||{},L=laasteLopie();
+  q('bMyl').textContent='Mylpale '+MYLPALE.filter(M=>m[M.id]).length+'/'+MYLPALE.length;
+  q('mMyl').textContent=mylNuusTeks();q('mMyl').style.display=mylNuus?'':'none';
+  q('bWeerMenu').style.display=L?'':'none';
+  if(L)q('bWeerMenu').textContent='Weer met '+L.c.name+', '+(L.ch===2?'Zithobeni':'Groenfontein');
+}
+/* ---- WAT HET DIT GEBRING? hoogstens vier reëls op die telling-skerm: mylpale, ontdekkings, winkel, mededinger ---- */
+function volgendeRang(){ // goedkoopste volgende rang in die winkel, of null as alles vol is
+  let b=null;
+  for(const s of SKILLS){const r=SAVE.skills[s.id]||0;if(r>=s.max)continue;
+    const k=s.cost(r);if(!b||k<b.k)b={k,nm:s.name+(s.max>1?' '+(r+1):'')};}
+  return b;
+}
+function volgendeMededinger(){ // die naaste familielid BO jou op die plaas se bord (net wat reeds gelaai is)
+  const ek=mylNaam(),best={};let my=+(SAVE.mylTop[ek]||{}).b||0;
+  for(const e of LB.scores){const n=String(e.n==null?'':e.n).trim(),k=n.toLowerCase();if(!k||k==='?')continue;
+    if(k===ek)my=Math.max(my,e.s);else if(!best[k]||e.s>best[k].s)best[k]={n:n.slice(0,16),s:e.s};}
+  let r=null;for(const k in best)if(best[k].s>my&&(!r||best[k].s<r.s))r=best[k];
+  return r&&{n:r.n,s:r.s,kort:r.s-my};
+}
+const nuutNaam=x=>{const [c,id]=x.split(':');
+  if(c==='b')return {ram:'Skaap Ram',john:'John',hoede:'Die Klomp',alicia:'Alicia',jan:'Jan'}[id]||'';
+  const t=c==='e'?EVOS:c==='p'?PASSIVES:WEAPONS;return t[id]?t[id].name:'';};
+const noem=(a,n)=>a.slice(0,n).join(', ')+(a.length>n?' en nog '+(a.length-n):'');
+function renderBring(){
+  const box=document.getElementById('dBring');box.innerHTML='';
+  if(!G||!G.nuut||G.leeg)return;
+  const ry=(txt,goud)=>{const d=mkEl('div','br-ry');d.appendChild(mkEl('span','',txt));if(goud)d.appendChild(mkEl('b','',goud));box.appendChild(d);return d;};
+  const my=G.mylNuut,som=mylSom(my);
+  if(my.length)ry((my.length===1?'Mylpaal: ':my.length+' mylpale: ')+noem(my.map(x=>mylVan(x.id)).sort((a,b)=>b.m-a.m).map(M=>M.nm),2),som?'+'+fmt(som):'');
+  const orde='bcewp',nu=G.nuut.slice().sort((a,b)=>orde.indexOf(a[0])-orde.indexOf(b[0])).map(nuutNaam).filter(Boolean);
+  if(nu.length)ry('Nuut in die Handleiding: '+noem(nu,3));
+  const v=volgendeRang();
+  if(v&&SAVE.munte>=v.k){
+    const b=mkEl('button','btn','Winkel');b.id='bBringWinkel';
+    b.onclick=()=>{if(performance.now()-screenAt<250)return;skillsVan='dead';buildSkillsList();show('skills');};
+    ry('Jy kan '+v.nm+' koop!').appendChild(b);
+  }else if(v&&v.k-SAVE.munte<=Math.max(60,v.k/2))ry('Nog '+fmt(v.k-SAVE.munte)+' munte vir '+v.nm);
+  const r=G.chap===2?null:volgendeMededinger();
+  if(r)ry('Nog '+fmt(r.kort)+' om '+r.n+' se '+fmt(r.s)+' te klop');
+  if(!box.firstChild){const x=mylStand()[0];
+    if(x&&!x.klaar)ry('Naaste mylpaal: '+x.M.nm+(x.n>1?' ('+mylSyfer(x)+')':' ('+x.M.ds+')'),SAVE.mylBet[x.M.id]?'':'+'+x.M.m);}
+}
 
 /* ============================== WAPEN-IKONE ==============================
    16x16 pixelkuns, met die hand geteken as karakterkaarte. Elke letter is 'n
@@ -1958,7 +2275,7 @@ function paintPOI(b,h,shade){
 let scr='menu';   // menu | chars | skills | play | lvl | dead
 let G=null;
 const CAP=280;
-function newGame(char,plaas){
+function newGame(char,plaas,wie){ // wie: {naam,skillsOff} van 'n kiekie; anders wie nou aan die beurt is
   const wilQ=SAVE.opsies.kwal==='laag'?0:3;
   if(QUAL!==wilQ){fxAvg=17;setQual(wilQ);} // LAAG (instellings) bly laag; OUTO: nuwe lopie begin vol kwaliteit; die wag skop weer in as die foon rérig sukkel
   const beginXY=KK().start;
@@ -1989,17 +2306,17 @@ function newGame(char,plaas){
     feesT:0, feesN:0, feesX:0, feesY:0, bannerQ:[], roepe:[], hartT:0, hartAan:false, hurtSuur:false,
     laasteBron:null, laasteWie:null, // byt|spoeg|suur|baas + watter mob ('ram','jan','bul',...)
     telaf:0, // STELSEL: aftelling na pouse — die wêreld staan stil solank dit >0 is
+    nuut:[], mylNuut:[], mylWag:[], eieWag:[], gebeure:0, een:null, // MYLPALE: ontdek/verdien hierdie lopie, take klaar, een wapen op 5:00?
   };
+  G.naam=wie?wie.naam:(SAVE.name||'');G.skillsOff=!!(wie?wie.skillsOff:SAVE.skillsOff);
+  G.sk=G.skillsOff?{}:Object.assign({},SAVE.skills); // eie kopie: 'n rang wat 'n ander oortjie nou koop of terugbetaal, raak nie hierdie lopie nie
   if(plaas)G.plaas=true; // VOOR addWeapon — anders merk die toets Louw se gereedskap as ontdek (wolk-skryf!)
   addWeapon(char.weapon);
   if(char.startPassives)for(const k in char.startPassives){G.passives[k]=char.startPassives[k];markSeen('p',k);}
   scatterProps();
   recalc();G.hp=G.maxhp;
-  G.rerolls=0;
-  if(!SAVE.skillsOff){
-    G.pend+=SAVE.skills.voorsprong||0;
-    G.rerolls=SAVE.skills.herrol||0;
-  }
+  G.pend+=G.sk.voorsprong||0;
+  G.rerolls=G.sk.herrol||0;
 }
 function scatterProps(){
   const beginXY=KK().start;
@@ -2107,7 +2424,7 @@ function damagePlayer(dmg,bron,wie){ // bron: byt|spoeg|suur|baas; wie: die mob 
       boomParts(G.x,G.y,24,'#e0b64f');
       return;
     }
-    if(!SAVE.skillsOff&&SAVE.skills.tweedekans&&!G.revived){
+    if(G.sk.tweedekans&&!G.revived){
       G.revived=true;G.hp=Math.ceil(G.maxhp/2);G.inv=2;
       banner('TWEEDE KANS!');SND.lvl();
       near(G.x,G.y,260,NB);
@@ -2117,7 +2434,7 @@ function damagePlayer(dmg,bron,wie){ // bron: byt|spoeg|suur|baas; wie: die mob 
   }
 }
 function recalc(){
-  const c=G.char.mods, sk=SAVE.skillsOff?{}:SAVE.skills, p=G.passives;
+  const c=G.char.mods, sk=G.sk, p=G.passives;
   const prevMax=G.maxhp;
   G.maxhp=100+(c.hp||0)+(sk.taai||0)*10+(p.biltong||0)*20;
   G.regen=(p.biltong||0)*.6 + G.maxhp*.005*(sk.kalm||0);
@@ -3642,6 +3959,7 @@ function update(dt){
     const ev=G.event;
     ev.age+=dt;
     if(dist2(G.x,G.y,ev.x,ev.y)<55*55){
+      G.gebeure++;
       /* Die twee HAAL-take betaal gesondheid, die twee REGMAAK-take betaal XP.
          Albei skaal — 'n vaste +30 LP is 'n derde van jou balk in minuut 1 en
          byna niks teen minuut 25, en 'n vaste XP-brok verdwyn net so.          */
@@ -4343,7 +4661,7 @@ function update(dt){
   for(const p of G.parts){p.t+=dt;if(p.vx!==undefined){p.x+=p.vx*dt;p.y+=p.vy*dt;const dp=p.dmp||.92;p.vx*=dp;p.vy*=dp;}if(p.spin)p.rot=(p.rot||0)+p.spin*dt;if(p.t>=p.life)p.dead=true;}
   goreStap(dt);
   G.kpsT=(G.kpsT||0)+dt;            // 1s-venster: hoe vinnig maai jy nou?
-  if(G.kpsT>=1){G.kps=G.kpsN;G.kpsN=0;G.kpsT=0;}
+  if(G.kpsT>=1){G.kps=G.kpsN;G.kpsN=0;G.kpsT=0;mylTik();}
   for(const d of G.dnums){d.t-=dt;d.y-=28*dt;if(d.t<=0)d.dead=true;}
   for(const s of G.slashes){s.t-=dt;if(s.t<=0)s.dead=true;}
   banierTik(dt);
@@ -4487,25 +4805,31 @@ function bytFX(d,z,dood){ // hond-byt: twee tandmerke teen die lyf plus opskop-s
   }
 }
 function score(){return G.kills*10+Math.floor(G.time)*5+G.bossKills*500}
-/* Die boekhou van 'n lopie se einde, sonder skerm of klank: die() en "Los dit" op die kieslys gebruik albei hierdie een. */
+/* Die boekhou van 'n lopie se einde, sonder skerm of klank: die(), "Los dit", 'n nuwe lopie oor 'n wagtende een, en 'n
+   vervalde kiekie by die laai gebruik almal hierdie een. Volgorde: munte en telling is gestoor VOOR die mylpale loop,
+   sodat 'n fout daar nooit munte kan kos nie; en alles is gestoor voor enigiets op die skerm beweeg. */
 function lopieBank(opgegee){
-  G.klaar=true;
   G.leeg=!!opgegee&&G.time<30; // 'n half minuut is nie 'n lopie nie: munte bank, maar geen telling, rekord of telbord
-  const sc=score();
+  const sc=score(),earned=Math.round(G.munte);
   let isRec;
-  if(G.leeg)isRec=false;
-  else if(G.chap===2){isRec=sc>(SAVE.best2||0);if(isRec)SAVE.best2=sc;} // eie beste per hoofstuk
-  else{isRec=sc>SAVE.best;if(isRec)SAVE.best=sc;}
-  const cb=SAVE.charBest[G.char.id]||0;
-  if(!G.leeg&&sc>cb)SAVE.charBest[G.char.id]=sc;
-  const earned=Math.round(G.munte);
-  SAVE.munte+=earned;if(!G.leeg)SAVE.runs++;persist();
-  snapClear();lopieMerk();
-  const entry={n:(SAVE.name||G.char.name),c:G.char.id,s:sc,t:Math.round(G.time),k:G.kills,d:Date.now(),p:SAVE.skillsOff?1:0};
-  /* Hoofstuk 2 bly voorlopig van die WOLK-telbord af — die scores-tabel het geen
-     hoofstuk-kolom nie en dorp- en plaastellings hoort nie gemeng nie. Plaaslik tel dit wel. */
-  if(G.leeg);else if(G.chap===2)lbLocalAdd(entry);else lbSubmit(entry);
-  return {sc,isRec,earned,entry};
+  try{
+    saveVers(); // lees die nuutste, verander, stoor: niks tussenin nie
+    if(G.leeg)isRec=false;
+    else if(G.chap===2){isRec=sc>(SAVE.best2||0);if(isRec)SAVE.best2=sc;} // eie beste per hoofstuk
+    else{isRec=sc>SAVE.best;if(isRec)SAVE.best=sc;}
+    const cb=SAVE.charBest[G.char.id]||0;
+    if(!G.leeg&&sc>cb)SAVE.charBest[G.char.id]=sc;
+    SAVE.munte+=earned;if(!G.leeg)SAVE.runs++;
+    lopieMerk(earned);if(persist())lopieMerkOud(); // betaling en merk saam, of nie een nie
+    snapClear(); // hou die kiekie as die skryf misluk het
+    const entry={n:(G.naam||G.char.name),c:G.char.id,s:sc,t:Math.round(G.time),k:G.kills,d:Date.now(),p:G.skillsOff?1:0};
+    /* Hoofstuk 2 bly voorlopig van die WOLK-telbord af — die scores-tabel het geen
+       hoofstuk-kolom nie en dorp- en plaastellings hoort nie gemeng nie. Plaaslik tel dit wel. */
+    if(G.leeg);else if(G.chap===2)lbLocalAdd(entry);else lbSubmit(entry);
+    try{mylEinde(sc);}catch(_){} // (niks as G.leeg) mylpale + beste syfers
+    if(persist())snapClear();
+    return {sc,isRec,earned,entry};
+  }finally{G.klaar=true;} // eers hier: tot nou toe is die lopie se eie naam aan die woord
 }
 function die(opgegee){ // opgegee: speler het self huis toe gegaan (pouse) — tel soos 'n gewone lopie
   if(G.klaar)return; // een lopie eindig een keer
@@ -4525,6 +4849,7 @@ function die(opgegee){ // opgegee: speler het self huis toe gegaan (pouse) — t
   const dr=document.getElementById('dRecord');
   dr.textContent=G.chap===2?'NUWE DORPSREKORD!':'NUWE PLAASREKORD!'; // 'n Zithobeni-rekord is nie 'n plaasrekord nie
   dr.style.display=isRec?'block':'none';
+  try{renderBring();}catch(_){} // 'n fout in die mylpale mag nooit die telling-skerm wegvat nie
   show('dead');
 }
 
@@ -4584,9 +4909,10 @@ function buildChoices(){
 }
 function markSeen(cat,id){
   if(G&&G.plaas)return; // die toets ontdek niks — geen Handleiding-merk, geen wolk-skryf
-  const s=seenOf();
+  if(G&&EIE_K.includes(cat)){G.eieWag.push([cat,id]);if(G.time>=30&&eieVas())persist();}
+  const s=seenOf(); // eers NA persist(): saveVers() daarin mag SAVE se voorwerpe vervang
   if(!s[cat])s[cat]={};
-  if(!s[cat][id]){s[cat][id]=true;persist();unlocksPushSoon();}
+  if(!s[cat][id]){s[cat][id]=true;if(G)G.nuut.push(cat+':'+id);persist();unlocksPushSoon();}
 }
 let choices=[];
 function openLevelUp(){
@@ -6549,6 +6875,7 @@ const PL={
   tool:null,                // null | 'muur' | 'skiet' | 'verkoop'
   gx:0,gy:0,                // spooksel (sel-koördinate)
   runN:1,runDx:1,runDy:0,   // muur-lopie vanaf die spook
+  van:'[]',                 // SAVE.dieplaas.s soos PL.st dit laas gelees of geskryf het
   st:new Map(),             // selIdx -> {t:'m'|'sp'|'pm', hp, maxhp}
   vlak:1, toets:false, tou:0, touTot:0, touT:0, interval:1, vlakN:1,
   drag:null, px:0,py:0, moved:0, ghostKoste:0,
@@ -6562,8 +6889,6 @@ const PL_GEBIED=[24,29,49,49];    // selgrense [c0,r0,c1,r1] = wêreld x[960,196
 const PL_HEK=[1880,1855];         // een aanlooppunt vir vlakke 1-9 (Plaaspad-hek)
 const PL_KOSTE={m:20,sp:150};
 const PL_HP={m:300,sp:250};
-/* SAVE-migrasie: v3 voeg die plaas by. Geen bestaande veld word aangeraak nie. */
-function savePlaas(){if(!SAVE.v)SAVE.v=3;if(!SAVE.dieplaas)SAVE.dieplaas={s:[],hv:0};}savePlaas();   // s=[[t,selIdx,hp]], hv=hoogste vlak gehou
 
 /* KAART3: die plaas self — 'n DIEP kopie van KAART1 se ligte sodat die modus
    later ligmaste kan byvoeg sonder om hoofstuk 1 se data te besmet. */
@@ -6659,6 +6984,14 @@ function enterPlaas(){
     }
   }
   maakBoumap();bakMuurSpr();   // NA die geboue-selle: BOUMAP sluit hulle uit as Z_MUUR
+  PL.st.clear();plaasLaai();
+  PL.cam=[1355,1620];   // middelpunt op die opstal
+  PL.tool=null;PL.toets=false;G=null;
+  PL.gx=((PL_HART[0]/ZC)|0)+3;PL.gy=(PL_HART[1]/ZC)|0;PL.runN=1;
+  plBar(true);show('dieplaas');
+}
+function plaasLaai(){ // SAVE → PL.st; PL.van = wat daar toe gestaan het
+  for(const [ci,s2] of PL.st)if(s2.t==='m'&&ZMAP[ci]===Z_MUUR){ZMAP[ci]=PL_ORIG[ci];MUUR_N--;}
   PL.st.clear();
   for(const e of SAVE.dieplaas.s){
     // valideer elke inskrywing — 'n gekrapte save het hier 'n TypeError op die kaart-klik gegooi
@@ -6672,10 +7005,10 @@ function enterPlaas(){
     PL.st.set(ci,{t,hp:mx?Math.min(+hp,mx):+hp,maxhp:mx});
     if(t==='m'){ZMAP[ci]=Z_MUUR;MUUR_N++;}
   }
-  PL.cam=[1355,1620];   // middelpunt op die opstal
-  PL.tool=null;PL.toets=false;G=null;
-  PL.gx=((PL_HART[0]/ZC)|0)+3;PL.gy=(PL_HART[1]/ZC)|0;PL.runN=1;
-  plBar(true);show('dieplaas');
+  PL.van=JSON.stringify(SAVE.dieplaas.s);
+}
+function plaasVars(){ // voor munte teen mure geruil word: het 'n ander blad intussen gebou of verkoop?
+  saveVers();if(!PL.toets&&JSON.stringify(SAVE.dieplaas.s)!==PL.van)plaasLaai();
 }
 function exitPlaas(){
   if(G&&G.plaas)G=null;
@@ -6687,9 +7020,17 @@ function exitPlaas(){
   buildChapCards();show('chaps');
 }
 function plaasStoor(){
-  SAVE.dieplaas.s=[];
-  for(const [ci,s2] of PL.st)SAVE.dieplaas.s.push([s2.t,ci,Math.round(s2.hp)]);
-  persist();
+  saveVers();
+  const ons=[];for(const [ci,s2] of PL.st)ons.push([s2.t,ci,Math.round(s2.hp)]);
+  const teks=JSON.stringify(ons);
+  if(JSON.stringify(SAVE.dieplaas.s)!==PL.van){ // 'n ander blad het gebou terwyl ons toets geloop het: smelt sel vir sel
+    const kaart=l=>{const m={};for(const e of l||[])if(Array.isArray(e)&&!VUIL.test(e[1]))m[e[1]]=e;return m;},k=kaart(ons),van=kaart(JSON.parse(PL.van)),daar=kaart(SAVE.dieplaas.s);
+    // 'n ou sel wat daar weg is (of 'n ander ding geword het) is klaar verkoop: ons skade mag dit nie laat herleef nie
+    for(const ci in van)if(k[ci]&&(!daar[ci]||(daar[ci][0]==='sp')!==(van[ci][0]==='sp'))){if(daar[ci])k[ci]=daar[ci];else delete k[ci];}
+    saveSmelt(van,k,daar,'',{});
+    SAVE.dieplaas.s=Object.values(k);
+  }else SAVE.dieplaas.s=ons;
+  PL.van=teks;persist();
 }
 /* ---------- plasing ---------- */
 function plKanBou(ci){
@@ -6705,6 +7046,7 @@ function plRunSelle(){
   return uit;
 }
 function plBou(){
+  plaasVars();
   const tipe=PL.tool==='skiet'?'sp':'m';
   const selle=tipe==='sp'?[PL.gx+PL.gy*ZW]:plRunSelle();
   if(tipe==='sp'){
@@ -6727,6 +7069,7 @@ function plBou(){
   plaasStoor();plBarVerf();SND.pick();
 }
 function plVerkoop(ci){
+  plaasVars();
   const s2=PL.st.get(ci);if(!s2)return;
   if((s2.t==='m'||s2.t==='pm')&&ZMAP[ci]===Z_MUUR){ZMAP[ci]=PL_ORIG[ci];MUUR_N--;}
   if(s2.t!=='pm')SAVE.munte+=PL_KOSTE[s2.t==='m'?'m':'sp'];  // 100% terug; puin is niks werd nie
@@ -6739,6 +7082,7 @@ function plHerstelKoste(){
   return k;
 }
 function plHerstel(gratis){
+  if(!gratis)plaasVars();
   const k=gratis?0:plHerstelKoste();
   if(!gratis&&SAVE.munte<k){plToast('Herstel kos '+k+' munte.');return false;}
   SAVE.munte-=k;
@@ -6871,6 +7215,7 @@ function plaasFinaal(){
   G=null;
   plaasStoor();
   plaasResult(gehou,N);
+  mylPlaas();
 }
 /* ---------- teken (uit render() geroep, binne die wêreld-transform) ---------- */
 function drawPlaasWereld(c){
@@ -7088,7 +7433,7 @@ function plPointerUp(e){
 }
 
 /* ============================== UI / SCREENS ============================== */
-const SCREENS={menu:'scrMenu',chaps:'scrChaps',chars:'scrChars',skills:'scrSkills',lvl:'scrLvl',dead:'scrDead',board:'scrBoard',name:'scrName',pause:'scrPause',gids:'scrGids',kanon:'scrKanon',opsies:'scrOpsies'};
+const SCREENS={menu:'scrMenu',chaps:'scrChaps',chars:'scrChars',skills:'scrSkills',lvl:'scrLvl',dead:'scrDead',board:'scrBoard',name:'scrName',pause:'scrPause',gids:'scrGids',kanon:'scrKanon',opsies:'scrOpsies',myl:'scrMyl'};
 let screenAt=0, skermNr=0; // skermNr: tel elke skermwissel, sodat 'n tik weet op watter skerm hy begin het
 function show(name){
   seker(false); // elke skermwissel ontwapen die huis-toe-knop
@@ -7128,6 +7473,7 @@ function refreshMenu(){
   lopieKaart();
   const sp=document.getElementById('bSpeler');
   sp.style.display=SAVE.name?'inline-block':'none';sp.textContent='Speler: '+(SAVE.name||'')+' ▸';
+  mylMenu();
 }
 /* ============================== TELBORD ============================== */
 const SB_URL='https://zltdgmxlymlytlnkxjuy.supabase.co';
@@ -7162,38 +7508,51 @@ function charHead(cid){
    môre én op 'n ander toestel by jou naam wag. Alles val stil terug na
    plaaslik as die tabel nog nie bestaan nie of ons vanlyn is. */
 let unlPushT=null,unlPullT=null;
-async function unlocksPull(){
-  const naam=((SAVE.name||'').trim().toLowerCase()||'speler');
-  const anders=()=>naam!==((SAVE.name||'').trim().toLowerCase()||'speler'); // naam onderweg verander: moenie een se rekord in 'n ander s'n smelt nie
+const unlWolk=new Map(); // naam -> die laaste wolk-rekord wat unlocksPull vir daardie naam gesien het
+function unlWolkKort(naam){ // hou ons iets wat die wolk nie het nie? ('n ou weergawe van die spel stoot 'n rekord sonder 'm')
+  const s=seenOf(naam),w=unlWolk.get(naam);
+  for(const cat of ['w','e','c','p','b','m'])for(const id in s[cat]||{})
+    if(s[cat][id]&&!(w&&w[cat]&&w[cat][id]))return true;
+  return false;
+}
+// die antwoord gaan ALTYD in die rekord van die naam wat gevra is, al speel iemand anders teen die tyd dat dit aankom
+async function unlocksPull(naam=mylNaam()){
   try{
     const r=await fetch(SB_URL+'/rest/v1/unlocks?naam=eq.'+encodeURIComponent(naam)+'&select=seen',{headers:SB_H});
-    if(anders()||!r.ok)return false;
+    if(!r.ok)return false;
     const rows=await r.json();
-    if(anders())return false;
-    const rem=rows&&rows[0]&&rows[0].seen;
-    if(!rem||typeof rem!=='object')return true;
-    const s=seenOf();let nuut=false;
-    for(const cat of ['w','e','c','p','b']){
+    let rem=rows&&rows[0]&&rows[0].seen;
+    if(!rem||typeof rem!=='object')rem=null;
+    unlWolk.set(naam,rem);
+    if(!rem)return true;
+    const ek=naam===mylNaam();
+    if(ek)mylTik(); // wat DIE lopie reeds verdien het tel eers, voor die wolk se ontdekkings bykom
+    saveVers();
+    const s=seenOf(naam);let nuut=false;
+    for(const cat of ['w','e','c','p','b','m']){
       const rc=rem[cat];if(!rc||typeof rc!=='object')continue;
       s[cat]=s[cat]||{};
       for(const id in rc)if(rc[id]&&!s[cat][id]){s[cat][id]=true;nuut=true;}
     }
-    if(nuut){persist();if(scr==='gids')renderGids();}
+    if(nuut){persist();if(ek){mylKrediet();if(scr==='gids')renderGids();}if(scr==='menu')refreshMenu();}
     return true;
   }catch(_){return false;}
 }
-function unlocksPullSoon(){clearTimeout(unlPullT);unlPullT=setTimeout(unlocksPull,800);}
-function unlocksPushSoon(){clearTimeout(unlPushT);unlPushT=setTimeout(unlocksPush,4000);}
+function unlocksPullSoon(){clearTimeout(unlPullT);unlPullT=setTimeout(()=>unlocksPull(),800);}
+const unlStoot=new Set(); // wie se rekord nog moet op: 'n lopie s'n gaan op onder SY naam, al is die naam intussen verander
+function unlocksPushSoon(naam=mylNaam()){unlStoot.add(naam);clearTimeout(unlPushT);unlPushT=setTimeout(unlocksPush,4000);}
 async function unlocksPush(){
-  // trek eers en smelt saam sodat 'n vars toestel nooit die wolk-rekord uitvee nie
-  const ok=await unlocksPull();
-  if(!ok)return;
-  const naam=((SAVE.name||'').trim().toLowerCase()||'speler');
-  try{
-    await fetch(SB_URL+'/rest/v1/unlocks?on_conflict=naam',{method:'POST',
-      headers:Object.assign({'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},SB_H),
-      body:JSON.stringify({naam,seen:seenOf(),opgedateer:new Date().toISOString()})});
-  }catch(_){}
+  const name=unlStoot.size?[...unlStoot]:[mylNaam()];unlStoot.clear();
+  for(const naam of name){
+    // trek eers en smelt saam sodat 'n vars toestel nooit die wolk-rekord uitvee nie
+    if(!await unlocksPull(naam))continue;
+    const seen=Object.assign({},unlWolk.get(naam),seenOf(naam)); // kategorieë wat hierdie weergawe nie ken nie gaan onaangeraak saam terug
+    try{
+      await fetch(SB_URL+'/rest/v1/unlocks?on_conflict=naam',{method:'POST',
+        headers:Object.assign({'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},SB_H),
+        body:JSON.stringify({naam,seen,opgedateer:new Date().toISOString()})});
+    }catch(_){}
+  }
 }
 const LB_KOL='select=naam,karakter,telling,tyd,dooies,puur,geskep&order=telling.desc';
 // onsigbare en rigting-omkeer-tekens uit; sny per letterteken sodat 'n emoji nooit halfpad breek nie
@@ -7219,12 +7578,13 @@ async function lbFetch(){ // die klein top-25 by boot; die Telbord-knoppie haal 
   try{LB.scores=await lbLees('&limit=25');lbShared=true;lbWritable=true;}catch(e){}
 }
 async function lbInit(){
-  unlocksPull();
+  const naam=mylNaam(),wolk=unlocksPull(naam);
   await lbFetch();
   lbFlush();
+  if(await wolk&&unlWolkKort(naam))unlocksPushSoon(naam); // NET hier, nooit in unlocksPull nie: unlocksPush roep hom, dit sou 'n lus wees
 }
 function lbLocalAdd(e){
-  SAVE.board=SAVE.board||[];
+  saveVers();SAVE.board=SAVE.board||[];
   SAVE.board.push(e);
   SAVE.board.sort((a,b)=>b.s-a.s);
   SAVE.board=SAVE.board.slice(0,15);
@@ -7443,14 +7803,22 @@ const SNAP_V=2; // bots as wapen/passief-ids of vlakke verander tussen weergawes
       dit gooi die familie se wagtende lopies weg.
    4. Hou dit klein: syfers en id's, nooit hele zombie- of projektiel-lyste nie.               */
 const LOPIE_KEY='dbgz_lopie',LOPIE_MAX=24*3600e3,OORTJIE=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* 'n Kiekie sonder (bruikbare) id kry een uit sy eie inhoud: dieselfde kiekie gee oral dieselfde id. Anders lyk 'n lopie
+   se eie kiekie soos 'n vreemde een en word hy twee keer betaal. */
+function kiekId(s){
+  if(typeof s.id==='string'&&s.id&&s.id.length<=60&&!VUIL.test(s.id))return s.id;
+  let h=7;for(const c of JSON.stringify([s.ts,s.char,s.time,s.munte,s.kills,s.x,s.y]))h=(h*31+c.charCodeAt(0))|0;
+  return 'oud-'+(h>>>0).toString(36)+'-'+(Math.floor(+s.ts)||0).toString(36);
+}
+function kiekLees(teks){const s=JSON.parse(teks);if(plat(s))s.id=kiekId(s);return s;} // gooi op gemors
 // lees + keur 'n kiekie; enigiets onbruikbaars gee stil null
 function snapLees(stoor,maks){
   try{
-    const s=JSON.parse(stoor==='sessie'?sessionStorage.getItem('dbgz_run'):localStorage.getItem(LOPIE_KEY));
+    const s=kiekLees(stoor==='sessie'?sessionStorage.getItem('dbgz_run'):localStorage.getItem(LOPIE_KEY));
     const oud=s?Date.now()-s.ts:NaN;
     if(!s||s.v!==SNAP_V||!(oud<=maks&&oud>-3600e3))return null;
     if(![s.time,s.hp,s.x,s.y,s.lvl].every(v=>typeof v==='number'&&Number.isFinite(v))||!(s.hp>0))return null;
-    if(s.id&&klaarLys().includes(s.id))return null; // klaar gespeel is klaar
+    if(klaarLys().includes(s.id))return null; // klaar gespeel is klaar
     if(!CHARS.some(c=>c.id===s.char)||!Array.isArray(s.weapons)||!s.weapons.some(w=>w&&WEAPONS[w.id]))return null;
     return s;
   }catch(_){return null;}
@@ -7461,46 +7829,49 @@ function snapLees(stoor,maks){
 const KLAAR_KEY='dbgz_lopie_klaar';
 let voorganger=null; // die kiekie wat ons hervat het maar nie kon oorskryf nie (berging vol): dis nie 'n dief nie
 const isVoorganger=s=>!!voorganger&&s.id===voorganger.id&&s.eie===voorganger.eie;
-function klaarLys(){try{const l=JSON.parse(localStorage.getItem(KLAAR_KEY));return Array.isArray(l)?l:[];}catch(_){return [];}}
-function lopieMerk(){if(G.plaas||!G.lopieId)return;try{localStorage.setItem(KLAAR_KEY,JSON.stringify([...klaarLys(),G.lopieId].slice(-8)));}catch(_){}}
+function klaarLys(){ // wat ons weet + wat NOU gestoor is + die ou sleutel (blaaie van voor hierdie weergawe ken net daardie een)
+  let l=Object.keys(SAVE.lopies);
+  try{const o=JSON.parse(localStorage.getItem(KLAAR_KEY));if(Array.isArray(o))l=l.concat(o);}catch(_){}
+  try{const n=localStorage.getItem(SAVE_KEY);if(n!==saveTeks){const o=JSON.parse(n);if(plat(o)&&plat(o.lopies))l=l.concat(Object.keys(o.lopies));}}catch(_){}
+  return l;
+}
+function lopieMerk(munte){ // net in die geheue: die persist() wat die munte skryf, skryf dit saam. Hou die laaste 50
+  if(G.plaas||!G.lopieId)return;
+  const L=SAVE.lopies;L[G.lopieId]=[munte,G.leeg?0:1,Date.now()];
+  for(const id of Object.keys(L).sort((a,b)=>L[b][2]-L[a][2]).slice(50))delete L[id];
+}
+function lopieMerkOud(){if(G.plaas||!G.lopieId)return;try{
+  const o=JSON.parse(localStorage.getItem(KLAAR_KEY)),l=Array.isArray(o)?o:[];localStorage.setItem(KLAAR_KEY,JSON.stringify([...l,G.lopieId].slice(-50)));}catch(_){}}
 function lopieWeg(){ // '' = nog ons s'n; kyk altyd na wat NOU gestoor is
   if(!G||G.plaas||!G.lopieId)return '';
   if(klaarLys().includes(G.lopieId))return 'klaar';
-  try{const s=JSON.parse(localStorage.getItem(LOPIE_KEY));if(s&&s.id===G.lopieId&&s.eie!==OORTJIE&&!isVoorganger(s))return 'gevat';}catch(_){}
+  try{const s=kiekLees(localStorage.getItem(LOPIE_KEY));if(s&&s.id===G.lopieId&&s.eie!==OORTJIE&&!isVoorganger(s))return 'gevat';}catch(_){}
   return '';
 }
 function lopieLos(){
-  const klaar=lopieWeg()==='klaar';
+  const klaar=lopieWeg()==='klaar';losId=G.lopieId;
   musStop();G=null;joy.on=false;joy.dx=joy.dy=0;
   try{sessionStorage.removeItem('dbgz_run');}catch(_){}
-  saveHerlaai();refreshMenu();show('menu');
-  const n=document.getElementById('lopieNota');n.style.display='block';
-  n.textContent=klaar?'Hierdie lopie is reeds in ’n ander venster klaar gespeel. Die munte is getel.':'Hierdie lopie gaan nou in ’n ander venster aan.';
+  saveVers();refreshMenu();show('menu');
+  lopieNota(klaar?KLAAR_TEKS:'Hierdie lopie gaan nou in ’n ander venster aan.');
 }
-document.getElementById('scrMenu').addEventListener('click',()=>{document.getElementById('lopieNota').style.display='none';});
+const KLAAR_TEKS='Hierdie lopie is reeds in ’n ander venster klaar gespeel. Die munte is getel.';
+let losId=null; // die lopie waaroor die reël op die kieslys praat: eindig hy intussen daar anderkant, sê dit dan
+function lopieNota(teks){const n=document.getElementById('lopieNota');n.style.display='block';n.textContent=teks;}
+document.getElementById('scrMenu').addEventListener('click',()=>{document.getElementById('lopieNota').style.display='none';losId=null;});
 const inLopie=()=>!!G&&!G.plaas&&!G.klaar&&G.dying==null&&['play','lvl','pause','gids','opsies'].includes(scr);
 window.addEventListener('storage',e=>{
   if(e.key!==LOPIE_KEY&&e.key!==KLAAR_KEY&&e.key!==null)return;
   // lopieWeg kyk na wat NOU daar staan, nie e.newValue nie: by 'n herlaai kom die ou bladsy se laaste stoor laat hier aan
-  if(inLopie()){if(lopieWeg())lopieLos();}else if(scr==='menu')lopieKaart();
+  if(inLopie()){if(lopieWeg())lopieLos();}else if(scr==='menu'){
+    lopieKaart();
+    if(losId&&document.getElementById('lopieNota').style.display==='block'&&klaarLys().includes(losId)){lopieNota(KLAAR_TEKS);losId=null;}
+  }
 });
-/* 'n Oortjie wat op die kieslys staan moenie met sy ou SAVE oor 'n ander se nuwe munte stoor nie.
-   Met 'n lopie aan die gang (of in Die Plaas) bly alles soos dit is. */
-function saveHerlaai(){
-  if(stoorFout||scr==='dieplaas'||(G&&!G.klaar))return;
-  let teks;
-  try{teks=localStorage.getItem(SAVE_KEY);const s=JSON.parse(teks);if(!s||typeof s!=='object')return;}catch(_){return;} // leeg of stukkend: hou wat ons het
-  saveLaai(teks); // samevoeging: persist() se basis word HIER `teks`, voor saveMigreer (wat self kan stoor)
-  saveMigreer();savePlaas();
-  refreshMenu();if(scr==='skills')buildSkillsList();
-}
-window.addEventListener('storage',e=>{if(e.key===SAVE_KEY)saveHerlaai();});
-window.addEventListener('pageshow',e=>{ // terug-knoppie: 'n bevrore blad word wakker
-  if(!e.persisted)return;
-  if(inLopie()&&lopieWeg())lopieLos();else saveHerlaai();
-});
+// terug-knoppie: 'n bevrore blad word wakker (die save self kom deur saveVars() by)
+window.addEventListener('pageshow',e=>{if(!e.persisted)return;if(inLopie()){if(lopieWeg())lopieLos();}else if(scr==='menu')lopieKaart();});
 const naamKort=n=>[...naamSkoon(n).trim()].slice(0,14).join('').trim();
-const lopieNaam=s=>typeof s.naam==='string'&&naamKort(s.naam)?(s.naam.length<=14?s.naam:naamKort(s.naam)):''; // rou waar dit kan: die handleiding hang aan die presiese naam
+const lopieNaam=s=>typeof s.naam==='string'&&naamVeilig(naamKort(s.naam))?(s.naam.length<=14?s.naam:naamKort(s.naam)):''; // rou waar dit kan: die handleiding hang aan die presiese naam
 let losSeker=false,losT=0;
 function lopieKaart(){ // die goue kaart bo-aan die kieslys
   const s=snapLees('toestel',LOPIE_MAX),el=document.getElementById('lopieKaart');
@@ -7518,37 +7889,69 @@ document.getElementById('bHervat').onclick=()=>{
   ac();
   if(tryResume(s))G.inv=Math.max(G.inv,2);else refreshMenu(); // 2 s genade NA die 3·2·1 (inv loop net in update af)
 };
-/* "Los dit" is dieselfde as huis toe gaan op die pouse-skerm: munte bank, telling tel (die halfminuut-reel ook).
-   Net genoeg van die lopie word uit die kiekie gebou vir lopieBank(); niks word gespeel of geteken nie. */
+/* MUNTE WORD NOOIT WEGGEGOOI NIE. "Los dit", 'n nuwe lopie oor 'n wagtende een, 'n kiekie ouer as 24 h (of van 'n ou
+   weergawe) by die laai, en een wat nie wil herstel nie: almal is dieselfde as huis toe gaan op die pouse-skerm. Munte
+   bank, telling tel (die halfminuut-reël ook), onder die eienaar se naam, en net een keer (dbgz_lopie_klaar).
+   losG() bou net genoeg van die lopie vir lopieBank() en mylEinde(); niks word gespeel of geteken nie. */
 function losG(s){
   const n=(v,hi)=>clamp(+v||0,0,hi);
-  return {lopieId:s.id,char:CHARS.find(c=>c.id===s.char),chap:s.chap===2?2:1,time:n(s.time,36000),kills:n(s.kills,1e9),
-    bossKills:n(s.bossKills,9999),munte:n(s.munte,1e9),lvl:n(s.lvl,999)||1,weapons:s.weapons.filter(w=>w&&WEAPONS[w.id]),passives:s.passives||{}};
+  return {lopieId:s.id,naam:lopieNaam(s)||SAVE.name||'',skillsOff:typeof s.skillsOff==='boolean'?s.skillsOff:!!SAVE.skillsOff,
+    char:CHARS.find(c=>c.id===s.char),chap:s.chap===2?2:1,time:n(s.time,36000),kills:n(s.kills,1e9),
+    bossKills:n(s.bossKills,9999),munte:n(s.munte,1e9),lvl:n(s.lvl,999)||1,passives:{},
+    weapons:(Array.isArray(s.weapons)?s.weapons:[]).filter(w=>w&&WEAPONS[w.id]),
+    gebeure:n(s.gebeure,9999),een:typeof s.een==='boolean'?s.een:null,nuut:[],mylNuut:[],mylWag:[],eieWag:[],bannerQ:[],onthul:[]};
 }
+function wagLees(){ // enige kiekie wat nog iets werd is, ook een wat die kaart nie meer kan aanbied nie
+  let s=null;try{s=kiekLees(localStorage.getItem(LOPIE_KEY));}catch(_){}
+  return plat(s)&&CHARS.some(c=>c.id===s.char)&&Number.isFinite(s.time)&&!klaarLys().includes(s.id)?s:null;
+}
+function wagBank(){ // bank wat in dbgz_lopie wag; gee die munte, of -1 as daar niks was nie
+  const s=wagLees(),ou=G;let m=-1;if(!s)return m;
+  try{
+    G=losG(s);m=lopieBank(true).earned;
+    const w=G.mylNuut;if(w.length&&G.naam===(SAVE.name||''))mylNuus={n:(mylNuus?mylNuus.n:0)+w.length,m:(mylNuus?mylNuus.m:0)+mylSom(w)};
+  }catch(_){}finally{G=ou;snapClear(true);}
+  return m;
+}
+/* Mag ons oor die toestel-kiekie skryf? 'n Ander lopie wat daar WAG word eers gebank. 'n Ander oortjie wat nou nog speel,
+   skryf elke 5 s (versteek: elke minuut): solank dit vars is, los ons dit en probeer by die volgende tik weer.
+   weg = ons blad gaan nou toe, dan kan ons nie wag nie. */
+function wagAnder(weg){
+  const s=wagLees();
+  if(!s||(G&&s.id===G.lopieId)||isVoorganger(s))return true;
+  const oud=Date.now()-s.ts;
+  if(s.eie===OORTJIE||!(oud<=(weg?8e3:75e3)&&oud>-6e4)){wagBank();return true;}
+  return !!weg;
+}
+function wagLaai(){ // by die laai: wag daar iets wat die kaart nie meer kan aanbied nie, bank dit
+  if(G||snapLees('toestel',LOPIE_MAX))return;
+  const m=wagBank();if(m<0)return;
+  refreshMenu();if(m)lopieNota('Die ou lopie is verby, maar jy hou die '+muntTeks(m)+'.');
+}
+const muntTeks=m=>m===1?'munt':fmt(m)+' munte';
 document.getElementById('bLosDit').onclick=()=>{
   const s=snapLees('toestel',LOPIE_MAX); // lees weer: klaar gespeel of elders gelos is niks meer om te bank nie
   if(!s){lopieKaart();return;}
   if(!losSeker){
     losSeker=true;const b=document.getElementById('bLosDit'),m=Math.round(losG(s).munte);
-    b.textContent=m?'Los dit — jy hou die '+(m===1?'munt':fmt(m)+' munte'):'Seker? Tik weer';
+    b.textContent=m?'Los dit — jy hou die '+muntTeks(m):'Seker? Tik weer';
     b.classList.add('seker');screenAt=performance.now();losT=setTimeout(lopieKaart,3000);return;
   }
   if(performance.now()-screenAt<250)return;
-  const ek=SAVE.name,nm=lopieNaam(s);
-  G=losG(s);if(nm)SAVE.name=nm; // die telling is die eienaar s'n
-  try{lopieBank(true);}finally{G=null;snapClear(true);if(SAVE.name!==ek){SAVE.name=ek;persist();}}
+  wagBank();
   refreshMenu();
 };
 // kenmerk- en stasie-afkoelings: sonder hulle is Hervat 'n gratis Poese
 const SNAP_CD=['rageT','rageCd','rageProc','dashT','dashCd','dashProc','novaCd','novaProc','poeseCd','skildCd','woedeCd','braaiCd','pompCd'];
-function snapSave(vat){ // vat===true: hierdie oortjie eis die lopie op (die luisteraars gee 'n Event, nie true nie)
+function snapSave(vat){ // vat===true: hierdie oortjie eis die lopie op; 'weg': die blad gaan toe of word versteek
   if(!G||G.plaas||!['play','lvl','pause','gids','opsies'].includes(scr)||G.dying!=null||G.klaar)return; // pouse tel saam sodat die kiekie nie op die pouse-skerm verouder nie
   if(!G.lopieId)G.lopieId=OORTJIE+'-'+Date.now().toString(36);
   if(vat!==true&&lopieWeg()){lopieLos();return;}
   const cd={};for(const k of SNAP_CD)if(G[k]>0)cd[k]=+G[k].toFixed(2);
-  const s={v:SNAP_V,id:G.lopieId,eie:OORTJIE,naam:SAVE.name||'',cd,ts:Date.now(),chap:G.chap||1,time:G.time,hp:G.hp,lvl:G.lvl,xp:G.xp,x:G.x,y:G.y,
+  const s={v:SNAP_V,id:G.lopieId,eie:OORTJIE,naam:G.naam||'',skillsOff:G.skillsOff,cd,ts:Date.now(),chap:G.chap||1,time:G.time,hp:G.hp,lvl:G.lvl,xp:G.xp,x:G.x,y:G.y,
     munte:G.munte,kills:G.kills,bossKills:G.bossKills,bossT:G.bossT,bossN:G.bossN,bossStage:G.bossStage,
     waveT:G.waveT,eventT:G.eventT,char:G.char.id,pend:G.pend,rerolls:G.rerolls,revived:G.revived,
+    nuut:G.nuut,mylNuut:G.mylNuut,gebeure:G.gebeure,een:G.een,
     onthul:G.onthul.map(o=>(o.ou.length>1?'SAAMSMELT: ':'EVOLUSIE: ')+o.naam), // 'n herlaai speel die onthulling nie weer nie, maar sê dit wel met 'n banier
     bank:G.bank|0, // gebankte slaan-oor-keuses moet die herlaai oorleef
     // genadeReady is verbruik sodra buildChoices die kaart wys — vang die LEWENDE kaart op die skerm ook
@@ -7562,16 +7965,24 @@ function snapSave(vat){ // vat===true: hierdie oortjie eis die lopie op (die lui
     bosses:G.zombies.filter(z=>!z.dead&&(z.type==='boss'||z.type==='hoed')).slice(0,16).map(z=>({
       t:z.type,v:z.variant||null,hp:z.hp,mh:z.maxhp,x:z.x,y:z.y,r:z.r,spd:z.spd,dmg:z.dmg,hat:z.hat|0}))};
   const teks=JSON.stringify(s);
+  const mag=wagAnder(vat==='weg'); // voor die sessie-kopie: bank maak albei kopieë skoon
   try{sessionStorage.setItem('dbgz_run',teks);}catch(_){}
-  try{localStorage.setItem(LOPIE_KEY,teks);voorganger=null;}
-  catch(_){if(vat===true)try{voorganger=JSON.parse(localStorage.getItem(LOPIE_KEY));}catch(_){}} // berging vol: speel aan sonder hervat
+  if(mag)try{
+    if(skuld&&!persist())throw 0; // eers die munte wat nog nie gestoor is nie: die kiekie daar kan hulle enigste bewys wees
+    localStorage.setItem(LOPIE_KEY,teks);voorganger=null;
+  }catch(_){if(vat===true)try{const v=kiekLees(localStorage.getItem(LOPIE_KEY));if(v&&v.id===G.lopieId)voorganger=v;}catch(_){}} // berging vol: speel aan sonder hervat
 }
 function snapClear(alles){ // die toestel-kopie net as dit ONS s'n is (of alles): 'n ander oortjie se lopie bly staan
   try{sessionStorage.removeItem('dbgz_run');}catch(_){}
+  if(skuld&&!persist())return; // die munte is nog nie veilig gestoor nie: dan is hierdie kiekie die enigste bewys
   try{
-    let s=null;try{s=JSON.parse(localStorage.getItem(LOPIE_KEY));}catch(_){}
+    let s=null;try{s=kiekLees(localStorage.getItem(LOPIE_KEY));}catch(_){}
     if(alles===true||(s&&(s.eie===OORTJIE||isVoorganger(s))))localStorage.removeItem(LOPIE_KEY);
   }catch(_){}
+}
+function snapDood(){ // die doodsanimasie begin. Neem die berging nou geen skryf aan nie, bly die kiekie: die() kan die munte dan ook nie stoor nie
+  try{const t=localStorage.getItem(LOPIE_KEY);if(t!==null)localStorage.setItem(LOPIE_KEY,t);}catch(_){return;}
+  snapClear();
 }
 setInterval(snapSave,5000);
 /* ---- STELSEL: pouse as jy weggaan ----
@@ -7579,14 +7990,13 @@ setInterval(snapSave,5000);
 // foon toe terwyl hy val: maak die dood dadelik klaar, anders is die munte en telling weg as die blad doodgemaak word
 function doodNou(){if(G&&!G.plaas&&!G.klaar&&G.dying!=null)die();}
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){doodNou();snapSave();pauseGame();slaapAC();}else wekAC();
+  if(document.hidden){doodNou();snapSave('weg');pauseGame();slaapAC();}else wekAC();
 });
 window.addEventListener('blur',()=>{if(scr==='play'){pauseGame();if(scr==='pause')slaapAC();}}); // lessenaar: ander venster
 window.addEventListener('focus',wekAC);
 window.addEventListener('pageshow',wekAC);
-window.addEventListener('pagehide',()=>{doodNou();snapSave();}); // selfoon-blaaiers vuur dié betroubaarder as visibilitychange by 'n tab-dood
+window.addEventListener('pagehide',()=>{doodNou();snapSave('weg');}); // selfoon-blaaiers vuur dié betroubaarder as visibilitychange by 'n tab-dood
 function tryResume(kies){ // kies: 'n gekeurde kiekie van die kieslys-kaart; anders net die 25 s-kiekie van hierdie oortjie
-  const ouNaam=SAVE.name;
   try{
     const s=kies||snapLees('sessie',25000);
     if(!s)return false;
@@ -7597,20 +8007,23 @@ function tryResume(kies){ // kies: 'n gekeurde kiekie van die kieslys-kaart; and
     const num=(v,d,lo,hi)=>{v=v==null?NaN:+v;return Number.isFinite(v)?clamp(v,lo,hi):d;};
     if(![s.time,s.hp,s.x,s.y].every(v=>Number.isFinite(+v))){snapClear();return false;}
     setChapter(s.chap===2?2:1); // die lopie herstel op sy EIE kaart
-    const nm=lopieNaam(s);if(nm)SAVE.name=nm; // die lopie behoort aan wie hom begin het (voor newGame: addWeapon merk ontdekkings)
-    newGame(ch);lastChar=ch;const vars=Object.assign({},G);G.lopieId=s.id;
+    const nm=lopieNaam(s)||SAVE.name||''; // die lopie behoort aan wie hom begin het; 'n ou kiekie sonder naam: wie nou speel
+    newGame(ch,false,{naam:nm,skillsOff:typeof s.skillsOff==='boolean'?s.skillsOff:SAVE.skillsOff});lastChar=ch;const vars=Object.assign({},G);G.lopieId=s.id;
     G.time=num(s.time,0,0,36000);G.lvl=num(s.lvl,1,1,999);G.xp=num(s.xp,0,0,1e9);
     G.x=num(s.x,G.x,20,WORLD_W-20);G.y=num(s.y,G.y,20,WORLD_H-20);
     G.munte=num(s.munte,0,0,1e9);G.kills=num(s.kills,0,0,1e9);
     G.bossKills=num(s.bossKills,0,0,9999);G.bossT=num(s.bossT,300,0,1e9);
     G.bossN=num(s.bossN,0,0,9999);G.bossStage=num(s.bossStage,0,0,9999);
     G.waveT=num(s.waveT,90,0,1e9);G.eventT=num(s.eventT,80,0,1e9);G.revived=!!s.revived;
+    G.gebeure=num(s.gebeure,0,0,9999);G.een=typeof s.een==='boolean'?s.een:null;
+    G.nuut=(Array.isArray(s.nuut)?s.nuut:[]).filter(x=>typeof x==='string').slice(0,120);
+    G.mylNuut=(Array.isArray(s.mylNuut)?s.mylNuut:[]).filter(x=>x&&MYLPALE.some(M=>M.id===x.id)).map(x=>({id:x.id,m:num(x.m,0,0,9999)}));
     G.weapons=[];G.dogs=[];
     // moenie die kiekie blindelings vertrou nie: net bekende ids, vlakke vasgeklem
     for(const w of s.weapons||[]){const def=WEAPONS[w.id];if(!def)continue;
       addWeapon(w.id);const nw=G.weapons[G.weapons.length-1];
       nw.lvl=clamp(w.lvl|0,1,def.t.length);nw.evo=!!w.evo&&!!EVOS[w.id];}
-    if(!G.weapons.length){SAVE.name=ouNaam;G=null;snapClear();return false;}
+    if(!G.weapons.length){G=null;snapClear();return false;}
     for(const k of SNAP_CD)G[k]=num(s.cd&&s.cd[k],0,0,120);
     G.passives={};const sp=s.passives||{};
     for(const k in sp)if(PASSIVES[k])G.passives[k]=clamp(sp[k]|0,1,PASSIVE_MAX);
@@ -7646,12 +8059,13 @@ function tryResume(kies){ // kies: 'n gekeurde kiekie van die kieslys-kaart; and
     }
     for(const k in vars)if(G[k]===undefined||G[k]!==G[k])G[k]=vars[k]; // reël 2 hierbo: nooit undefined/NaN nie
     show('play');G.telaf=TELAF;snapSave(true);
-    if(SAVE.name!==ouNaam){persist();unlocksPull();banner(naamSkoon(nm).trim().toUpperCase()+' SPEEL NOU WEER');}else banner('LOPIE HERSTEL');
+    saveVers();
+    if(nm&&nm!==SAVE.name){SAVE.name=nm;persist();unlocksPull();banner(naamSkoon(nm).trim().toUpperCase()+' SPEEL NOU WEER');}else banner('LOPIE HERSTEL');
     musGo();
     if(Array.isArray(s.onthul))for(const n of s.onthul.slice(0,7))if(/^(EVOLUSIE|SAAMSMELT): ./.test(n))banner((''+n).slice(0,36)+'!',3);
     voiceLoad();
     return true;
-  }catch(_){SAVE.name=ouNaam;G=null;snapClear(!!kies);return false;} // 'n gifkiekie word EEN keer verbruik — nie elke herlaai weer geparse nie
+  }catch(_){G=null;if(kies)wagBank();else snapClear();return false;} // 'n gifkiekie word EEN keer verbruik — nie elke herlaai weer geparse nie
 }
 function lockedShake(el){
   el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
@@ -7797,7 +8211,7 @@ function buildSkillsList(){
     btn.textContent=maxed?'MAX':'Koop ('+cost+')';
     btn.disabled=maxed||SAVE.munte<cost;
     btn.onclick=()=>{
-      if(SAVE.munte<cost)return;
+      saveVers();if((SAVE.skills[s.id]||0)!==r||SAVE.munte<cost){buildSkillsList();return;} // 'n ander blad het intussen gekoop: wys eers die nuwe prys
       SAVE.munte-=cost;SAVE.skills[s.id]=r+1;persist();SND.coin();
       buildSkillsList();
     };
@@ -7808,6 +8222,8 @@ function buildSkillsList(){
 let lastChar=null;
 function startRun(c){
   lastChar=c;
+  G=null;wagAnder(); // 'n wagtende lopie word nie weggegooi nie
+  mylNuus=null;mylKrediet(); // 'n nuwe naam se ou geskiedenis tel VOOR die lopie, nie as iets wat jy nou verdien het nie
   newGame(c);
   show('play');
   musGo();voiceLoad();
@@ -7843,19 +8259,32 @@ document.getElementById('bSpeler').onclick=()=>{ac();naamOop();};
 document.getElementById('bNaamTerug').onclick=()=>{refreshMenu();show('menu');};
 const nameGo=()=>naamStel(naamKort(document.getElementById('firstName').value));
 function naamStel(v){
-  SAVE.name=v||SAVE.name||'Speler';persist();unlocksPull();
+  saveVers();SAVE.name=naamVeilig(v)||SAVE.name||'Speler';persist();unlocksPull();
   buildChapCards();show('chaps');
 }
 document.getElementById('bNameGo').onclick=nameGo;
 document.getElementById('firstName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat)nameGo();}); // ingehoue Enter vanaf die tuisskerm stoor jou nie as "Speler" nie
-document.getElementById('bSkills').onclick=()=>{buildSkillsList();show('skills')};
+document.getElementById('bSkills').onclick=()=>{skillsVan=null;buildSkillsList();show('skills')};
 document.getElementById('bBack1').onclick=()=>{buildChapCards();show('chaps')};
 document.getElementById('bBackChap').onclick=()=>{refreshMenu();show('menu')};
-document.getElementById('bBack2').onclick=()=>{refreshMenu();show('menu')};
+document.getElementById('bBack2').onclick=()=>{
+  if(skillsVan==='dead'&&G){skillsVan=null;show('dead');renderBring();return;} // van die telling-skerm af gekom → daarheen terug
+  refreshMenu();show('menu');
+};
 document.getElementById('bAgain').onclick=()=>{ // selfde 250ms-wag as die Enter-pad: paniek-tikke by die dood mag nie die telling-skerm oorslaan nie
   if(performance.now()-screenAt<250)return;
   if(lastChar)startRun(lastChar);
 };
+document.getElementById('bAnder').onclick=()=>{
+  if(performance.now()-screenAt<250)return;
+  G=null;snapClear();buildCharCards();show('chars');
+};
+document.getElementById('bWeerMenu').onclick=()=>{
+  const L=laasteLopie();if(!L)return;
+  ac();setChapter(L.ch);startRun(L.c);
+};
+document.getElementById('bMyl').onclick=()=>{mylKrediet();renderMyl();show('myl')};
+document.getElementById('bBackMyl').onclick=()=>{refreshMenu();show('menu')};
 document.getElementById('bHome').onclick=()=>{G=null;snapClear();refreshMenu();show('menu')};
 document.getElementById('bBoard').onclick=()=>{ // wys dadelik, haal dan vars — anders wys die bord vir ewig die boot-oomblik (of 'vanlyn')
   const haal=muurHaal();
@@ -7892,7 +8321,7 @@ function kanonClose(){
   buildChapCards();show('chaps'); // die knoppie sit nou op die hoofstuk-skerm
 }
 function kanonLocalAdd(e){
-  SAVE.kanon=SAVE.kanon||[];
+  saveVers();SAVE.kanon=SAVE.kanon||[];
   SAVE.kanon.push(e);
   SAVE.kanon.sort((a,b)=>b.s-a.s);
   SAVE.kanon=SAVE.kanon.slice(0,10);
@@ -8211,14 +8640,14 @@ document.addEventListener('fullscreenchange',()=>{if(scr==='opsies')opsVerf();})
 // keyup, nie keydown nie: M/N het dan klaar gewissel, en Esc sluit nie in een slag die pouse ook nie
 window.addEventListener('keyup',e=>{if(scr!=='opsies')return;if(e.key==='Escape')opsTerug();else opsVerf();});
 document.getElementById('plName').addEventListener('input',e=>{
-  SAVE.name=e.target.value.trim().slice(0,14);persist(); // naam + persist per toetsaanslag sodat 'n doodgemaakte tab niks verloor nie
+  SAVE.name=naamVeilig(e.target.value.trim().slice(0,14));persist(); // naam + persist per toetsaanslag sodat 'n doodgemaakte tab niks verloor nie
 });
 // die wolk-trek net by COMMIT (blur/enter) — nie 'n trek per halwe naam ('Dani','Danie') nie
 document.getElementById('plName').addEventListener('change',()=>unlocksPullSoon());
 
 /* ============================== INPUT ============================== */
 const JOY_R=56; // px van anker tot duim voordat die anker begin volg
-const ESC_TERUG={name:'bNaamTerug',chaps:'bBackChap',chars:'bBack1',skills:'bBack2',board:'bBack3',gids:'bBack4',opsies:'bOpsTerug'};
+const ESC_TERUG={name:'bNaamTerug',chaps:'bBackChap',chars:'bBack1',skills:'bBack2',board:'bBack3',gids:'bBack4',opsies:'bOpsTerug',myl:'bBackMyl'};
 function kaartFokus(d){ // links/regs op die vlak-op-skerm: skuif NET die fokus — kies bly Enter/spasie/1-3/klik
   const ks=document.getElementById('lvlCards').children,n=ks.length;
   if(!n)return;
@@ -8306,12 +8735,13 @@ function frame(now){
     else if(G.telaf>0)G.telaf-=Math.min(raw,250)/1000; // 3·2·1 na pouse
     else{update(wdt);lesTik(dt);}
     // die doodsanimasie begin: kiekie weg, anders staan 'n herlaai hier die dooie weer op
-    if(G&&G.dying!=null){if(!G.snapWeg){G.snapWeg=true;snapClear();}}else if(G)G.snapWeg=false;
+    if(G&&G.dying!=null){if(!G.snapWeg){G.snapWeg=true;snapDood();}}else if(G)G.snapWeg=false;
   }
   render();
 }
+mylKrediet(); // ou saves kry eenmalig erkenning vir wat hulle bewysbaar klaar gedoen het
 refreshMenu();
 lbInit();
-tryResume();
+tryResume();wagLaai();
 requestAnimationFrame(frame);
 </script>
