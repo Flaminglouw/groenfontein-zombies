@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Stormloop! — Drie Broers</title>
 <style>
-  html,body{margin:0;padding:0;height:100%;background:#0d1409;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-user-select:none;user-select:none}
-  #cv{display:block;width:100vw;height:100vh;touch-action:none}
-  .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,12,5,.72);z-index:10}
-  .panel{background:#141f0e;border:2px solid #3c5a24;border-radius:16px;padding:26px 30px;max-width:420px;width:88vw;text-align:center;color:#e8e4d0;box-shadow:0 12px 50px rgba(0,0,0,.6)}
+  html,body{margin:0;padding:0;height:100%;background:#0d1409;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  #cv{display:block;position:fixed;top:0;left:0;width:100%;height:100%;touch-action:none}
+  .ov{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;background:rgba(8,12,5,.72);z-index:10;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .panel{position:relative;box-sizing:border-box;margin:auto;background:#141f0e;border:2px solid #3c5a24;border-radius:16px;padding:26px 30px;max-width:484px;width:100%;text-align:center;color:#e8e4d0;box-shadow:0 12px 50px rgba(0,0,0,.6)}
   .panel h1{margin:0 0 4px;font-size:34px;color:#ffd23e;letter-spacing:1px;text-shadow:0 3px 0 #7a4a00}
   .panel h2{margin:0 0 10px;font-size:20px;color:#ffd23e}
   .panel .sub{color:#9fbf7a;font-size:14px;margin-bottom:14px}
@@ -18,15 +18,34 @@
   .btn.ghost{background:none;border:1px solid #4a6a30;color:#9fbf7a;box-shadow:none;font-weight:600;font-size:14px;padding:9px 16px}
   .big{font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 0 #223,0 0 18px rgba(255,210,62,.35);margin:6px 0}
   .hidden{display:none!important}
-  #hud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 12px;z-index:5;pointer-events:none;color:#fff;font-weight:800}
+  .ov.pas .panel{pointer-events:none} /* paneel het pas verskyn: tikke tel nog nie */
+  #hud{position:fixed;top:8px;top:calc(8px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 12px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));z-index:5;pointer-events:none;color:#fff;font-weight:800}
   #hud .tag{background:rgba(10,16,6,.55);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 12px;font-size:15px;text-shadow:0 1px 2px #000}
   #hud .tag small{display:block;font-size:10px;font-weight:600;color:#ffd23e;letter-spacing:1px}
-  #sndB{pointer-events:auto;background:rgba(10,16,6,.55);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer;color:#fff}
+  #sndB{pointer-events:auto;background:rgba(10,16,6,.55);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer;color:#fff;min-width:44px;min-height:44px;box-sizing:border-box}
   .shopkop{margin-top:14px;font-size:13px;color:#ffd23e;font-weight:700}
   .shoprow{display:flex;gap:8px;margin-top:8px}
   .sbtn{flex:1;background:#1c2a12;border:1px solid #4a6a30;border-radius:10px;padding:8px 5px;color:#cfe0b8;font-size:11px;line-height:1.35;cursor:pointer;font-family:inherit}
   .sbtn b{display:block;font-size:13px;color:#ffd23e;margin:2px 0}
   .sbtn.dis{opacity:.4;cursor:default}
+  .ver{position:absolute;right:12px;bottom:6px;font-size:11px;color:#6f8a56;letter-spacing:.5px}
+  @media (max-width:480px){.panel{padding:22px 16px}}
+  @media (max-width:340px){.panel{padding:14px 12px}.panel h1{font-size:30px}}
+  @media (max-height:520px){ /* foon op sy sy, of 'n baie kort skerm: kompak, en die paneel mag breer wees */
+    .panel{padding:10px 18px 12px;max-width:660px}
+    .panel h1{font-size:24px;margin:0}
+    .panel h2{margin:0 0 2px}
+    .panel .sub{margin-bottom:4px}
+    .panel p{margin:3px 0;line-height:1.3}
+    .panel br{display:none}
+    .big{font-size:28px;margin:0}
+    .btn{margin-top:5px;padding:11px 22px} /* hoofknoppie bly 44 px hoog */
+    .panel h1+.sub{display:none} /* ondertitel maak plek: so pas die kieslys sonder blaai op 'n klein foon op sy sy */
+    .btn.ghost{padding:7px 14px}
+    .shopkop{margin-top:6px}
+    .shoprow{margin-top:5px}
+    .sbtn{padding:5px}
+  }
 </style>
 </head>
 <body>
@@ -49,6 +68,7 @@
     <button class="btn" id="bSpeel">SPEEL ▶</button>
     <div id="shopMenu"></div><br>
     <a class="btn ghost" href="index.html" style="text-decoration:none">← Terug Groenfontein toe</a>
+    <div class="ver" id="ver">v2.1</div>
   </div>
 </div>
 
@@ -96,18 +116,38 @@ const TAU=Math.PI*2;
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);return this;}; // ou Safari
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function resize(){
-  const w=innerWidth,h=innerHeight;
-  if(!w||!h)return; // nul-viewport-wag: agtergrond-oortjies laai met 0x0
-  DPR=Math.min(devicePixelRatio||1,2);
-  W=w;H=h;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);
+// Sigbare skerm: op 'n foon is 100vh HOER as wat jy sien wanneer die adresbalk wys, so die doek word
+// uit die regte sigbare grootte gemeet (visualViewport waar dit bestaan) en in px gestel — niks rek of val onder af nie.
+function sigbaar(){
+  const vv=window.visualViewport;
+  if(vv&&vv.width>0&&vv.height>0){
+    // ingezoem: hou die laaste goeie grootte (maar as daar nog GEEN grootte is nie, vat liewer innerWidth as niks)
+    if(Math.abs((vv.scale||1)-1)>.01)return W?null:{w:innerWidth,h:innerHeight};
+    return{w:Math.ceil(vv.width-.01),h:Math.ceil(vv.height-.01)}; // na bo afgerond: geen donker strepie langs die rand op fone met 'n breuk-skermdigtheid nie
+  }
+  return{w:innerWidth,h:innerHeight};
 }
-addEventListener('resize',resize);resize();
+function resize(){
+  const s=sigbaar();
+  if(!s||!s.w||!s.h)return; // nul-viewport-wag: agtergrond-oortjies laai met 0x0
+  DPR=Math.min(devicePixelRatio||1,2);
+  W=s.w;H=s.h;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  cv.style.width=W+'px';cv.style.height=H+'px';
+}
+function pasAsNodig(){const s=sigbaar();if(s&&s.w&&s.h&&(s.w!==W||s.h!==H))resize();} // elke raam: adresbalk, draai, alles
+addEventListener('resize',resize);addEventListener('orientationchange',resize);
+if(window.visualViewport&&window.visualViewport.addEventListener)window.visualViewport.addEventListener('resize',resize);
+resize();
 
 // ---------- klank ----------
 let AC=null,sndOn=true;
 try{sndOn=localStorage.getItem('dbgz_storm_snd')!=='0';}catch(e){}
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  // 'suspended' EN die iPhone se 'interrupted' (na 'n oproep, of as jy na die spel terugkom): skakel weer aan
+  if(AC&&AC.state!=='running'&&AC.state!=='closed'){try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+  return AC;
+}
 function tone(f,dur,type,vol,slide){
   if(!sndOn)return;const a=ac();if(!a)return;
   const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
@@ -143,6 +183,9 @@ function metaCost(l){return Math.round(20*Math.pow(1.6,l));}
 let lastShownMunt=-1;
 function muntHUD(){if(munt!==lastShownMunt){const el=document.getElementById('hMunt');if(el)el.textContent=munt;lastShownMunt=munt;}}
 function addMunt(n){munt+=n;runMunt+=n;}
+function stoorAsWeg(){if(G.mode==='speel'&&runMunt>0)saveMeta();losSleep();} // foon toegemaak / weggeblaai midde-in 'n lopie
+addEventListener('pagehide',stoorAsWeg);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stoorAsWeg();});
 const SHOPDEF=[
   {k:'b',ikoon:'👨‍👩‍👦',naam:'Meer broers',wat:l=>'begin met '+(5+l*2)},
   {k:'s',ikoon:'🔫',naam:'Vinniger skiet',wat:l=>'+'+(l*18)+'% vuurspoed'},
@@ -301,8 +344,8 @@ function genLevel(v){
       const goed=rnd()<.3?{op:'x',n:2}:{op:'+',n:4+Math.round(rnd()*(6+v*3))};
       const sleg=rnd()<.4?{op:'d',n:2}:{op:'-',n:3+Math.round(rnd()*(4+v*2))};
       const L=rnd()<.5;
-      gates.push({z:z,u0:-1,u1:0,...(L?goed:sleg),done:false});
-      gates.push({z:z,u0:0,u1:1,...(L?sleg:goed),done:false});
+      gates.push(Object.assign({z:z,u0:-1,u1:0},L?goed:sleg,{done:false}));
+      gates.push(Object.assign({z:z,u0:0,u1:1},L?sleg:goed,{done:false}));
       exp=applyOp(exp,goed);
       z+=26+rnd()*10;
     }else if(stap==='rail'){ // reling van klein +hekkies langs een kant (soos die advertensie se leer)
@@ -321,8 +364,8 @@ function genLevel(v){
   }
   // laaste stormloop: nog 'n gemene keuse voor die baas (kant wissel per vlak)
   const LF=rnd()<.5,sA={u0:-1,u1:0},sB={u0:0,u1:1};
-  gates.push({z:len-28,...(LF?sA:sB),op:'x',n:2,done:false});
-  gates.push({z:len-28,...(LF?sB:sA),op:'-',n:Math.round(exp*.5),done:false});
+  gates.push(Object.assign({z:len-28},LF?sA:sB,{op:'x',n:2,done:false}));
+  gates.push(Object.assign({z:len-28},LF?sB:sA,{op:'-',n:Math.round(exp*.5),done:false}));
   exp*=2;
   boss={z:len,u:0,hp:Math.max(80,Math.round(exp*1.55+v*24)),mhp:0,hit:0,stampT:2.5,dood:0};
   boss.mhp=boss.hp;
@@ -349,17 +392,61 @@ let steerTarget=0,dragging=false,dragId=null,lastPX=0;
 const keys={};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
-cv.addEventListener('pointerdown',e=>{if(G.mode!=='speel'||dragging)return;dragging=true;dragId=e.pointerId;lastPX=e.clientX;cv.setPointerCapture(e.pointerId);ac();});
-cv.addEventListener('pointermove',e=>{
-  if(!dragging||e.pointerId!==dragId)return;
-  const dx=e.clientX-lastPX;lastPX=e.clientX;
+function losSleep(){dragging=false;dragId=null;}
+function vatSleep(id,x){dragging=true;dragId=id;lastPX=x;}
+function sleepNa(x){
+  const dx=x-lastPX;lastPX=x;
   if(G.mode!=='speel')return; // hou lastPX vars sodat 'n oorlewende sleep nie 'n sprong word nie
   steerTarget+=dx/(RHALF*.62);
-});
-function endDrag(e){if(e.pointerId===dragId){dragging=false;dragId=null;}}
-cv.addEventListener('pointerup',endDrag);
-cv.addEventListener('pointercancel',endDrag);
+}
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;losSleep();});
+const HET_PTR=!!window.PointerEvent;
+if(HET_PTR){
+  // die NUUTSTE vinger stuur altyd: as 'n vinger-op ooit verlore raak (stelselgebaar, oproep), maak die volgende raak dit reg
+  cv.addEventListener('pointerdown',e=>{
+    if(G.mode!=='speel')return;
+    vatSleep(e.pointerId,e.clientX);
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+    ac();
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!dragging){ // vinger was al op die skerm toe die vlak begin het: vat hom, sonder 'n sprong
+      if(G.mode==='speel'&&(e.pointerType==='touch'||e.buttons))vatSleep(e.pointerId,e.clientX);
+      return;
+    }
+    if(e.pointerId===dragId)sleepNa(e.clientX);
+  });
+  const endDrag=e=>{if(e.pointerId===dragId)losSleep();};
+  cv.addEventListener('pointerup',endDrag);
+  cv.addEventListener('pointercancel',endDrag);
+  cv.addEventListener('lostpointercapture',endDrag);
+}
+// Raak-gebeure: (1) keer dat die blaaier self iets met die sleep doen (blaai, zoem, die iPhone se rand-veeg "terug");
+// (2) stuur daarmee op ou iPhones/iPads wat nie pointer-gebeure het nie (voor iOS 13).
+function raakBegin(e){
+  if(e.cancelable)e.preventDefault();
+  if(HET_PTR||G.mode!=='speel')return;
+  const t=e.changedTouches[0];vatSleep(t.identifier,t.clientX);ac();
+}
+function raakSkuif(e){
+  if(e.cancelable)e.preventDefault();
+  if(HET_PTR)return;
+  for(let i=0;i<e.changedTouches.length;i++){
+    const t=e.changedTouches[i];
+    if(!dragging&&G.mode==='speel')vatSleep(t.identifier,t.clientX);
+    if(t.identifier===dragId)sleepNa(t.clientX);
+  }
+}
+function raakEinde(e){
+  if(sndOn&&AC)ac(); // vinger-lig tel as 'n gebruikersaksie: die regte oomblik om onderbreekte klank weer aan te skakel
+  if(!e.touches||e.touches.length===0){losSleep();return;} // geen vinger meer op die skerm nie
+  if(HET_PTR)return;
+  for(let i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===dragId)losSleep();
+}
+cv.addEventListener('touchstart',raakBegin,{passive:false});
+cv.addEventListener('touchmove',raakSkuif,{passive:false});
+cv.addEventListener('touchend',raakEinde);
+cv.addEventListener('touchcancel',raakEinde);
 
 // ---------- opdatering ----------
 function popFloat(x,y,txt,col,big){floats.push({x,y,txt,col,t:0,big:!!big});}
@@ -541,10 +628,17 @@ function update(dt){
   else if(lewend>teiken)killUnits(lewend-teiken);
 }
 
+// Die wen/verloor-paneel verskyn reg onder die duim wat nog stuur. Die eerste 350 ms tel tikke daarop nie,
+// sodat 'n stuur-tik nie per ongeluk 'n opgradering koop of die spel verlaat nie.
+function wysOv(id){
+  const el=document.getElementById(id);
+  el.classList.add('pas');el.classList.remove('hidden');el.scrollTop=0;
+  setTimeout(()=>el.classList.remove('pas'),350);
+}
 function sterf(msg){
   G.mode='dood';SND.verloor();saveMeta();renderShop();
   document.getElementById('dMsg').textContent=msg+' (Vlak '+G.vlak+') — maar jou '+runMunt+' munte is veilig!';
-  setTimeout(()=>document.getElementById('ovDood').classList.remove('hidden'),600);
+  setTimeout(()=>wysOv('ovDood'),600);
 }
 function wen(){
   G.mode='wen';saveBest(G.vlak+1);saveMeta();renderShop();
@@ -552,7 +646,7 @@ function wen(){
   document.getElementById('wSub').textContent=(G.count===1?'broer':'broers')+' het die baas oorleef';
   document.getElementById('wMunt').textContent='+'+runMunt+' 💰 munte verdien';
   document.getElementById('hBest').textContent=bestVlak;
-  setTimeout(()=>document.getElementById('ovWen').classList.remove('hidden'),500);
+  setTimeout(()=>wysOv('ovWen'),500);
 }
 
 // ---------- teken ----------
@@ -749,7 +843,11 @@ function render(){
   ctx.globalAlpha=1;
   for(const f of floats){
     ctx.globalAlpha=Math.max(0,1.2-f.t);
-    outlineText(ctx,f.txt,f.x,f.y,f.big?34:22,f.col);
+    let fs=f.big?34:22;
+    ctx.font='900 '+fs+'px system-ui,sans-serif';
+    let tw=ctx.measureText(f.txt).width+fs*.3; // + omtrek
+    if(tw>W-12){fs=Math.max(12,Math.floor(fs*(W-12)/tw));tw=W-12;}
+    outlineText(ctx,f.txt,Math.max(6+tw/2,Math.min(W-6-tw/2,f.x)),f.y,fs,f.col);
   }
   ctx.globalAlpha=1;
   // vorderingsbalk
@@ -763,7 +861,7 @@ function render(){
 // ---------- hooflus ----------
 let lastT=performance.now();
 function frame(t){
-  if(!W||!H)resize(); // agtergrond-oortjie kon met 0x0 gelaai het
+  pasAsNodig(); // agtergrond-oortjie kon met 0x0 gelaai het; adresbalk of draai kon die sigbare skerm verander het
   const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
   update(dt);
   render();
