@@ -103,17 +103,19 @@ h1{font-family:'Press Start 2P',ui-monospace,monospace;color:var(--gold);font-si
 #lvlKnope{margin-top:4px}
 #chapSkakels{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #chapSkakels .btn{margin:0}
-#lvlCards .card{animation:kaartin .25s linear} /* wys die 250 ms mis-tik-wag (screenAt) */
-@keyframes kaartin{0%{opacity:.55}100%{opacity:1}}
-/* PRET: kaarte word een-twee-drie uitgedeel, alles binne die 250 ms-wag; die paneel klop een keer goud (--fl = flits-instelling) */
-#lvlCards .card{animation:kaartdeel .14s ease-out backwards}
-#lvlCards .card:nth-child(2){animation-delay:.05s}
-#lvlCards .card:nth-child(n+3){animation-delay:.1s}
-@keyframes kaartdeel{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+/* DEK + PRET (SAAM): twee animasies per kaart. kaartsag IS die 250 ms mis-tik-wag (screenAt): dof beteken "nog nie tikbaar nie",
+   en 'n kaart word eers vol helder wanneer die wag verby is. kaartdeel is net BEWEGING: die kaarte skuif een-twee-drie in, die
+   laaste lê op 240 ms. Die uitdeel mag nooit die dofheid oorskryf nie: kaartdeel raak nie aan opacity nie, en kaartsag staan eerste.
+   Die paneel klop een keer goud (--fl = flits-instelling). Min beweging: net die vervaag, geen skuif en geen klop nie. */
+#lvlCards .card{animation:kaartsag .25s linear,kaartdeel .14s ease-out backwards}
+#lvlCards .card:nth-child(2){animation-delay:0s,.05s}
+#lvlCards .card:nth-child(n+3){animation-delay:0s,.1s}
+@keyframes kaartdeel{0%{transform:translateY(14px)}100%{transform:none}}
+@keyframes kaartsag{0%{opacity:.55}100%{opacity:1}}
 #scrLvl.sag{--fl:.4}
 #scrLvl .panel{animation:goudklop .45s ease-out}
 @keyframes goudklop{0%{border-color:#fff0c0;box-shadow:0 0 0 3px #0a0e07,0 0 60px rgba(247,208,96,var(--fl,1))}30%{border-color:var(--line);box-shadow:0 0 0 3px #0a0e07,0 0 14px rgba(247,208,96,.1)}50%{border-color:#e0b64f;box-shadow:0 0 0 3px #0a0e07,0 0 40px rgba(247,208,96,calc(var(--fl,1)*.7))}}
-@media (prefers-reduced-motion:reduce){#lvlCards .card,#scrLvl .panel{animation:none}}
+@media (prefers-reduced-motion:reduce){#lvlCards .card,#lvlCards .card:nth-child(n){animation:kaartsag .25s linear}#scrLvl .panel{animation:none}}
 @media (pointer:coarse){.card .key,#scrLvl .hint{display:none}}
 @media (max-width:560px),(max-height:480px){
   #scrLvl,#scrChars,#scrChaps{padding:8px}
@@ -326,7 +328,7 @@ body.kk #scrMenu.kk-bord #kkBord{display:block}
   <a class="btn ghost" href="groenfontein.html" style="text-decoration:none">Bou Groenfontein</a>
   <div><button class="btn ghost" id="bOpsies" style="font-size:17px;margin-top:6px">Instellings</button></div>
   <p class="hint">Beweeg: WASD / pyltjies — of sleep op selfoon. Wapens skiet vanself.<br>Tel groen juwele op om op te vlak. Geen genade. <b>P</b>: pouse. <b>M</b>: klank. <b>N</b>: musiek.</p>
-  <p class="credits"><span class="kk-heel">vir Louw, Altus &amp; Danie</span> <span class="kk-heel"><span class="kk-punt">· </span>Groenfontein · <span id="wg">v25.12-7</span></span></p>
+  <p class="credits"><span class="kk-heel">vir Louw, Altus &amp; Danie</span> <span class="kk-heel"><span class="kk-punt">· </span>Groenfontein · <span id="wg">v25.12-8</span></span></p>
   </div>
 </div></div>
 
@@ -986,7 +988,7 @@ const CHARS=[
  {id:'altus',name:'Altus',title:'Die Sielkundige',weapon:'wysheidstaf', trait:'+10 LP, +1 pantser, begin met Wysheid',col:'#4a5670',
   look:{skin:'#dfa987',hair:'#5a4630',style:'short',beard:'#7a5a3c',cloak:true},
   mods:{hp:10,armor:1}, startPassives:{wysheid:1}},
- {id:'danie',name:'Danie',title:'Die Vinnige',weapon:'waterpyp', trait:'+12% spoed, +20% boog, gelukskind (+10% kritiek)',col:'#2f3237',
+ {id:'danie',name:'Danie',title:'Die Vinnige',weapon:'waterpyp',weapon2:'boog', trait:'+12% spoed, +20% boog én pyp, gelukskind (+10% kritiek)',col:'#2f3237',
   look:{skin:'#dfa987',hair:'#6a4a30',style:'spiky',beard:'#8a6a48',quiver:true},
   mods:{spd:.12,xp:.15,bow:1.2,crit:.10}, startPassives:{veldskoene:1}},
  {id:'pa', name:'Pa', title:'Die Kaptein', weapon:'rewolwer', trait:'+25% gewere, honde-fluisteraar, begin met Boeretroos', col:'#e8e6df',
@@ -999,37 +1001,86 @@ const CHARS=[
   look:{skin:'#e3b48c',hair:'#8a5a2a',style:'curly',eyes:'#2b2b26'},
   mods:{hp:-5,armor:1,spd:.10,crit:.15,ink:1.35}, startPassives:{inkspat:1}},
 ];
+/* ===== ARSENAAL-KNOPPE =====  alles wat in die balansering gestel word, sit hier; // is die waarde van voor 25.12.
+   Skade per vlak. Word net hieronder in WEAPONS ingelees — die wapens hierin het dus geen dmg in hul eie ry nie. */
+const WAPEN_DMG={
+ windbuks:   [17,19,19,20,22], // 11/12/14/17/22
+ rewolwer:   [20,28,36,38,44], // 20/25/30/36/44
+ haelgeweer: [8,10,12,15,18], // 7/8/10/12/14
+ uzi:        [4,5,6,9,12], // 4/5/6/7/9
+ boog:       [16,19,21,25,29], // 14/17/20/24/29
+ projeksie:  [22,28,34,42,52], // geen
+ waterpyp:   [18,23,29,35,43], // 16/20/25/30/36
+ wysheidstaf:[9,10,14,18,23], // 8/10/13/16/20
+ boerboel:   [26,30,30,33,36], // 9/13/15/19/24
+ potdeksel:  [26,28,29,31,34], // 10/14/18/23/28
+ veerpen:    [9,11,14,18,25], // 9/11/14/17/21
+ r4:         [56], // 30
+ diewet:     [40], // 36
+ diekudde:   [72], // 28
+ spitbraai:  [48], // 32
+};
+// Wat 'n evolusie met die vlak 5-skade maak.
+const EVO_KRAG={
+ windbuks:1.3,     // 1
+ haelgeweer:1.25,  // 1
+ waterpyp:1.6,     // 1.3
+ wysheidstaf:1.7,  // 1
+ panga:1.5,        // 1
+ boerboel:2,       // 1.2
+ potdeksel:1.6,    // 1.2
+ veerpen:1.25,     // 1
+ boekgooi:1.5,     // 1.3
+ groepsdruk:2.2,   // 1.5
+ doringdraad:6,    // 2 (BYGETEL by die skade, nie maal nie)
+};
+const BLOEI={panga:.4,veerpen:1.8};                       // per sekonde, deel van die hou: .25, .3
+const STAF={kern:.45,buite:.3};                           // volle twyfel binne kern×radius; daarbuite hoogstens buite×puls (was: orals vol)
+const NASKOK={na:.3,r:2.6,dmg:.8,stun:.5,rus:2.2,maks:12}; // Donderhamer (nuut). stun/rus = hoogstens 23% van die tyd verdwaas; maks = zombies per naskok
+const LOKVOEL={r:80,evoDmg:80,evoR:110};                  // geen, 42, 110
+const HEINING={slaan:.7,evoSkok:95};                      // nuut: deel van skok wanneer hy opspring; 30
+const R4_BOOR=4;                                          // 2 — die kaart sê "vier"
+const DIEWET={ring:12,ringF:1.1,skote:6,skootF:1.3};      // 10, .7, nuut, nuut
+const KUDDE={pols:3,r:270,polsF:.6,maks:4,spoeg:1.2,bond:6}; // 6, 270, nuut, 3, nuut (die staf se spoegskild, elke 1.2s), 6 (sekondes wat 'n omgekeerde bly)
+const SPIT={vuurR:34,vuurEl:.2,vuurT:1.2};                // 22, .12, 1.6
+const EVO_BY={braaivurk:2,panga:1.2,veerpen:1.2,veerpenBoog:1.25}; // Vleisvurk: vurke by; Dubbelpanga en Bloedpen: reikwydte ×; Bloedpen: swaaiboog ×
+/* Balansknop per vegter. recalc() sit dit in dmgMul (alle wapens, vure, poele, bloei, druk, heining, Poese se hou),
+   en update() maal dit by die houe van zombies wat hy omgedraai het. Dit raak NIE: doodmaak-op-die-plek (die boerboel
+   se kans, Poese se naaste helfte, Tweede Kans se knal), ontploffende dromme (90 vas), of Poese se halwe-LP-hou nie. */
+const VEGTER_SKADE={louw:1,altus:1,danie:1,pa:1,chow:1};
+/* LET OP: `dmg` staan NIE hier nie. WAPEN_DMG hierbo oorskryf dit vir elke wapen in daardie tabel — 'n dmg wat jy
+   hier in so 'n ry sit, verdwyn stil. Verander dit daar. */
 const WEAPONS={
  windbuks:{name:'Windbuks',desc:'Skiet die naaste zombie.',
-  t:[{cd:.85,dmg:11,count:1,pierce:0,spd:520},{cd:.75,dmg:12,count:1,pierce:0,spd:540},{cd:.7,dmg:14,count:2,pierce:0,spd:560},{cd:.62,dmg:17,count:2,pierce:1,spd:580},{cd:.52,dmg:22,count:3,pierce:1,spd:620}],
-  up:['+3 skade, vinniger','+1 koeël','boor deur, +skade','+1 koeël, veel vinniger']},
+  t:[{cd:.85,count:1,pierce:0,spd:520},{cd:.75,count:1,pierce:0,spd:540},{cd:.7,count:2,pierce:0,spd:560},{cd:.62,count:2,pierce:1,spd:580},{cd:.52,count:3,pierce:1,spd:620}],
+  up:['+skade, vinniger','+1 koeël','boor deur, +skade','+1 koeël, veel vinniger']},
  rewolwer:{name:'Rewolwer',desc:'Pa se .38 Special. Skiet hard en boor deur.',
-  t:[{cd:1.15,dmg:20,count:1,pierce:1,spd:620},{cd:1.05,dmg:25,count:1,pierce:1,spd:620},{cd:.95,dmg:30,count:1,pierce:1,spd:640},{cd:.85,dmg:36,count:2,pierce:1,spd:640},{cd:.7,dmg:44,count:2,pierce:2,spd:660}],
-  up:['+5 skade','+5 skade, vinniger','+1 skoot','+8 skade, boor dieper']},
+  t:[{cd:1.15,count:1,pierce:1,spd:620},{cd:1.05,count:1,pierce:1,spd:620},{cd:.95,count:1,pierce:1,spd:640},{cd:.85,count:2,pierce:1,spd:640},{cd:.7,count:2,pierce:2,spd:660}],
+  up:['+8 skade','+8 skade, vinniger','+1 skoot','+6 skade, boor dieper']},
  haelgeweer:{name:'Haelgeweer',desc:'Sproei ’n wolk haels vorentoe.',
-  t:[{cd:1.6,dmg:7,count:5,spd:520},{cd:1.5,dmg:8,count:6,spd:530},{cd:1.4,dmg:10,count:7,spd:540},{cd:1.3,dmg:12,count:8,spd:550},{cd:1.15,dmg:14,count:9,spd:560}],
+  t:[{cd:1.6,count:5,spd:520},{cd:1.5,count:6,spd:530},{cd:1.4,count:7,spd:540},{cd:1.3,count:8,spd:550},{cd:1.15,count:9,spd:560}],
   up:['+1 hael','+skade, +1 hael','+1 hael','+skade, +1 hael']},
  uzi:{name:'Uzi',desc:'Outomaties. Hou net die sneller in.',
-  t:[{cd:.16,dmg:4,count:1,pierce:0,spd:560},{cd:.15,dmg:5,count:1,pierce:0,spd:570},{cd:.14,dmg:6,count:1,pierce:0,spd:580},{cd:.12,dmg:7,count:1,pierce:0,spd:590},{cd:.1,dmg:9,count:1,pierce:0,spd:600}],
-  up:['+skade','vinniger','+skade','veel vinniger']},
+  t:[{cd:.16,count:1,pierce:0,spd:560},{cd:.15,count:1,pierce:0,spd:570},{cd:.14,count:1,pierce:0,spd:580},{cd:.12,count:1,pierce:0,spd:590},{cd:.1,count:1,pierce:0,spd:600}],
+  up:['+skade','+skade, vinniger','+skade, vinniger','baie skade, vinniger']},
  boog:{name:'Jagboog',desc:'Lang skoot wat deur die trop boor.',
-  t:[{cd:1.1,dmg:14,count:1,pierce:2,spd:700},{cd:1,dmg:17,count:1,pierce:2,spd:710},{cd:.9,dmg:20,count:2,pierce:3,spd:720},{cd:.8,dmg:24,count:2,pierce:3,spd:730},{cd:.68,dmg:29,count:3,pierce:4,spd:740}],
+  t:[{cd:1.1,count:1,pierce:2,spd:700},{cd:1,count:1,pierce:2,spd:710},{cd:.9,count:2,pierce:3,spd:720},{cd:.8,count:2,pierce:3,spd:730},{cd:.68,count:3,pierce:4,spd:740}],
   up:['+skade','+1 pyl','+skade, boor dieper','+1 pyl, vinniger']},
- projeksie:{name:'Projeksie',desc:'’n Dubbelganger wat hulle jaag in plaas van jou.',
+ projeksie:{name:'Projeksie',desc:'’n Dubbelganger wat hulle jaag in plaas van jou — en dan bars hy.',
   t:[{cd:9,dur:3},{cd:8.5,dur:3.5},{cd:8,dur:4},{cd:7,dur:4.5},{cd:6,dur:5}],
-  up:['hou langer','hou langer','kom vinniger','langer én vinniger']},
- grense:{name:'Grense',desc:'Trek ’n grens. Hulle bly daar buite.',
-  t:[{cd:8,dur:2.5,radius:110},{cd:7.5,dur:3,radius:120},{cd:7,dur:3.2,radius:130},{cd:6.2,dur:3.6,radius:140},{cd:5.5,dur:4,radius:150}],
-  up:['groter, langer','groter','groter, langer','+alles']},
+  up:['bars harder, hou langer','bars harder, hou langer','bars harder, kom vinniger','+alles']},
+ grense:{name:'Grense',desc:'Trek ’n grens. Hulle bly daar buite, en die draad byt.',
+  t:[{cd:8,dur:3.5,radius:110,shock:30},{cd:7.5,dur:3.7,radius:120,shock:34},{cd:7,dur:3.9,radius:130,shock:38},{cd:6.2,dur:4.1,radius:140,shock:43},{cd:5.5,dur:4.3,radius:150,shock:48}],
+  up:['groter, langer, byt harder','groter, byt harder','groter, langer, byt harder','+alles']},
  groepsdruk:{name:'Groepsdruk',desc:'Hulle draai op mekaar. Klassieke gevallestudie.',
-  t:[{cd:6,dur:2.5,radius:100,f:.5},{cd:5.6,dur:3,radius:112,f:.6},{cd:5.2,dur:3.2,radius:124,f:.7},{cd:4.8,dur:3.6,radius:137,f:.8},{cd:4.5,dur:4,radius:150,f:.9}],
+  t:[{cd:6,dur:2.5,radius:130,f:1},{cd:5.6,dur:3,radius:145,f:1.2},{cd:5.2,dur:3.2,radius:160,f:1.4},{cd:4.8,dur:3.6,radius:175,f:1.6},{cd:4.5,dur:4,radius:190,f:1.8}],
   up:['+radius, langer','+krag','+radius, langer','+alles']},
  waterpyp:{name:'Waterpyp',desc:'’n Stuk pyp, mooi gesny. Klap hulle terug.',
-  t:[{cd:1,dmg:16,range:72,arc:1.3,kb:30,stun:0},{cd:.92,dmg:20,range:78,arc:1.35,kb:32,stun:.1},{cd:.84,dmg:25,range:84,arc:1.4,kb:34,stun:.15},{cd:.75,dmg:30,range:90,arc:1.5,kb:36,stun:.2},{cd:.65,dmg:36,range:96,arc:1.6,kb:40,stun:.25}],
+  t:[{cd:1,range:115,arc:1.45,kb:30,stun:0},{cd:.92,range:119,arc:1.5,kb:32,stun:.1},{cd:.84,range:123,arc:1.6,kb:34,stun:.15},{cd:.75,range:128,arc:1.7,kb:36,stun:.2},{cd:.65,range:134,arc:1.8,kb:40,stun:.25}], // range was: 80/86/92/100/108
   up:['+skade, klap harder','kans om te verdwaas','+skade, wyer','harder, meer verdwaas']},
- wysheidstaf:{name:'Wysheidstaf',desc:'’n Golf van insig. Zombies twyfel skielik oor alles.',
-  t:[{cd:1.9,dmg:8,radius:110,conf:1},{cd:1.75,dmg:10,radius:120,conf:1.2},{cd:1.6,dmg:13,radius:132,conf:1.4},{cd:1.45,dmg:16,radius:145,conf:1.6},{cd:1.25,dmg:20,radius:160,conf:1.9}],
-  up:['+skade, wyer','langer twyfel','+skade, wyer','+alles']},
+ wysheidstaf:{name:'Wysheidstaf',desc:'’n Golf van insig. Zombies twyfel en spoeg val plat.',
+  t:[{cd:1.9,radius:110,conf:1},{cd:1.75,radius:120,conf:1.2},{cd:1.6,radius:132,conf:1.4},{cd:1.45,radius:145,conf:1.6},{cd:1.25,radius:160,conf:1.9}],
+  up:['wyer, golf kom vinniger','+skade, golf kom vinniger','+skade, wyer','+alles']},
  panga:{name:'Panga',desc:'Kap ’n wye boog na die naaste zombie.',
   t:[{cd:1.15,dmg:14,range:100,arc:1.7,count:1},{cd:1.05,dmg:18,range:110,arc:1.9,count:1},{cd:.95,dmg:22,range:120,arc:2.1,count:1},{cd:.85,dmg:26,range:135,arc:2.3,count:2},{cd:.7,dmg:32,range:150,arc:2.6,count:2}],
   up:['+skade, wyer','+skade, wyer','kap na twee kante','+skade, vinniger']},
@@ -1040,8 +1091,8 @@ const WEAPONS={
   t:[{cd:1.9,dmg:16,r:70,count:1},{cd:1.75,dmg:20,r:80,count:1},{cd:1.6,dmg:25,r:90,count:1},{cd:1.45,dmg:30,r:100,count:2},{cd:1.25,dmg:36,r:115,count:2}],
   up:['+skade, groter knal','+skade, groter knal','+1 klip','+skade, groter knal']},
  boerboel:{name:'Seuntjie',desc:'Getroue boerboel wat om jou hardloop en byt.',
-  t:[{count:1,dmg:9,spd:2.3},{count:1,dmg:13,spd:2.5},{count:2,dmg:15,spd:2.7},{count:2,dmg:19,spd:2.9},{count:3,dmg:24,spd:3.2}],
-  up:['+4 skade','Bulletjie (die swart een) kom help','+4 skade','nog ’n hond, vinniger']},
+  t:[{count:1,spd:2.3},{count:1,spd:2.5},{count:2,spd:2.7},{count:2,spd:2.9},{count:3,spd:3.2}],
+  up:['+4 skade','Bulletjie (die swart een) kom help','+3 skade','nog ’n hond, vinniger']},
  doringdraad:{name:'Doringdraad',desc:'’n Ring van dorings om jou wat seermaak.',
   t:[{dmg:3,radius:90},{dmg:4,radius:105},{dmg:5,radius:120},{dmg:6,radius:135},{dmg:8,radius:155}],
   up:['+skade, groter','+skade, groter','+skade, groter','+skade, veel groter']},
@@ -1051,31 +1102,32 @@ const WEAPONS={
  voorhamer:{name:'Voorhamer',desc:'Swaai in ’n volle kring en stamp alles terug.',
   t:[{cd:1.6,dmg:16,range:82,kb:26},{cd:1.5,dmg:20,range:90,kb:28},{cd:1.35,dmg:25,range:98,kb:30},{cd:1.2,dmg:30,range:106,kb:33},{cd:1,dmg:38,range:118,kb:36,slam:1}],
   up:['+skade, wyer','+skade, wyer','+skade, vinniger','GRONDSLAG: skokgolf!']},
- r4:{name:'R4',desc:'Pa se aanvalsgeweer. Drie-skoot sarsies wat deurboor.',super:true,
-  t:[{cd:.35,dmg:30,spd:700}]},
- diewet:{name:'Die Wet',desc:'Pa se wet: hamerslag + koeël-ring.',super:true,
-  t:[{cd:.9,dmg:36,range:126,kb:40}]},
- diekudde:{name:'Die Kudde',desc:'Vier honde en ’n weerlose leër.',super:true,
-  t:[{count:4,dmg:28,spd:3.3}]},
+ r4:{name:'R4',desc:'Pa se aanvalsgeweer. Drie skote, drie teikens, en elke koeël boor deur vier.',super:true,
+  t:[{cd:.35,spd:700}]},
+ diewet:{name:'Die Wet',desc:'Pa se wet: hamerslag, koeël-ring en ses skote in die gesig.',super:true,
+  t:[{cd:.9,range:126,kb:40}]},
+ diekudde:{name:'Die Kudde',desc:'Vier honde, ’n golf wat slaan en spoeg keer, en ’n leër wat vir jou veg.',super:true,
+  t:[{count:4,spd:3.3}]},
  spitbraai:{name:'Spitbraai',desc:'Brandende spete wat op sterftes genees.',super:true,
-  t:[{cd:.85,dmg:32,count:4,spd:480}]},
+  t:[{cd:.85,count:4,spd:480}]},
  lem:{name:'Windpomp-lem',desc:'’n Draaiende lem wat uitvlieg en terugkeer.',
   t:[{cd:2.3,dmg:15,count:1,spd:400},{cd:2.1,dmg:19,count:1,spd:400},{cd:1.9,dmg:23,count:2,spd:410},{cd:1.7,dmg:27,count:2,spd:420},{cd:1.45,dmg:33,count:3,spd:430}],
   up:['+4 skade','+1 lem','+4 skade','+1 lem']},
  potdeksel:{name:'Potdeksel',desc:'Ysterdeksels wat om jou draai, als wegklap en spoeg keer.',
-  t:[{count:1,dmg:10,r:58,spd:2.2},{count:1,dmg:14,r:62,spd:2.4},{count:2,dmg:18,r:66,spd:2.7},{count:2,dmg:23,r:70,spd:3},{count:3,dmg:28,r:76,spd:3.4}],
-  up:['+skade','+1 deksel','+skade, wyer','+1 deksel, vinniger']},
+  t:[{count:1,r:66,spd:2.2},{count:1,r:72,spd:2.4},{count:2,r:78,spd:2.7},{count:2,r:84,spd:3},{count:3,r:92,spd:3.4}],
+  up:['+skade, wyer','+1 deksel','+skade, wyer','+1 deksel, vinniger']},
  // ===== CHOW se stel — only:'chow': net sy trek dit; al drie se skade × G.inkMul ("inkkrag") =====
  inkpot:{name:'Inkpot',only:'chow',desc:'Gooi ’n inkklad na die naaste zombie. Dit spat, en wie ink in die oë kry, dwaal.',
   t:[{cd:1.15,dmg:14,r:46,conf:.9,count:1},{cd:1.05,dmg:18,r:52,conf:1.1,count:1},{cd:.95,dmg:23,r:58,conf:1.3,count:1},{cd:.85,dmg:28,r:64,conf:1.5,count:2},{cd:.72,dmg:34,r:72,conf:1.8,count:2}],
   up:['+skade, groter spat','+skade, langer dwaal','+1 klad','+skade, groter spat, meer dwaal']},
  veerpen:{name:'Veerpen',only:'chow',desc:'Vinnige steke met die veerpen. Skerp, en dit sny diep.',
-  t:[{cd:.42,dmg:9,range:62,arc:.7,kb:14},{cd:.38,dmg:11,range:66,arc:.75,kb:15},{cd:.34,dmg:14,range:70,arc:.8,kb:16},{cd:.30,dmg:17,range:74,arc:.85,kb:17},{cd:.26,dmg:21,range:80,arc:.9,kb:18}],
+  t:[{cd:.42,range:62,arc:.7,kb:14},{cd:.38,range:66,arc:.75,kb:15},{cd:.34,range:70,arc:.8,kb:16},{cd:.30,range:74,arc:.85,kb:17},{cd:.26,range:80,arc:.9,kb:18}],
   up:['+skade, vinniger','+skade, wyer','vinniger, +skade','veel vinniger, +skade']},
  boekgooi:{name:'Boekgooi',only:'chow',desc:'Gooi ’n swaar boek wat deur die horde slaan en na haar terugkom.',
   t:[{cd:1.6,dmg:18,spd:420,count:1,range:260},{cd:1.5,dmg:22,spd:440,count:1,range:280},{cd:1.4,dmg:27,spd:460,count:2,range:300},{cd:1.3,dmg:32,spd:480,count:2,range:320},{cd:1.15,dmg:40,spd:520,count:3,range:340}],
   up:['+skade, verder','+1 boek','+skade, verder','+1 boek, harder']},
 };
+for(const id in WAPEN_DMG)WEAPONS[id].t.forEach((t,i)=>{t.dmg=WAPEN_DMG[id][i];});
 const PASSIVES={
  biltong:{name:'Biltong',desc:'+20 LP en genees stadig.'},
  veldskoene:{name:'Veldskoene',desc:'+8% spoed.'},
@@ -1090,7 +1142,7 @@ const PASSIVES={
  selfdoen:{name:'Ek sal dit self doen',only:'pa',desc:'Net Pa. Woede vlam op: dubbel+ skade, bloei 1%/s. Elke rang: sterker, langer, gouer.'},
  poese:{name:'Poese!',only:'louw',desc:'Net Louw. Oorleef ’n doodshou: die naaste helfte sterf, die res vat ’n kritieke hou. Elke rang: meer LP terug, groter knal, gouer.'},
  volgendeweek:{name:'Sien jou volgende week, meneer',only:'altus',desc:'Twyfel hou langer; Deurbraak keer meer om, langer, harder. Elke rang sterker.'},
- hoere:{name:'Hoere!',only:'danie',desc:'Net Danie. Blits vinnig met ’n stofspoor. Elke rang: vinniger, langer, gouer.'},
+ hoere:{name:'Hoere!',only:'danie',desc:'Net Danie. Blitsvinnig met ’n stofspoor. Elke rang: vinniger, langer, gouer.'},
  // CHOW: .who = gewone GLEUF-passief wat net sy trek (nie 'n Kenmerk nie — die kode neem
  // presies EEN .only per vegter aan: HUD 'uniq', pKeys-sortering). Biblioteekwoede is haar Kenmerk.
  inkspat:{name:'Inkspat',who:'chow',desc:'Net Chow. Inkklad spat wyer (+15%/rang) en laat hulle langer dwaal.'},
@@ -1098,14 +1150,14 @@ const PASSIVES={
  bibliotekwoede:{name:'Biblioteekwoede',only:'chow',desc:'Net Chow. As haar LP onder 35% val, bars ’n storm bladsye los: alles rondom vat skade en dwaal. Elke rang: sterker, gouer.'},
 };
 const EVOS={
- voorhamer:{pass:'boerewors',name:'Donderhamer',desc:'Elke swaai dreun met ’n skokgolf.'},
+ voorhamer:{pass:'boerewors',name:'Donderhamer',desc:'Elke swaai dreun twee keer: die naskok is wyer en verdwaas.'},
  rewolwer:{pass:'boeretroos',name:'Ou Ses',desc:'Al ses lope gelyk, boor deur alles.'},
  windbuks:{pass:'magneet',name:'Spykergeweer',desc:'Spykers spring aan na die volgende zombie.'},
- panga:{pass:'veldskoene',name:'Dubbelpanga',desc:'Kap altwee kante; wonde bloei.'},
- braaivurk:{pass:'biltong',name:'Vleisvurk',desc:'Gespietste vleis genees jou.'},
+ panga:{pass:'veldskoene',name:'Dubbelpanga',desc:'Langer, swaarder lemme na altwee kante; wonde bloei.'},
+ braaivurk:{pass:'biltong',name:'Vleisvurk',desc:'Vyf vurke gelyk, en gespietste vleis genees jou.'},
  doringdraad:{pass:'kakie',name:'Lemmetjiesdraad',desc:'Groter ring wat als daarin vertraag.'},
- boerboel:{pass:'biltong',name:'Die Trop',desc:'Drie honde wat juwele gaan haal.'},
- wysheidstaf:{pass:'wysheid',name:'Deurbraak',desc:'Die golf keer zombies om — hulle veg vir jou.'},
+ boerboel:{pass:'biltong',name:'Die Trop',desc:'Drie honde wat veel harder byt en juwele gaan haal.'},
+ wysheidstaf:{pass:'wysheid',name:'Deurbraak',desc:'Harder golf wat spoeg keer en zombies omdraai — hulle veg vir jou.'},
  haelgeweer:{pass:'kruithoring',name:'Dubbelloop',desc:'Twee wolke haels tegelyk, baie wyer.'},
  uzi:{pass:'boeretroos',name:'Trommel',desc:'Dubbel spoed en boor deur.'},
  boog:{pass:'slypsteen',name:'Skerpskutter',desc:'Elke pyl kritiek en boor deur almal.'},
@@ -1119,13 +1171,13 @@ const EVOS={
  projeksie:{pass:'geluk',name:'Dubbelganger',desc:'Twee lokvoëls wat oopbars wanneer hulle verdwyn.'},
  // Chow se evolusies
  inkpot:{pass:'inkspat',name:'Laaste Hoofstuk',desc:'Elke klad laat ’n inkpoel wat aanhou brand en verwar.'},
- veerpen:{pass:'slypsteen',name:'Bloedpen',desc:'Elke steek laat hulle bloei.'},
+ veerpen:{pass:'slypsteen',name:'Bloedpen',desc:'Langer, dieper steke, en elkeen bloei kwaai.'},
  boekgooi:{pass:'wysheid',name:'Ensiklopedie',desc:'Swaarder boeke, meer van hulle, harder.'},
 };
 // twee ge-evolueerde wapens smelt saam tot 'n super-wapen
 const COMBOS=[
- {id:'diewet',    a:'voorhamer',b:'rewolwer',   name:'Die Wet',   desc:'Hamerslag én ’n ring van koeëls.'},
- {id:'diekudde',  a:'boerboel', b:'wysheidstaf',name:'Die Kudde', desc:'Vier honde plus ’n omgekeerde leër.'},
+ {id:'diewet',    a:'voorhamer',b:'rewolwer',   name:'Die Wet',   desc:'Hamerslag, ’n ring van koeëls én ses skote voor jou.'},
+ {id:'diekudde',  a:'boerboel', b:'wysheidstaf',name:'Die Kudde', desc:'Vier honde, ’n leër wat vir jou veg, en spoeg word gekeer.'},
  {id:'spitbraai', a:'braaivurk',b:'vlambraai',  name:'Spitbraai', desc:'Brandende spete wat jou genees.'},
 ];
 const PASSIVE_MAX=5, WEAPON_MAX=5, MAX_W=7, MAX_P=6;
@@ -1403,6 +1455,10 @@ const ICON_ART={
  padkos:['................','.......kkkkk....','.....kkoooook...','....koyyooooSk..','....koyoooooSk..','...kooooooooSk..','...koooooooSsk..','...kooooooSsk...','...kSooooSsk....','....kSSSsk......','....kwkkk.......','...kwwk.........','.kkwwk..........','.kwwwk..........','.kwkwk..........','..k.k...........'],
  munt:['................','................','........kkkkk...','.......kyyyyyk..','.......kgggggk..','..kkkkkkkkkkkk..','.kyyyyyksssssk..','.kgggggkgggggk..','.kkkkkkkkkkkkkk.','.ksssskyyyyyksk.','.kggggkgggggkgk.','.kkkkkkkkkkkkkk.','.kssssksssssksk.','.kggggkgggggkgk.','..kkkkkkkkkkkk..','................'],
  genade:['................','....kkkkkkkk....','...kwwwwwwwwk...','..kwwwwwwwwwwk..','..kwwwwwwwwwwk..','..kwkkkwwkkkwk..','..kwkrkwwkrkwk..','..kwkkkwwkkkwk..','..kwwwwkkwwwwk..','...kwwwwwwwwk...','....kwkwwkwk....','....kwkwwkwk....','....kwwwwwwk....','.....kkkkkk.....','................','................'],
+ skep_d:['................','.....kkkkkk.....','....knnnnnnk....','....knknknnk....','....knnknknk....','....kkkkkkkk....','....kwwwwwwk....','...kwwwwwwwwk...','...kwwrrrrwwk...','...kwwrwwwwwk...','...kwwrrrrwwk...','...kwwwwwrwwk...','...kwwrrrrwwk...','...kmwwwwwwmk...','....kkkkkkkk....','................'],
+ skep_c:['.......kk.......','......krrk......','....kkkkkkkk....','...knwnnnnnnk...','...kkkkkkkkkkkk.','.kkknwnnnnnkddk.','kwnkknwnnnnkkddk','.kwnknwnnnnk.kdk','..kwnnwnnnnk.kdk','...knwnnnnnkkddk','...knwnnnnnkddk.','..knwnnnnnnnkk..','..knwnnnnnnnk...','..keeeeeeeeek...','...kkkkkkkkk....','................'],
+ skep_h:['................','....kkkkkkk.....','..kkSSSSSSSkk...','.kSSrrrwrrrSSk..','.kSrrrrwrrrrSSk.','kSrrRrrwrrRrrSk.','kSrrrrrwrrrrrSk.','kSwwwwwwwrrrrSk.','kSrrrrrwrrRrrSk.','.kSrRrrwrrrrSk..','.kSrrrrwrrrSk...','..kSrrrwrrSk....','...kSrrwrSk.....','....kSSSSk......','.....kkkk.......','................'],
+ skep_a:['................','......kkkk......','....kkwwwwkk....','...kwwwyywwwk...','..kwwyywwwwwwk..','.kkkkkkkkkkkkkk.','knnnnnnnnnnnnnnk','.kkkkkkkkkkkkkk.','.kenneeeeeeeeek.','.keneeeeeeeeeek.','.keneeeeeeeeeek.','..keeeeeeeeeek..','...kkkkkkkkkk...','...kek.kek.kek..','...kkk.kkk.kkk..','................'],
 };
 const ICONS={};
 for(const id in ICON_ART){
@@ -2648,7 +2704,7 @@ function muurTref(z){
   const cl=Math.hypot(z.cvx||0,z.cvy||0)||1; // toets by die NEUS, nie die middelpunt — die baas se r44 is groter as die kykafstand
   const px=z.x+(z.cvx||0)/cl*(z.r+14), py=z.y+(z.cvy||0)/cl*(z.r+14);
   if(ZMAP[((px/ZC)|0)+((py/ZC)|0)*ZW]!==Z_MUUR)return false;
-  z.st='cool'; z.stT=2.2; z.dmg=z.dmg0; z.stun=.7;
+  z.st='cool'; z.stT=2.2; z.dmg=z.dmg0; z.stun=.7; z.mikVas=false;
   G.shake=Math.max(G.shake,5);
   for(let i=0;i<12;i++)if(G.parts.length<280)G.parts.push({tp:'dot',x:px+rand(-14,14),y:py+rand(-10,14),
     vx:rand(-70,70),vy:rand(-60,-6),t:0,life:.5,col:'#b9a175',r:rand(2,3.6)});
@@ -2878,7 +2934,7 @@ function newGame(char,plaas,wie){ // wie: {naam,skillsOff} van 'n kiekie; anders
     x:beginXY[0], y:beginXY[1], hp:100, maxhp:100, inv:0, face:[1,0], faceX:1, aimX:null, moving:false, walk:0,
     weapons:[], passives:{}, dogs:[],
     zombies:[], projs:[], gems:[], drops:[], parts:[], dnums:[], slashes:[],
-    spawnT:1, waveT:90, bossT:300, bossStage:0, bossN:0, banner:null, shake:0,
+    spawnT:.5, waveT:90, bossT:volgBaas(0), ryN:-1, herT:1, bossStage:0, bossN:0, banner:null, shake:0,
     enrageOn:false, janOn:false, paralyzeT:0,
     bales:[], drums:[], pools:[], eprojs:[], fires:[], poolTick:0,
     event:null, eventT:80, braaiCd:0, pompCharge:0, pompCd:0, pompFlash:0, power:true,
@@ -2900,13 +2956,19 @@ function newGame(char,plaas,wie){ // wie: {naam,skillsOff} van 'n kiekie; anders
     onthul:[], // ONTHUL: wagtende evolusie-onthullings (nie in die kiekie nie: snapSave bêre net die name)
     feesT:0, feesN:0, feesX:0, feesY:0, bannerQ:[], roepe:[], hartT:0, hartAan:false, hurtSuur:false,
     laasteBron:null, laasteWie:null, // byt|spoeg|suur|baas + watter mob ('ram','jan','bul',...)
+    tele:teleMaak(), // BAASGEVEG: mikmerke (vaste poel; nooit in die kiekie nie)
+    skade:{ander:{d:0,k:0}}, // ARSENAAL: skade en dooies per wapen (sien bron/skadeLys)
+    skep:{d:0,c:0,h:0,a:0}, // DEK: Laaste Skep-stapels (sien SKEP)
+    droog:0, tweede:false, kenm:false, // DEK: trekke sonder die evolusie-passief; tweede wapen en kenmerk al gesien. In die kiekie; ontbreek hulle, is 0 veilig
     telaf:0, // STELSEL: aftelling na pouse — die wêreld staan stil solank dit >0 is
     nuut:[], mylNuut:[], mylWag:[], eieWag:[], gebeure:0, een:null, // MYLPALE: ontdek/verdien hierdie lopie, take klaar, een wapen op 5:00?
   };
+  BRON=G.skade.ander;
   G.naam=wie?wie.naam:(SAVE.name||'');G.skillsOff=!!(wie?wie.skillsOff:SAVE.skillsOff);
   G.sk=G.skillsOff?{}:Object.assign({},SAVE.skills); // eie kopie: 'n rang wat 'n ander oortjie nou koop of terugbetaal, raak nie hierdie lopie nie
   if(plaas)G.plaas=true; // VOOR addWeapon — anders merk die toets Louw se gereedskap as ontdek (wolk-skryf!)
   addWeapon(char.weapon);
+  if(char.weapon2&&!wie)addWeapon(char.weapon2); // Danie: pyp EN jagboog van die begin af (sy eienskap noem albei). Nie by hervat nie: daar kom die wapens uit die kiekie, en 'n kiekie van voor hierdie reël mag nie die boog as ontdek merk nie (wolk-skryf)
   if(char.startPassives)for(const k in char.startPassives){G.passives[k]=char.startPassives[k];markSeen('p',k);}
   scatterProps();
   recalc();G.hp=G.maxhp;
@@ -2953,6 +3015,7 @@ const VASBYT={cd:.85, inv:.18, extra:.35, maks:3, sekCap:.50};
 const SLOW_MUL=.7;
 function slowPlayer(t){ if(G.slowT<t)G.slowT=t; }   // Math.max-semantiek, altyd
 const BYTERS=[];
+function bytSkade(z){return z.type==='bul'?z.dmg*BUL.stoot/BUL.lyf:z.dmg;} // BAASGEVEG: 'n bul kom net deur sy stoot hier (bulTik)
 function vasbyt(dt){
   // begroting vul aan tot een sekonde se toelae
   const cap=G.maxhp*VASBYT.sekCap;
@@ -2960,12 +3023,12 @@ function vasbyt(dt){
   if(!BYTERS.length)return;
   if(G.inv>0||G.dying!=null){BYTERS.length=0;return;}
   // grootste skade eerste — nie array-volgorde nie
-  BYTERS.sort((a,b)=>b.dmg-a.dmg);
+  BYTERS.sort((a,b)=>bytSkade(b)-bytSkade(a));
   const n=Math.min(VASBYT.maks,BYTERS.length);
   let raw=0;
   for(let i=0;i<n;i++){
     const z=BYTERS[i];
-    raw+=Math.max(1,z.dmg-G.armor)*(i===0?1:VASBYT.extra);
+    raw+=Math.max(1,bytSkade(z)-G.armor)*(i===0?1:VASBYT.extra);
     z.atkCd=VASBYT.cd;
   }
   const bz=BYTERS[0],baas=bz.type==='boss'||bz.type==='hoed';
@@ -3003,7 +3066,7 @@ function damagePlayer(dmg,bron,wie){ // bron: byt|spoeg|suur|baas; wie: die mob 
       const br=200+30*r;
       near(G.x,G.y,br+30,NB); // +30 soos Dubbelganger: die selsoektog moet die br+q.r-filter dek
       // naaste helfte sterf op die plek; die res vat 'n kritieke hou (en die stamp bly)
-      const teiken=[],bosse=[];
+      const teiken=[],bosse=[],vorige=BRON;BRON=G.skade.poese=G.skade.poese||{d:0,k:0}; // nie bron('poese') nie: hier is bron die parameter (tools/sim/build.js soek hom op naam)
       for(const q of NB){
         if(q.dead||q.ally>0)continue;
         if(dist2(G.x,G.y,q.x,q.y)>=(br+q.r)*(br+q.r))continue;
@@ -3017,6 +3080,7 @@ function damagePlayer(dmg,bron,wie){ // bron: byt|spoeg|suur|baas; wie: die mob 
         else hurtZombie(q,Math.max((8+8*r)*G.dmgMul,q.hp*.5),kx,ky,true);     // kritieke hou
       });
       for(const q of bosse)hurtZombie(q,(60+40*r)*G.dmgMul,0,0,true); // bosse sterf nooit hieraan nie
+      BRON=vorige;
       boomParts(G.x,G.y,24,'#e0b64f');
       return;
     }
@@ -3032,19 +3096,19 @@ function damagePlayer(dmg,bron,wie){ // bron: byt|spoeg|suur|baas; wie: die mob 
 function recalc(){
   const c=G.char.mods, sk=G.sk, p=G.passives;
   const prevMax=G.maxhp;
-  G.maxhp=100+(c.hp||0)+(sk.taai||0)*10+(p.biltong||0)*20;
+  G.maxhp=Math.round((100+Math.min(VLAK_HP.maks,(G.lvl-1)*VLAK_HP.per)+(c.hp||0)+(sk.taai||0)*10+(p.biltong||0)*20)*(1+G.skep.h*SKEP.h.per));
   G.regen=(p.biltong||0)*.6 + G.maxhp*.005*(sk.kalm||0);
   G.speed=175*(1+(c.spd||0))*(1+(sk.vinnig||0)*.03)*(1+(p.veldskoene||0)*.08)*(G.boostSpdT>0?1.4:1);
-  G.dmgMul=(1+(c.dmg||0))*(1+(sk.spiere||0)*.04)*(1+(p.boerewors||0)*.1)*(G.boostDmgT>0?2:1);
+  G.dmgMul=(1+(c.dmg||0))*(1+(sk.spiere||0)*.04)*(1+(p.boerewors||0)*.1)*(1+G.skep.d*SKEP.d.per)*(G.boostDmgT>0?2:1)*vegterSkade();
   G.gunMul=c.gun||1;
   G.bowMul=c.bow||1;
   G.inkMul=c.ink||1; // Chow se inkkrag: Inkpot/Veerpen/Boekgooi/Biblioteekwoede
-  G.cdMul=Math.max(.35,(1-(sk.flink||0)*.04)*(1-(p.boeretroos||0)*.06)*(c.cdm||1));
+  G.cdMul=Math.max(.35,(1-(sk.flink||0)*.04)*(1-(p.boeretroos||0)*.06)*(c.cdm||1)*(1-G.skep.c*SKEP.c.per));
   G.armor=(c.armor||0)+(sk.pantser||0)+(p.kakie||0);
   G.xpMul=(1+(c.xp||0))*(1+(sk.slim||0)*.08)*(1+(p.wysheid||0)*.1);
   G.munteMul=1+(sk.suinig||0)*.15;
   G.magnetR=95*(1+(p.magneet||0)*.25);
-  G.areaMul=1+(p.kruithoring||0)*.08;
+  G.areaMul=1+(p.kruithoring||0)*.08+G.skep.a*SKEP.a.per;
   G.critCh=(p.slypsteen||0)*.05;
   G.luckCh=(c.crit||0)+(p.geluk||0)*.04; // Danie se geluk + Geluk-passief: enige wapen
   if(G.rageT>0)G.dmgMul*=(1.75+.25*(p.selfdoen||1)); // r1:×2 → r5:×3 skade
@@ -3075,16 +3139,43 @@ function rebuildDogs(){
   const trop=!!(kudde||w.evo); // net visueel: Die Trop/Kudde dra 'n goue halsband
   G.dogs=[];for(let i=0;i<n;i++)G.dogs.push(Object.assign({off:i/n*TAU,ang:i/n*TAU,bite:0,trop},DOG_SKINS[i%3]));
 }
-const xpNeed=l=>Math.floor(6+l*4+Math.pow(l,1.6));
+const xpNeed=l=>Math.floor(XP_KURWE.basis+l*XP_KURWE.per+XP_KURWE.steil*Math.pow(Math.max(0,l-XP_KURWE.knie),XP_KURWE.mag)); // knoppe: sien DIREKTEUR
 function gainXP(n){ // EEN vlak-op pad vir juwele én event-belonings; n is die finale XP (pas self xpMul toe)
   if(G.plaas)return;   // die toets vlak nooit op nie — geen kaart-modaal, geen pend
   G.xp+=n;
-  while(G.xp>=xpNeed(G.lvl)){G.xp-=xpNeed(G.lvl);G.lvl++;G.pend++;}
+  while(G.xp>=xpNeed(G.lvl)){G.xp-=xpNeed(G.lvl);G.lvl++;G.pend++;recalc();}
 }
 
 /* ============================== OBSTACLES ============================== */
+/* ---- PRESTASIE: growwe voortoets ----
+   Per 100px-sel: bis 1 = 'n OBST naby, bis 2 = 'n baal naby (opgeblaas met HIN_M). Is die bis
+   skoon, kan die lus niks raak nie en word dit oorgeslaan; andersins loop die ou lus onveranderd.
+   Herbou self sodra OBST of G.bales van identiteit of lengte verander. */
+const HIN_M=100,HIN_W=Math.ceil(WORLD_W/100),HIN_H=Math.ceil(WORLD_H/100),HIN=new Uint8Array(HIN_W*HIN_H);
+let hinO=null,hinOn=-1,hinB=null,hinBn=-1;
+function hinMerk(x0,y0,x1,y1,bis){
+  const a=Math.max(0,((x0-HIN_M)/100)|0),b=Math.min(HIN_W-1,((x1+HIN_M)/100)|0);
+  const c=Math.max(0,((y0-HIN_M)/100)|0),d=Math.min(HIN_H-1,((y1+HIN_M)/100)|0);
+  for(let y=c;y<=d;y++)for(let x=a;x<=b;x++)HIN[x+y*HIN_W]|=bis;
+}
+function hinder(x,y,r){
+  const bl=G?G.bales:null,bn=bl?bl.length:0;
+  if(hinO!==OBST||hinOn!==OBST.length||hinB!==bl||hinBn!==bn){
+    hinO=OBST;hinOn=OBST.length;hinB=bl;hinBn=bn;HIN.fill(0);
+    for(const o of OBST){
+      if(o.t==='r')hinMerk(o.x,o.y,o.x+o.w,o.y+o.h,1);
+      else{const rx=o.t==='e'?o.rx:o.r,ry=o.t==='e'?o.ry:o.r;hinMerk(o.x-rx,o.y-ry,o.x+rx,o.y+ry,1);}
+    }
+    if(bl)for(const b of bl)hinMerk(b.x-b.r,b.y-b.r,b.x+b.r,b.y+b.r,2);
+  }
+  if(r>HIN_M-10)return 3; // te groot vir die opblaas-marge: toets alles
+  let cx=(x/100)|0,cy=(y/100)|0;
+  if(cx<0)cx=0;else if(cx>=HIN_W)cx=HIN_W-1;
+  if(cy<0)cy=0;else if(cy>=HIN_H)cy=HIN_H-1;
+  return HIN[cx+cy*HIN_W];
+}
 function pushOut(e){
-  for(const o of OBST){
+  if(hinder(e.x,e.y,e.r)&1)for(const o of OBST){
     if(o.t==='r'){
       const cx=clamp(e.x,o.x,o.x+o.w), cy=clamp(e.y,o.y,o.y+o.h);
       let dx=e.x-cx, dy=e.y-cy;
@@ -3115,7 +3206,7 @@ function pushOut(e){
       }
     }
   }
-  if(G)for(const b of G.bales){
+  if(G&&(hinder(e.x,e.y,e.r)&2))for(const b of G.bales){ // weer gevra: 'n OBST kon e verskuif het
     if(b.hp<=0)continue;
     const dx=e.x-b.x,dy=e.y-b.y,rr=b.r+e.r,d2=dx*dx+dy*dy;
     if(d2<rr*rr&&d2>0){const d=Math.sqrt(d2);e.x=b.x+dx/d*rr;e.y=b.y+dy/d*rr;}
@@ -3228,21 +3319,229 @@ function drawJohn(c,z,a){
   c.drawImage(JOHN_IMG, fr*JOHN_M.cw, ry*JOHN_M.ch, JOHN_M.cw, JOHN_M.ch, -w/2, z.r*.95-h, w, h);
   c.restore();
 }
+/* ---- BAASGEVEG: mikmerke op die grond ----
+   'n Merk is 'n BELOFTE: die aanval gaan presies waar die merk gelê het. G.tele is 'n vaste
+   poel van 12; elke merk hoort aan 'n baas en leef net solank dié in die merk se toestand is
+   (dood, klaar of herlaai = merk weg). Is die poel vol, begin die aanval nie.
+   baan  = strook uit z.mikX/mikY in rigting z.mikA, lengte z.mikL; volg jou en SLUIT dan (z.mikVas).
+   kring = landingsplek m.x/m.y/m.r; r=0 beteken nog nie gekies nie.                           */
+const MIK={ // sekondes, px en px/s
+  ram:{wind:1,slot:.35,spd:460,dur:1.3,w:88}, jan:{wind:1.4,slot:.4,spd:520,dur:1.6,w:60},
+  john:{wind:1.2,r:26,naby:160}, alicia:{wind:.9,slot:.45,ver:150}, vark:{wind:.8,slot:.25,spd:330,dur:1.05},
+  rus:.6,   // ná 'n kaartkeuse het elke lopende windup minstens soveel oor
+  baal:35,  // skade van 'n storm aan die hooibaal wat hom keer (baal = 70: twee storms)
+};
+const BUL={lyf:20,stoot:24,wind:.45,slot:.25,dur:.16,spd:375,blaas:.7,af:78}; // lyf = z.dmg (bondgenoot, groepsdruk); stoot = net sy stoot teen jou. af = hoe naby voor hy mik; dur*spd = 60px ver
+/* JOHN — hoe die Vriend staan en roep. hou = die afstand wat hy van jou hou: binne bereik van 'n gewone bou se wapens,
+   buite die 170px waar 'n versigtige speler padgee. wyk = hoe vinnig hy terugstaan as jy nader kom (x sy spd van 72; jy
+   loop 175, so jy haal hom altyd in). nader = sy stap tot by hou. Verder as `ver` haal hy jou in teen `haal` x spd, sodat
+   hy nie agterbly terwyl jy vir die trop padgee nie. dryf = sywaarts. kop = straal van die ring op JOU kop (0 = geen):
+   dit val waar jy gestaan het toe hy roep; staan jy nog daarin as sy manne land (MIK.john.wind later), slaan dit soos sy lyf.
+   was: hou 340, wyk .85, nader .6, dryf .5, geen inhaal, geen ring op jou kop (hy het niemand ooit seergemaak nie) */
+const JOHN={hou:200,wyk:.85,nader:.6,ver:240,haal:2.2,dryf:.5,kop:46};
+function mikAsem(){ // die wêreld het vir 'n kaart gestop: niemand kom terug na 'n slag wat klaar val nie
+  for(const z of G.zombies)if(z.stT<MIK.rus&&(z.st==='windup'||z.st==='roep'||z.st==='mik'))z.stT=MIK.rus;
+}
+function teleMaak(){return Array.from({length:12},()=>({z:null,vorm:'baan',st:'',dur:1,w:0,col:'#fff',x:0,y:0,r:0}));}
+function teleNuwe(z,vorm,st,dur,col){
+  for(const m of G.tele)if(!m.z){m.z=z;m.vorm=vorm;m.st=st;m.dur=dur;m.col=col;m.w=0;m.r=0;return m;}
+  return null;
+}
+function teleVan(m){return m.z===this;} // G.tele.find(teleVan,z): geen sluiting per raam nie
+function teleLeef(m){const z=m.z;return !!z&&!z.dead&&(z.st===m.st||(m.vorm==='baan'&&z.st==='charge'));}
+function teleTik(){for(const m of G.tele)if(m.z&&!teleLeef(m))m.z=null;}
+function inHindernis(x,y,r){ // net OBST: bale en huise toets baanLengte self
+  for(const o of OBST){
+    if(o.t==='r'){const a=x-clamp(x,o.x,o.x+o.w),b=y-clamp(y,o.y,o.y+o.h);if(a*a+b*b<r*r)return true;}
+    else if(o.t==='e'){const a=(x-o.x)/(o.rx+r),b=(y-o.y)/(o.ry+r);if(a*a+b*b<1)return true;}
+    else if(dist2(x,y,o.x,o.y)<(o.r+r)*(o.r+r))return true;
+  }
+  return false;
+}
+function baanLengte(z,maks){ // hoe ver kan hy REGTIG storm: wêreldrand, dam, huis of hooibaal maak die baan korter
+  const c=Math.cos(z.mikA),n=Math.sin(z.mikA);
+  z.mikBaal=null;let mb=maks;
+  for(const b of G.bales){ // 'n baal is skuiling: die storm eindig teen hom (nie as hy net skuur nie)
+    if(b.hp<=0)continue;
+    const bx=b.x-z.mikX,by=b.y-z.mikY,a=bx*c+by*n,l=Math.abs(by*c-bx*n),rr=b.r+z.r;
+    if(a<=0||l>b.r+z.r*.6)continue;
+    const s=Math.max(0,a-Math.sqrt(rr*rr-l*l));
+    if(s<mb){mb=s;z.mikBaal=b;}
+  }
+  maks=mb;
+  for(let s=20;s<maks;s+=20){
+    const x=z.mikX+c*s,y=z.mikY+n*s;
+    if((x<39&&c<0)||(x>WORLD_W-39&&c>0)||(y<39&&n<0)||(y>WORLD_H-39&&n>0)||inHindernis(x,y,z.r*.5)
+      ||(MUUR_N&&ZMAP[((x+c*(z.r+14))/ZC|0)+((y+n*(z.r+14))/ZC|0)*ZW]===Z_MUUR)){z.mikBaal=null;return s;}
+  }
+  return maks;
+}
+function mikBegin(z,K,col){
+  const m=teleNuwe(z,'baan','windup',K.wind,col);if(!m)return false;
+  m.w=K.w;z.mikVas=false;z.mikD=0;z.mikX=z.x;z.mikY=z.y;z.mikA=Math.atan2(G.y-z.y,G.x-z.x);z.mikL=0;
+  return true;
+}
+function mikBaan(z,K){ // elke raam van die windup; na die slot verander NIKS meer nie
+  if(z.mikVas)return;
+  // mik na die speler soos die baas hom kan BEREIK (40px van die rand af): so is die wêreldrand geen veilige strook nie
+  z.mikX=z.x;z.mikY=z.y;z.mikA=Math.atan2(clamp(G.y,40,WORLD_H-40)-z.y,clamp(G.x,40,WORLD_W-40)-z.x);z.mikL=baanLengte(z,K.spd*K.dur);
+  if(z.stT<=K.slot)z.mikVas=true;
+}
+function stormStap(z,dt,K){ // true = by die punt van die baan
+  z.mikD=Math.min(z.mikL,z.mikD+K.spd*dt);mikPen(z);
+  if(z.mikD<z.mikL)return false;
+  const b=z.mikBaal;z.mikBaal=null;
+  if(b&&b.hp>0){b.hp-=MIK.baal;boomParts(b.x,b.y,b.hp>0?6:14,'#d8c46a');G.shake=Math.max(G.shake,4);}
+  return true;
+}
+function mikPen(z){ // hou 'n geslote baas op sy baan; die trop se skeiding mag hom nie van sy belofte af stoot nie
+  if(!z.mikVas)return false;
+  z.x=z.mikX+Math.cos(z.mikA)*z.mikD;z.y=z.mikY+Math.sin(z.mikA)*z.mikD;
+  return true;
+}
+const PLEK={x:0,y:0,r:0};
+function landPlek(x,y,r){ // skuif 'n landingsplek nou al uit damme, bale en huise, sodat niks dit later doen nie
+  PLEK.x=clamp(x,40,WORLD_W-40);PLEK.y=clamp(y,40,WORLD_H-40);PLEK.r=r;
+  if(MUUR_N){const s=snapWalkable(PLEK.x,PLEK.y);PLEK.x=s[0];PLEK.y=s[1];}
+  pushOut(PLEK);pushOut(PLEK);
+  return PLEK;
+}
+function roepMerk(z,n){ // John: kies die landingsplekke aan die BEGIN van die roep
+  let k=0;
+  if(JOHN.kop>0){ // die roep self: 'n ring op jou kop wat bly waar jy GESTAAN het. w=1 op 'n kring = hy slaan wie nog binne staan as die manne land; geen man land daar nie
+    const m=teleNuwe(z,'kring','roep',MIK.john.wind,'#ff7a3c');
+    if(m){m.x=G.x;m.y=G.y;m.r=JOHN.kop;m.w=1;k++;}
+  }
+  for(let i=0;i<n;i++){
+    const m=teleNuwe(z,'kring','roep',MIK.john.wind,'#ff7a3c');if(!m)break;
+    const a=i/n*TAU+R()*.5,dd=rand(340,470),c=Math.cos(a)*dd,s=Math.sin(a)*dd;
+    let q=landPlek(G.x+c,G.y+s,13);
+    // teen 'n rand of hoek klem die plek terug OP jou: gooi hom dan na die oop kant toe, so bly daar altyd 'n uitpad
+    if(dist2(q.x,q.y,G.x,G.y)<MIK.john.naby*MIK.john.naby)q=landPlek(G.x-c,G.y-s,13);
+    m.x=q.x;m.y=q.y;m.r=MIK.john.r;k++;
+  }
+  return k>0;
+}
+function roepMan(tipe,x,y){ // die plek is klaar belowe; is die veld vol, kom die verste gewone lyf oor
+  const n0=G.zombies.length;spawnZombie(tipe,null,null,null,true);
+  let q=G.zombies.length>n0?G.zombies[n0]:null;
+  if(!q){
+    let bd=600*600;
+    for(const o of G.zombies){
+      if(o.dead||o.ally>0||o.dropMag||(o.type!=='plaas'&&o.type!=='runner'))continue;
+      const e=dist2(o.x,o.y,G.x,G.y);if(e>bd){bd=e;q=o;}
+    }
+  }
+  if(q){q.x=x;q.y=y;q.atkCd=Math.max(q.atkCd,.4);} // .4s: jy kry kans om weg te tree
+}
+/* Teken: vulling + rand onder die lywe; `bo` herhaal die rand NA die nag-pas, sodat donker en
+   drukte dit nie wegsteek nie. Geen instelling of LOWFX verdof dit nie: dis inligting.
+   Vorm en beweging dra die boodskap, nie net kleur nie: die vulling loop vol tot die slag val,
+   en by die slot spring die rand na dik en wit. */
+function teleRand(c,m,vas){c.strokeStyle='rgba(16,10,6,.75)';c.lineWidth=vas?8:6;c.stroke();c.strokeStyle=vas?'#fff6dc':m.col;c.lineWidth=vas?4:3;c.stroke();}
+function drawTele(c,bo){
+  if(G.dying!=null)return;
+  for(const m of G.tele){
+    if(!teleLeef(m))continue;
+    const z=m.z;
+    if(m.vorm==='baan'){
+      const storm=z.st==='charge',f=storm?1:clamp(1-z.stT/m.dur,0,1),x0=storm?z.mikD:0,L=z.mikL+z.r,h=m.w/2;
+      if(L-x0<2)continue;
+      c.save();c.translate(z.mikX,z.mikY);c.rotate(z.mikA);
+      c.fillStyle=m.col;
+      c.globalAlpha=bo?.1:.18+f*.22;c.fillRect(x0,-h,L-x0,m.w);
+      if(!storm){c.globalAlpha=bo?.12:.3;c.fillRect(0,-h,L*f,m.w);}
+      c.globalAlpha=1;c.lineCap='butt';
+      c.beginPath();c.rect(x0,-h,L-x0,m.w);
+      for(let x=60+(z.mikVas?0:f*140%70);x<L-20;x+=70){ // pylpunte: loop terwyl hy mik, staan as hy gesluit het
+        if(x<x0||(bo&&dist2(z.mikX+Math.cos(z.mikA)*x,z.mikY+Math.sin(z.mikA)*x,G.x,G.y)<44*44))continue; // nooit oor die speler se lyf nie
+        c.moveTo(x-h*.4,-h*.5);c.lineTo(x,0);c.lineTo(x-h*.4,h*.5);
+      }
+      teleRand(c,m,z.mikVas);
+      c.restore();
+    }else if(m.r>0){
+      const f=clamp(1-z.stT/m.dur,0,1);
+      c.fillStyle=m.col;
+      c.globalAlpha=bo?.12:.2+f*.2;c.beginPath();c.arc(m.x,m.y,m.r,0,TAU);c.fill();
+      c.globalAlpha=bo?.2:.4;c.beginPath();c.arc(m.x,m.y,m.r*f,0,TAU);c.fill();
+      c.globalAlpha=1;
+      c.beginPath();c.arc(m.x,m.y,m.r,0,TAU);teleRand(c,m,f>.7);
+      c.beginPath();c.arc(m.x,m.y,m.r*(1+1.3*(1-f)),0,TAU);c.strokeStyle=m.col;c.lineWidth=2;c.stroke(); // trek toe tot op die rand
+    }
+  }
+}
+function bulDun(z){ // mik daar al twee bulle, kry die volgendes 'n dun rand (mikL=1). Een keer by die begin besluit, so dit flikker nie as hulle om mekaar loop nie
+  let n=0;for(const q of G.zombies)if(q!==z&&q.type==='bul'&&q.st==='mik'&&!q.dead)n++;
+  z.mikL=n>1?1:0;
+}
+function losSlag(z){ // omgekeer of verdwaas: 'n halwe aanval oorleef dit nooit nie; ná die tyd begin hy weer met 'n volle, gemerkte windup
+  if(z.type==='boss'||(z.st!=='mik'&&z.st!=='stoot'&&z.st!=='windup'&&z.st!=='charge'))return;
+  z.st=z.type==='bul'?'':'walk';z.stT=0;if(z.dmg0)z.dmg=z.dmg0;
+  z.mikVas=false;z.mikBaal=null;z.mikX=z.mikY=z.mikA=z.mikD=z.mikL=0;
+  for(const m of G.tele)if(m.z===z)m.z=null;
+}
+/* DIE BUL: horings laag (.45s), dan 'n stoot van 60px, dan blaas hy. Net die stoot maak seer.
+   Die rigting sluit vir die laaste .25s. true = hy is besig; false = stap gewoon. */
+function bulTik(z,dt,dx,dy,d){
+  if(z.st==='mik'){
+    if(z.confT>0){z.st='';return false;}
+    if(z.stT>BUL.slot)z.mikA=Math.atan2(dy,dx);
+    z.stT-=dt;
+    if(!LOWFX&&R()<.25&&G.parts.length<240)G.parts.push({tp:'dot',x:z.x+rand(-14,14),y:z.y+18,vx:-Math.cos(z.mikA)*rand(20,60),vy:rand(-40,-8),t:0,life:.4,col:'#b8a06a',r:3});
+    if(z.stT<=0){z.st='stoot';z.stT=BUL.dur;}
+    return true;
+  }
+  if(z.st==='stoot'){
+    const h=Math.min(dt,z.stT)*BUL.spd;z.stT-=dt;
+    const c=Math.cos(z.mikA),s=Math.sin(z.mikA),ex=G.x-z.x,ey=G.y-z.y;
+    const q=clamp(ex*c+ey*s,0,h),kx=ex-c*q,ky=ey-s*q,rr=z.r+G.r-2; // toets die hele stuk pad, nie net die raam se punt nie: 20 en 60 rame/s slaan ewe ver
+    if(kx*kx+ky*ky<rr*rr&&z.atkCd<=0&&G.dying==null&&z.dmg>0)BYTERS.push(z);
+    z.x+=c*h;z.y+=s*h;
+    if(z.stT<=0){z.st='blaas';z.stT=BUL.blaas;}
+    return true;
+  }
+  if(z.st==='blaas'){z.stT-=dt;if(z.stT<=0)z.st='';return true;}
+  if(d<BUL.af&&!(z.confT>0)){z.st='mik';z.stT=BUL.wind;z.mikA=Math.atan2(dy,dx);bulDun(z);return true;}
+  return false;
+}
+/* Klein stormers kry nie 'n baan nie (daar is te veel): die vlakvark net 'n pylpunt voor die snoet
+   (waarheen, nie hoe ver nie); die bul se stoot is kort, so sy merk wys die volle bereik.
+   Hol terwyl hy mik en groei, vol en wit-gerand sodra die rigting gesluit is. */
+function tekenSnoete(c,x0,y0,x1,y1){
+  if(G.dying!=null)return;
+  for(const z of G.zombies){
+    const bul=z.type==='bul';
+    if(!(bul?z.st==='mik':z.type==='vlakvark'&&z.st==='windup')||z.dead||z.ally>0||z.x<x0||z.x>x1||z.y<y0||z.y>y1)continue;
+    const K=bul?BUL:MIK.vark,vas=z.stT<=K.slot,f=clamp(1-z.stT/K.wind,0,1);
+    c.save();c.translate(z.x,z.y);c.rotate(z.mikA);
+    if(bul){ // die ware bereik van die stoot, tot waar jou lyf getref word; die vulling loop vol
+      const E=BUL.dur*BUL.spd+z.r+G.r-2,b=z.r*.85,p=z.r-4;
+      c.fillStyle='#ff7a3c';c.globalAlpha=vas?.75:.5;c.fillRect(p,-b,(E-16-p)*f,b*2);c.globalAlpha=1;
+      c.beginPath();c.moveTo(p,-b);c.lineTo(E-16,-b);c.lineTo(E,0);c.lineTo(E-16,b);c.lineTo(p,b);c.closePath();
+    }else{
+      const L=16+30*f,b=z.r*.7;
+      c.beginPath();c.moveTo(z.r+4,-b);c.lineTo(z.r+4+L,0);c.lineTo(z.r+4,b);c.closePath();
+      if(vas){c.fillStyle='#ff7a3c';c.fill();}
+    }
+    const dun=bul&&z.mikL>0;c.strokeStyle='rgba(16,10,6,.75)';c.lineWidth=dun?3:5;c.stroke();
+    c.strokeStyle=vas?'#fff6dc':'#ff7a3c';c.lineWidth=dun?1.5:2.5;c.stroke();
+    c.restore();
+  }
+}
 /* ============================== ENEMIES ============================== */
 /* Voorheen het net plaas/runner/bul/spoeger 'n spoedbonus gekry, en skaap,
    lam, vlakvark en die base was HEELTEMAL vas. Niks kon jou ooit inhaal nie
    (speler 175 px/s, vinnigste mob 142 teen minuut 30). Nou skaal almal.   */
 function spdMul(){return Math.min(1.5,1+G.time/1800*.5)} // x1.5 presies teen 30 min
 function hpMul(){const t=G.time;return 1+t/60*.42+Math.pow(t/300,2)*.28} // kwadraat .5 -> .28: 31.6x -> 23.7x teen 30min
+const ELITE_KANS={van:120,maks:.08,deel:3000}; // vanaf 2:00, klim tot 8% van elke nuwe lyf
 function spawnZombie(type,px,py,weak,force){
   const zcap=LOWFX?180:CAP; // stadige fone kry 'n kleiner horde
   if(type!=='boss'&&G.zombies.length>=(force?zcap+40:zcap))return;
   let x,y;
   if(px!=null){x=px;y=py;}
   else{
-    let tries=0;
-    do{const a=R()*TAU,d=rand(620,800);x=G.x+Math.cos(a)*d;y=G.y+Math.sin(a)*d;}
-    while((x<30||x>WORLD_W-30||y<30||y>WORLD_H-30)&&++tries<12);
+    const s=ringPunt(type==='boss'?RING.baas:0);x=s[0];y=s[1]; // net buite die skerm, meer kante toe waarheen jy loop
   }
   x=clamp(x,30,WORLD_W-30);y=clamp(y,30,WORLD_H-30);
   if(MUUR_N){const s=snapWalkable(x,y);x=s[0];y=s[1];} // niks spawn in 'n huis nie
@@ -3254,7 +3553,7 @@ function spawnZombie(type,px,py,weak,force){
   const m=hpMul()*(weak||1), dm=1+G.time/600*.5, sm=spdMul();
   let z;
   if(type==='runner')z={x,y,hp:7*m,maxhp:7*m,spd:(92+rand(0,20))*sm,dmg:7*dm,r:11,xp:2,type};
-  else if(type==='bul')z={x,y,hp:110*m,maxhp:110*m,spd:40*sm,dmg:20*dm,r:24,xp:6,type};
+  else if(type==='bul')z={x,y,hp:110*m,maxhp:110*m,spd:40*sm,dmg:BUL.lyf*dm,r:24,xp:6,type};
   else if(type==='boss'){
     const st=G.bossStage;
     z={x,y,hp:2000*(1+.8*(st-1))*Math.max(1,m*.5),maxhp:1,spd:48*sm,dmg:28*dm,r:44,xp:80,type,st:'walk',stT:0,chargeCd:1};
@@ -3265,25 +3564,193 @@ function spawnZombie(type,px,py,weak,force){
   else if(type==='erdvark')z={x,y,hp:90*m,maxhp:90*m,spd:60*sm,dmg:0,r:16,xp:18,type,
     st:'stap',stT:rand(2,5),wx:x,wy:y,digN:0};
   else if(type==='vlakvark'){z={x,y,hp:26*m,maxhp:26*m,spd:54*sm,dmg:10*dm,r:16,xp:5,type,st:'walk',stT:0};z.dmg0=z.dmg;z.dmgC=20*dm;}
+  else if(type==='lam')z={x,y,hp:4*m,maxhp:4*m,spd:(105+rand(0,15))*sm,dmg:5*dm,r:8,xp:1,type};
   else if(type==='skaap')z={x,y,hp:16*m,maxhp:16*m,spd:62*sm,dmg:8*dm,r:14,xp:2,type};
   else z={x,y,hp:11*m,maxhp:11*m,spd:(46+rand(0,14))*sm,dmg:9*dm,r:13,xp:1,type:'plaas'};
   z.flash=0;z.dogCd=0;z.atkCd=0;z.tint=(R()*3)|0;z.wob=R()*TAU;
-  if(z.type==='plaas'||z.type==='runner')z.flank=rand(-.5,.5);
-  if(type!=='boss'&&G.time>120&&R()<Math.min(.08,(G.time-120)/3000)){
+  z.mikA=0;z.mikVas=false;z.mikX=0;z.mikY=0;z.mikD=0;z.mikL=0;z.mikBaal=null;if(z.st===undefined){z.st='';z.stT=0;} // BAASGEVEG
+  if(z.type==='plaas'||z.type==='runner'||z.type==='lam')z.flank=rand(-.5,.5);
+  if(type!=='boss'&&G.time>ELITE_KANS.van&&R()<Math.min(ELITE_KANS.maks,(G.time-ELITE_KANS.van)/ELITE_KANS.deel)){
     z.elite=pick(['vinnig','taai','gif']);
     if(z.elite==='vinnig')z.spd*=1.65;
     else if(z.elite==='taai'){z.hp*=3;z.maxhp*=3;z.r*=1.2;}
   }
-  G.zombies.push(z);
+  G.zombies.push(maakZombie(z));
 }
+/* ---- PRESTASIE: EEN zombie-fabriek ----
+   ELKE lyf in G.zombies kom hier uit, met ELKE veld van geboorte af in dieselfde orde.
+   V8 gee dan almal dieselfde vorm; velde wat later aangelas word laat update() telkens
+   de-optimeer (gemeet: omtrent die helfte van sy koste).
+   NUWE VYAND-VELD? Sit hom HIER by met 'n verstek wat soos "afwesig" lees (0, null of false).
+   gait/gpx/gpy/kpx/kpy begin NaN = "nog nooit gestap nie" (NaN hou die veld 'n getal; undefined nie).
+   'n Veld wat hier vergeet is, word onderaan tog aangelas: dit werk, maar dit kos spoed. */
+function maakZombie(o){
+  const z={
+    x:o.x,y:o.y,hp:o.hp,maxhp:o.maxhp,spd:o.spd,dmg:o.dmg,r:o.r,xp:o.xp,type:o.type,
+    tint:o.tint||0,wob:o.wob||0,flank:o.flank||0,elite:o.elite||null,variant:o.variant||null,hat:o.hat||0,
+    flash:0,dogCd:0,atkCd:0,lidCd:0,gatCd:0,gifT:0,                       // afkoelings
+    stun:0,confT:0,slowT:0,ally:0,allyCd:0,druk:0,drukF:0,drukS:0,bleed:null, // toestande
+    st:o.st||'',stT:o.stT||0,chargeCd:o.chargeCd||0,cvx:0,cvy:0,dmg0:o.dmg0||0,dmgC:o.dmgC||0, // storm-masjien
+    spitT:o.spitT||0,wx:o.wx||0,wy:o.wy||0,digN:0,                        // spoeger, erdvark
+    paraT:60,sayT:2,sayShow:0,sayMsg:null,roepR:0,roepShown:false,        // base
+    gait:NaN,gpx:NaN,gpy:NaN,lastHitA:null,                               // gang, slaanrigting
+    grensIn:false,kpx:NaN,kpy:NaN,stallT:0,                               // grense, Die Plaas
+    dropMag:0,dead:false,
+    mikVas:false,mikX:0,mikY:0,mikA:0,mikD:0,mikL:0,mikBaal:null,              // BAASGEVEG: die baan
+    naT:0,allyB:null,drukB:null,vryT:0,                                   // ARSENAAL (skok-rus, wie se werk), DIREKTEUR (herwin-rus)
+    flT:-99,flK:0,dn:null,kvx:0,kvy:0,                                    // TREFFER: laaste flits (trefT), vol/dof, sy lopende skadesyfer, terugslag wat nog oorbly
+    groot:null,tromUit:false}; // gereserveer: GROOTKOPPE
+  for(const k in o)if(o[k]!==undefined)z[k]=o[k]; // wat die roeper gee, wen altyd; niks val stil weg nie
+  return z;
+}
+/* ---- DIREKTEUR: wat wanneer verskyn ---- */
+const hordeDak=()=>LOWFX?180:CAP;   // die EEN plek waar die direkteur na die horde-plafon kyk
+/* KNOPPE — alles wat die tempo stel, saam met die tabel MINUUT hieronder. "was" = die spel voor die direkteur. */
+const XP_KURWE={basis:1,per:4,knie:4,steil:13,mag:1.2}; // XP tot die volgende vlak = basis + per*l + steil*max(0,l-knie)^mag. Teiken: ~vlak 9 teen 2:00, 12 teen 3:00, 18 teen 5:00, 32 teen 10:00. `krag` en `hek` betaal 'n deel van xpNeed() en volg vanself. was: 5, 3, 15, 1.5, 2 (~vlak 23 teen 3:00, 30 teen 5:00, 42 teen 10:00); voor die direkteur 6 + 4l + l^1.6
+const VLAK_HP={per:2,maks:100};     // elke vlak gee soveel maks LP (recalc gee dit dadelik as lewe by). was: 0
+const VUL={deel:.3,min:3,per:25,maks:30}; // aanvulling per tik: hierdie deel van die tekort, hoogstens min+t/per lywe. was: 1+t/100 lywe elke max(.2, 1.1-.0026t) s, vloer of nie
+const OPLOOP=20;                    // sekondes waaroor 'n VOLLER minuut inklim (0 = dadelik). Die stap by 9:00 is v:60 -> v:230; 20 maak hom sagter. was: 0
+const VLOER_MIN=40;                 // stadige fone kry 'n kleiner vloer, maar nooit onder hierdie een nie. was: geen vloer nie
+const BAAS_ASEM={van:285,tot:390,mul:.6}; // t in s: kleiner vloer rondom die eerste baas (4:45-5:00 en 6:00-6:30) totdat hy neer is; die baas-ry self is reeds stil. was: niks
+const SPOEG={basis:1,per:150};      // hoogstens basis + t/per lewende spoegers. was: 2, 90; voor die direkteur geen limiet nie
+/* RING — waar 'n lyf verskyn: net buite JOU skerm, en die helfte van die kere aan die kant waarheen jy loop.
+   min = nooit nader nie, rand = hoe ver buite die skermrand, diep = ekstra strooiing, voor = kans op die
+   looprigting, bak = halwe wydte daarvan, baas = soveel verder weg stap 'n baas in. was: 620-800px, enige kant */
+const RING={min:390,rand:40,diep:140,voor:.5,bak:1.1,baas:200};
+/* HERWIN — agterblyers verder as die ring + ver px kom elke tik weer net buite die skerm te staan, hoogstens
+   per op 'n slag. golfVry = sekondes wat 'n vars golf-formasie met rus gelaat word. was: niks */
+const HERWIN={tik:.5,per:24,ver:260,golfVry:25};
+/* BREED — op 'n breë skerm loop die eerste lywe verder om by jou te kom, dus kry minuut 0 daar 'n voller veld.
+   vanaf = die KORT kant van die skerm in px (fone bly daaronder, regop en dwars; tablette en rekenaars nie), mul = maal
+   die vloer by 0:00, en dit sak glad tot niks by `tot` sekondes. 1 = af. was: niks */
+const BREED={vanaf:700,tot:60,mul:1.6};
+/* GOLWE — grootte = n + by per elke `per` sekondes; ver = kleinste afstand waar die formasie begin (groter skerms: net
+   buite sig), gaping = px tussen lywe, lp = maal hul lewe. stil = sekondes sonder aanvulling ná 'n golf, sodat hy lees. Alles soos voor die direkteur. */
+const GOLWE={stil:3,
+  swerm:     {n:12,by:4,per:60, ver:680,lp:.75},
+  hardlopers:{n:10,by:3,per:90},
+  spoegers:  {n:6, by:2,per:120,min:4}, // min = soveel mag altyd, al is die spoeger-limiet vol
+  skape:     {n:8, by:2,per:90},
+  straatgolf:{n:10,by:3,per:90, ver:740,gaping:55},
+  stampede:  {n:5, by:2,per:120,ver:720,gaping:90},
+  hoede:     {ver:720}};
+const LUS_VOLLER=.1;                // ná die tabel (MINUUT_LUS) is elke rondte soveel voller. was: geen tabel nie
+const golfN=(g,t)=>g.n+((t/g.per)|0)*g.by;
+const RINGP=[0,0]; // gedeelde uitset — geen allokasie per spawn nie
+function ringAf(c,s){ // afstand van jou af tot net buite die skerm, in rigting (c,s). Die kamera klem teen die kaartrand, so jy is nie altyd in die middel nie
+  const kx=clamp(G.x-VW/2,0,Math.max(0,WORLD_W-VW)), ky=clamp(G.y-VH/2,0,Math.max(0,WORLD_H-VH));
+  const ax=(c>0?kx+VW-G.x:G.x-kx)/Math.max(1e-4,Math.abs(c)), ay=(s>0?ky+VH-G.y:G.y-ky)/Math.max(1e-4,Math.abs(s));
+  return Math.max(RING.min,Math.min(ax+RING.rand/Math.max(1e-4,Math.abs(c)),ay+RING.rand/Math.max(1e-4,Math.abs(s))));
+}
+function inSig(x,y){ // op die skerm (met 'n lyf se breedte by)?
+  const kx=clamp(G.x-VW/2,0,Math.max(0,WORLD_W-VW)), ky=clamp(G.y-VH/2,0,Math.max(0,WORLD_H-VH));
+  return x>kx-25&&x<kx+VW+25&&y>ky-25&&y<ky+VH+25;
+}
+function golfPunt(x,y){ // 'n formasie-plek: binne die kaart, en as dit dan nog op die skerm of in 'n gebou is, eerder 'n gewone ringpunt
+  x=clamp(x,40,WORLD_W-40);y=clamp(y,40,WORLD_H-40);
+  if(inSig(x,y)||inOpstal(x,y))return ringPunt();
+  RINGP[0]=x;RINGP[1]=y;return RINGP;
+}
+function inOpstal(x,y){ // binne-in 'n gebou of dam? pushOut() sou die lyf anders tot binne-in jou skerm uitskop
+  for(const o of OBST){
+    if(o.t==='r'){if(x>o.x&&x<o.x+o.w&&y>o.y&&y<o.y+o.h)return true;}
+    else if(o.t==='e'){const dx=(x-o.x)/o.rx,dy=(y-o.y)/o.ry;if(dx*dx+dy*dy<1)return true;}
+    else if(dist2(x,y,o.x,o.y)<o.r*o.r)return true;
+  }
+  return false;
+}
+function ringPunt(ekstra){
+  RINGP[0]=G.x;RINGP[1]=G.y;
+  const begin=G.ryN<0&&G.time<1; // die heel eerste raam: hulle STAAN al daar, ook binne 'n groot skerm
+  for(let p=0;p<30;p++){
+    const a=(p<3&&G.moving&&R()<RING.voor)?Math.atan2(G.face[1],G.face[0])+rand(-RING.bak,RING.bak):R()*TAU;
+    const c=Math.cos(a), s=Math.sin(a), d=(begin?RING.min:ringAf(c,s))+(ekstra||0)+rand(0,RING.diep);
+    let x=G.x+c*d, y=G.y+s*d;
+    if(x<30||x>WORLD_W-30||y<30||y>WORLD_H-30||inOpstal(x,y))continue;
+    if(MUUR_N){const q=snapWalkable(x,y);x=q[0];y=q[1];}
+    if(!begin&&inSig(x,y))continue;
+    RINGP[0]=x;RINGP[1]=y;break;
+  }
+  return RINGP;
+}
+/* HERWIN — die horde bly by jou. Elke halwe sekonde word hoogstens `per` agterblyers wat verder as die
+   skerm-ring + `ver` px is, weer net buite die skerm neergesit. Base, hoede, erdvarke, bondgenote, die
+   magneet-draer, 'n vark in volle vaart en vars golf-lywe (z.vryT: hou die formasie heel) bly uit. */
+function herwin(){
+  let k=0;
+  for(const z of G.zombies){
+    if(k>=HERWIN.per)return;
+    if(z.dead||z.type==='boss'||z.type==='hoed'||z.type==='erdvark'||z.ally>0||z.dropMag||z.groot||z.vryT>G.time)continue;
+    if(z.st&&z.st!=='walk')continue;
+    const dx=z.x-G.x,dy=z.y-G.y,d=Math.hypot(dx,dy);
+    if(d<RING.min+HERWIN.ver||d<ringAf(dx/d,dy/d)+HERWIN.ver)continue;
+    const s=ringPunt();if(s[0]===G.x&&s[1]===G.y)continue;
+    z.x=z.gpx=s[0];z.y=z.gpy=s[1];k++;
+  }
+}
+/* DIE GOLFTABEL — die lopie as 'n draaiboek, een ry per minuut. Verander die spel HIER, nie in update() nie.
+   v    = vloer: soveel lywe hou die direkteur lewend (stadige fone kry hordeDak()/CAP daarvan)
+   tik  = sekondes tussen aanvullings (kleiner = die gate word vinniger gevul)
+   mix  = watter soorte die aanvulling is, as gewigte
+   golf = die golf op :30 van die minuut ('lukraak' = trek uit die ou poel); sonder golf bly dit stil
+   baas = 'n baas stap in aan die BEGIN van hierdie minuut (die volgorde self staan by `order` in update())
+   sein = banier aan die begin van die minuut
+   Die saagtand is die punt: skare, asem, VLOED, baas. Moenie die asem-minute volmaak nie. */
+const MINUUT=[
+  {v:12, tik:.5, mix:{plaas:1}},                                              // 0 leer loop. was: v 20
+  {v:24, tik:.5, mix:{plaas:6,runner:1}, golf:'swerm'},                       // 1. was: v 30
+  {v:42, tik:.5, mix:{plaas:6,runner:3,skaap:1}, golf:'hardlopers'},          // 2
+  {v:55, tik:.5, mix:{plaas:6,skaap:3,spoeger:1}, golf:'skape'},              // 3
+  {v:70, tik:.5, mix:{plaas:6,runner:3,bul:1,spoeger:1}},                     // 4
+  {v:45, tik:.8, mix:{plaas:4,skaap:1}, baas:1},                              // 5 RAM: asem
+  {v:105,tik:.4, mix:{runner:4,plaas:4,lam:2,vlakvark:1}, golf:'hardlopers'},       // 6
+  {v:130,tik:.4, mix:{plaas:5,vlakvark:2,spoeger:1}, golf:'stampede'},        // 7
+  {v:60, tik:.7, mix:{bul:2,plaas:3}},                                        // 8 asem: min maar swaar
+  {v:230,tik:.2, mix:{plaas:8,runner:2,lam:3}, sein:'HIER KOM DIE VLOED!'},         // 9 VLOED
+  {v:90, tik:.5, mix:{plaas:4,runner:2}, baas:1},                             // 10 JOHN
+  {v:150,tik:.35,mix:{skaap:4,spoeger:1,plaas:3}, golf:'spoegers'},           // 11
+  {v:175,tik:.3, mix:{runner:4,vlakvark:3,plaas:3}, golf:'stampede'},         // 12
+  {v:80, tik:.7, mix:{bul:3,spoeger:1,plaas:1}},                              // 13 asem
+  {v:260,tik:.15,mix:{plaas:6,runner:4,lam:3}, golf:'swerm', sein:'DIE DAM BREEK!'},// 14 VLOED
+  {v:110,tik:.5, mix:{plaas:3,runner:2}, baas:1},                             // 15 KLOMP
+  {v:190,tik:.3, mix:{vlakvark:3,runner:4,plaas:3}, golf:'hardlopers'},       // 16
+  {v:210,tik:.25,mix:{skaap:5,bul:2,plaas:3}, golf:'skape'},                  // 17
+  {v:95, tik:.6, mix:{bul:4,spoeger:2}},                                      // 18 asem
+  {v:280,tik:.1, mix:{plaas:5,runner:5,lam:4}, golf:'lukraak', sein:'DIE HELE DISTRIK KOM!'}, // 19 VLOED
+  {v:130,tik:.5, mix:{plaas:3,vlakvark:2}, baas:1},                           // 20 ALICIA
+  {v:220,tik:.25,mix:{bul:3,runner:4,spoeger:1}, golf:'stampede'},            // 21
+  {v:240,tik:.2, mix:{skaap:5,vlakvark:3,runner:3}, golf:'skape'},            // 22
+  {v:110,tik:.6, mix:{bul:4,vlakvark:2}},                                     // 23 asem
+  {v:280,tik:.1, mix:{plaas:5,runner:5,lam:3,bul:1}, golf:'swerm', sein:'ALMAL VAN HULLE!'},  // 24 VLOED
+  {v:170,tik:.4, mix:{plaas:4,runner:3,bul:1,vlakvark:1}, baas:1},                             // 25 JAN
+];
+const MINUUT_LUS=16;   // ná die laaste ry herhaal die tabel van hier af (16..25), elke rondte LUS_VOLLER voller
+for(const r of MINUUT){r.tipes=Object.keys(r.mix);r.som=r.tipes.reduce((a,k)=>a+r.mix[k],0);}
+function ryIdx(m){return m<MINUUT.length?m:MINUUT_LUS+(m-MINUUT.length)%(MINUUT.length-MINUUT_LUS)}
+const ryNou=t=>MINUUT[ryIdx((t/60)|0)];
+function hordeVloer(t){ // hoeveel lywe moet nou leef
+  const m=(t/60)|0, ry=MINUUT[ryIdx(m)]; let v=ry.v;
+  if(m<4)v+=(MINUUT[m+1].v-v)*(t/60-m);   // die eerste vier minute klim glad, sonder trappe
+  else if(OPLOOP>0){const u=MINUUT[ryIdx(m-1)].v;if(v>u)v=u+(v-u)*Math.min(1,(t-m*60)/OPLOOP);}
+  if(t>BAAS_ASEM.van&&t<BAAS_ASEM.tot&&!ry.baas&&!G.bossKills)v*=BAAS_ASEM.mul;
+  if(t<BREED.tot&&Math.min(VW,VH)>=BREED.vanaf)v*=1+(BREED.mul-1)*(1-t/BREED.tot);
+  if(m>=MINUUT.length)v*=1+LUS_VOLLER*(1+(((m-MINUUT.length)/(MINUUT.length-MINUUT_LUS))|0));
+  return Math.max(Math.min(v,VLOER_MIN),Math.min(CAP,v)*hordeDak()/CAP);
+}
+function volgBaas(t){for(let m=((t/60)|0)+1;;m++)if(MINUUT[ryIdx(m)].baas)return m*60;} // begin van die volgende baas-ry
+function spoegPlek(){let k=SPOEG.basis+G.time/SPOEG.per;for(const z of G.zombies)if(z.type==='spoeger'&&!z.dead&&!(z.ally>0))k--;return Math.ceil(k);}
 function rollType(){
-  const t=G.time;let r=R();
-  if(t>180&&r<.08+Math.min(.08,(t-180)/3000))return 'bul';
-  r=R();if(t>210&&r<.05+Math.min(.06,(t-210)/3600))return 'vlakvark';
-  r=R();if(t>150&&r<.07+Math.min(.07,(t-150)/2600))return 'spoeger';
-  r=R();if(t>120&&r<.08)return 'skaap';
-  r=R();if(t>90&&r<.2+Math.min(.25,(t-90)/1800))return 'runner';
+  const r=ryNou(G.time);let k=R()*r.som;
+  for(const tp of r.tipes){k-=r.mix[tp];if(k<0)return tp==='spoeger'&&spoegPlek()<=0?'plaas':tp;}
   return 'plaas';
+}
+function golfNou(t){ // die ry se golf, en stel die horlosie vir die volgende :30. null = stil
+  G.waveT=(((t/60)|0)+1)*60+30;
+  let w=ryNou(t).golf;
+  if(!w)return null;
+  if(w==='lukraak')w=pick(['swerm','hardlopers','spoegers','skape','stampede']);
+  if(CHAP===2&&t>150&&(w==='stampede'||w==='swerm'))w='straatgolf'; // die dorp se kenmerk-golf
+  return w;
 }
 function killZombie(z){
   G.kills++;
@@ -3326,7 +3793,7 @@ function killZombie(z){
     if(z.type==='skaap'){
       const lm=hpMul();
       for(let i=0;i<3;i++)if(G.zombies.length<CAP+20)
-        G.zombies.push({x:z.x+rand(-14,14),y:z.y+rand(-14,14),hp:4*lm,maxhp:4*lm,spd:(105+rand(0,15))*spdMul(),dmg:5*(1+G.time/600*.5),r:8,xp:1,type:'lam',flash:0,dogCd:0,atkCd:0,tint:0,wob:R()*TAU,flank:rand(-.4,.4)});
+        G.zombies.push(maakZombie({x:z.x+rand(-14,14),y:z.y+rand(-14,14),hp:4*lm,maxhp:4*lm,spd:(105+rand(0,15))*spdMul(),dmg:5*(1+G.time/600*.5),r:8,xp:1,type:'lam',flash:0,dogCd:0,atkCd:0,tint:0,wob:R()*TAU,flank:rand(-.4,.4)}));
     }
     if(z.type==='hoed'){
       G.drops.push({x:z.x,y:z.y,k:'munte',v:3});
@@ -3344,9 +3811,33 @@ function killZombie(z){
   if(G.gems.length>360){const old=G.gems.shift();G.gems[G.gems.length-1].v+=old.v;}
   if(G.drops.length>90)G.drops.shift();
 }
+/* ---- ARSENAAL: wie het die werk gedoen? ----
+   G.skade[id]={d:skade,k:dooies} per wapen (of kenmerk); 'ander' = dromme, windpomp ens.;
+   'genade' = die kaart; 'vroeer' = dooies uit 'n kiekie van voor hierdie rekord. Som van k = G.kills, altyd.
+   BRON wys na die rekord wat NOU slaan, so 'n tref kos een optelling — geen soektog per hou nie.
+   Wie BRON verander, sit dit self terug op G.skade.ander. Skade wat later land (koeël, vuur, inkpoel,
+   lokvoël, heining, bloeding, druk, bondgenoot) dra sy rekord saam in `src`/`drukB`/`allyB`.
+   Net werklike LP tel: 'n oordosis op 'n klein zombie blaas die syfer nie op nie.              */
+let BRON={d:0,k:0};
+const BRON_NAAM={ander:'Die plaas self',genade:'Genade',vroeer:'Voor die opdatering'};
+function bron(id){return G.skade[id]||(G.skade[id]={d:0,k:0});}
+function skaaf(z,dmg,b){ // stil skade (bloei, druk, heining): geen syfer of klank, maar dit tel
+  b=b||G.skade.ander;b.d+=dmg<z.hp?dmg:z.hp;z.hp-=dmg;
+  if(z.hp<=0&&!z.dead){z.dead=true;b.k++;killZombie(z);}
+}
+function skadeLys(){ // vir skerms: [{id,naam,skade,dode,deel}], meeste skade eerste; deel is 0..1 van alles
+  if(!G||!G.skade)return [];
+  let tot=0;const uit=[];
+  for(const id in G.skade){const b=G.skade[id];if(!(b.d>0||b.k>0))continue;tot+=b.d;
+    const w=G.weapons.find(q=>q.id===id), D=w&&w.evo?EVOS[id]:(WEAPONS[id]||PASSIVES[id]);
+    uit.push({id,naam:D?D.name:BRON_NAAM[id]||BRON_NAAM.ander,skade:b.d,dode:b.k,deel:0});}
+  for(const u of uit)u.deel=tot?u.skade/tot:0;
+  return uit.sort((a,b)=>b.skade-a.skade);
+}
 function hurtZombie(z,dmg,kx,ky,crit){
   if(z.hp<=0||z.ally>0)return;
   if(z.variant==='alicia'&&G.char.id==='danie')dmg=z.hp+9999; // Danie maak dit finaal klaar
+  BRON.d+=dmg<z.hp?dmg:z.hp;
   z.hp-=dmg;
   flits(z,dmg); // TREFFER
   if(kx||ky)z.lastHitA=Math.atan2(ky||0,kx||0); // killZombie spuit hierlangs
@@ -3356,7 +3847,7 @@ function hurtZombie(z,dmg,kx,ky,crit){
   }
   syfer(z,dmg,crit?1:0); // TREFFER
   if(kx&&z.type!=='boss'&&z.type!=='bul')knok(z,kx,ky);
-  if(z.hp<=0){z.dead=true;killZombie(z);}
+  if(z.hp<=0){z.dead=true;BRON.k++;killZombie(z);}
 }
 /* ---- GEVOEL: banier-tou, uitroepe, eie syfers en die baas-fees ---- */
 // pri 3 = evolusie, samesmelting, baas neer, rekord · 2 = golwe, gebeure, base · 1 = kenmerk-vaardighede.
@@ -3520,9 +4011,10 @@ function pretTrek(g,col){
   return true;
 }
 function pretKies(c){ // die ring en kolletjies leef in update(): hulle begin sodra die wêreld weer loop
-  SND.kies();
   if(c.kind==='w'&&c.nu)roepNuut(c.id);
   else plof(G.x,G.y,120,.35,'#f7d060',PRET.vry+3);
+  // SAAM: die klank kom laaste (gooi hy, staan die ring en die uitroep al), en DEK se reël bly: saamsmelt, R4 en Genade bring hul eie lawaai
+  if(c.kind!=='combo'&&c.kind!=='r4'&&c.kind!=='genade')SND.kies();
 }
 /* DIE EEN PLEK wat 'n nuwe wapen aankondig (uitroep + ring + bars). pretKies() roep dit reeds vir elke
    nuwe wapenkaart; enige ander pad wat 'n wapen gee, roep roepNuut(id) en wys self geen banier nie. */
@@ -3669,7 +4161,7 @@ let raamLus=false,onthulN=0; // raamLus: frame() leef
 function onthulTou(ou,nu,naam,lyn){ // ou: wapen-ids wat verdwyn; nu: ikoon van die nuwe een
   if(!raamLus||G.plaas)return false;
   G.onthul.push({ou,nu,naam:naam.toUpperCase(),oud:ou.map(id=>WEAPONS[id].name).join(' + '),
-    kop:ou.length>1?'DIT HET SAAMGESMELT!':'DIT HET GE-EVOLUEER!',
+    kop:ou.length>1?'DIT HET SAAMGESMELT!':'DIT HET GEËVOLUEER!',
     lyn:lyn||ONTHUL_LYNE[onthulN++%ONTHUL_LYNE.length],t:0,wag:0,fase:0,volg:false});
   return true;
 }
@@ -3706,7 +4198,18 @@ function onthulLig(e){
 const STUUR=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
 function onthulOpnuut(){const o=G.onthul[0];if(o&&o.fase)o.t=o.wag=o.fase=0;} // pouse of weg: begin hierdie een oor as jy terug is
 function vlakHek(){ // vlak-op skerm (oorgeslaande keuses word nou uitbetaal)
-  if(G.pend>0&&!(G.feesT>0)&&!G.onthul.length){G.pend+=G.bank||0;G.bank=0;openLevelUp();}
+  if(G.pend>0&&!(G.feesT>0)&&!G.onthul.length){G.pend+=G.bank||0;G.bank=0;mikAsem();openLevelUp();}
+}
+/* Press Start 2P druk 'n hoofletter met 'n aksent (Ë Ê) plat om in sy 8-blokkie-sel te pas: dit lyk soos 'n kleinletter.
+   Dus: die gewone hoofletter, en die aksent self daarbo, op dieselfde blokkies. [kolom,ry bo die lyn,breedte]; die letter self vul rye 2-8. Vra textAlign 'center'. */
+const AKSENT={'\u0308':[[1,10,2],[4,10,2]],'\u0302':[[3,11,1],[2,10,1],[4,10,1]],'\u0301':[[4,11,1],[3,10,1]],'\u0300':[[2,11,1],[3,10,1]]};
+function kopTeks(s,x,y,fs){
+  if(!/[\u00c0-\u00dd]/.test(s)){ctx.fillText(s,x,y);return;}
+  const L=[...s],m=[];
+  const kaal=L.map((c,i)=>{const d=c.normalize('NFD');if(d.length===2&&c!==c.toLowerCase()&&AKSENT[d[1]]){m.push([i,AKSENT[d[1]]]);return d[0];}return c;}).join('');
+  if(Math.abs(ctx.measureText(kaal).width-L.length*fs)>1){ctx.fillText(s,x,y);return;} // noodfont: ander letterbreedte
+  ctx.fillText(kaal,x,y);
+  const u=fs/8;for(const [i,a] of m)for(const [k,h,b] of a)ctx.fillRect(x-L.length*fs/2+i*fs+k*u,y-h*u,b*u,u);
 }
 function tekenOnthul(){
   if(!onthulAan())return;
@@ -3743,11 +4246,11 @@ function tekenOnthul(){
       const m=t-T.naam,in_=Math.min(1,m/.1);
       const top=cy-IK/2,bot=cy+IK/2,pas=(n,mx,br)=>Math.min(mx,Math.floor((VW-24)/(n*br))); // vaste letterbreedte: geen measureText nodig nie
       ctx.globalAlpha=uitA*in_;
-      ctx.font=pas(o.kop.length,12,1)+'px "Press Start 2P", monospace';ctx.fillStyle='#e8dfc0';ctx.fillText(o.kop,cx,top-22);
+      const kf=pas(o.kop.length,12,1);ctx.font=kf+'px "Press Start 2P", monospace';ctx.fillStyle='#e8dfc0';kopTeks(o.kop,cx,top-22,kf);
       const nf=pas(o.naam.length,18,1),k=kalm?1:1+Math.min(.5,(VW-8)/(nf*o.naam.length)-1)*Math.max(0,1-m/.12); // die plof mag ook nie oor die rand nie
       ctx.save();ctx.translate(cx,bot+36);ctx.scale(k,k);
       ctx.font=nf+'px "Press Start 2P", monospace';
-      ctx.fillStyle='#000';ctx.fillText(o.naam,3,3);ctx.fillStyle='#f7d060';ctx.fillText(o.naam,0,0);ctx.restore();
+      ctx.fillStyle='#000';kopTeks(o.naam,3,3,nf);ctx.fillStyle='#f7d060';kopTeks(o.naam,0,0,nf);ctx.restore();
       ctx.font=pas(o.oud.length,20,.42)+'px VT323, monospace';ctx.fillStyle='#9a9a8c';ctx.fillText(o.oud,cx,bot+58);
       ctx.font=pas(o.lyn.length,20,.42)+'px VT323, monospace';ctx.fillStyle='#e8dfc0';ctx.fillText(o.lyn,cx,bot+82);
     }
@@ -3787,6 +4290,29 @@ function aimDir(){
   return G.face;
 }
 const skipSet=new Set();
+function vegterSkade(){const f=VEGTER_SKADE[G.char.id];return f===undefined?1:f;}
+/* Die ENIGSTE twee plekke waar 'n zombie van kant verander. Wat by so 'n wissel teruggestel moet word (bv. 'n halwe
+   stormloop), hoort in hierdie twee. */
+function draaiOm(z,dur,src){z.ally=dur;z.allyB=src;z.allyCd=0;z.stun=0;}
+function draaiTerug(z){z.ally=0;} // allyB bly staan: 'n hou in hierdie selfde raam moet nog by die regte wapen tel
+/* Donderhamer se naskok: 'n wyer ring wat verdwaas. Dit is wat die evolusie bo vlak 5 se grondslag gee. */
+function naskok(T){
+  const nr=T.range*G.areaMul*NASKOK.r;let n=0;
+  near(G.x,G.y,nr+BAAS_R,NB);
+  for(let i=0,L=NB.length,b=R()*L|0;i<L;i++){ // near() gee van bo na onder: begin êrens en loop rond, anders vat maks net die boonste ry
+    const z=NB[(b+i)%L];
+    if(z.dead||z.ally>0)continue;
+    if(dist2(G.x,G.y,z.x,z.y)<(nr+z.r)*(nr+z.r)){
+      wHit(z,T.dmg*NASKOK.dmg*G.dmgMul,0,0,false);
+      if(!z.dead&&z.type!=='boss'&&!(z.naT>0)&&n<NASKOK.maks){n++;z.naT=NASKOK.rus;z.stun=Math.max(z.stun||0,NASKOK.stun);} // naT: eers weer verdwaasbaar as dit om is, anders staan die hele skerm stil
+    }
+  }
+  G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.45,r1:nr,r0:T.range,lw:6,col:'#e0b64f'});
+  if(!LOWFX&&G.parts.length<266)G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.6,r1:nr*1.06,r0:T.range,lw:2,col:'#fff0c0'});
+  stofPuf(G.x,G.y,8,34);
+  G.shake=Math.max(G.shake,3);SND.boom();
+}
+const BAAS_R=46; // near()-marge: moet die Ram se r44 dek, anders mis 'n kort wapen 'n baas wat oor die selgrens staan
 function fireWeapon(w,dt){
   const tiers=WEAPONS[w.id].t, T=tiers[Math.min(w.lvl,tiers.length)-1]; // vasklem: ou kiekies kan bo-vlak wapens dra
   /* Lyf-animasie vir 'n aanval. Die duur volg die wapen se afkoeltyd (60% daarvan, gekap by
@@ -3799,13 +4325,13 @@ function fireWeapon(w,dt){
   if(w.id==='diewet'){ // Donderhamer + Ou Ses
     w.cd-=dt;if(w.cd>0)return;
     const P=G.projs, range=T.range*G.areaMul;
-    near(G.x,G.y,range+30,NB);
+    near(G.x,G.y,range+BAAS_R,NB);
     for(const z of NB){if(z.dead)continue;const d2=dist2(G.x,G.y,z.x,z.y);
       if(d2<(range+z.r)*(range+z.r)){const d=Math.sqrt(d2)||1;bladeHit(z,T.dmg*G.dmgMul,(z.x-G.x)/d*T.kb,(z.y-G.y)/d*T.kb);}}
     G.slashes.push({x:G.x,y:G.y,ang:0,t:.28,dur:.28,range:range,arc:TAU,styl:'super'});
     slashSpit(G.x,G.y,range,null,null); // die voorhamer-helfte se spoeg-slaan mag nie in die super verlore gaan nie
     swing(.35,false);
-    const sr=range*1.9;near(G.x,G.y,sr+30,NB);
+    const sr=range*1.9;near(G.x,G.y,sr+BAAS_R,NB);
     for(const z of NB){if(z.dead)continue;const d2=dist2(G.x,G.y,z.x,z.y);
       if(d2<(sr+z.r)*(sr+z.r)){const d=Math.sqrt(d2)||1;wHit(z,T.dmg*.5*G.dmgMul,(z.x-G.x)/d*T.kb*.6,(z.y-G.y)/d*T.kb*.6,false);}}
     // Die Wet: drie skokgolwe, oopgebarste grond en 'n vonkreën — dit moet oorweldig
@@ -3815,21 +4341,29 @@ function fireWeapon(w,dt){
     kraakLyne(G.x,G.y,10,sr*.46,'#140f09');
     stofPuf(G.x,G.y,12,30);
     vonkSpat(G.x,G.y,10,null,0,'#ffe9b0');
-    for(let i=0;i<10;i++){const a=i/10*TAU;
-      P.push({k:'pellet',x:G.x,y:G.y,vx:Math.cos(a)*620,vy:Math.sin(a)*620,r:5,dmg:T.dmg*.7*G.dmgMul*G.gunMul,pierce:3,life:1.2,big:true,hit:new Set()});}
+    for(let i=0;i<DIEWET.ring;i++){const a=i/DIEWET.ring*TAU;
+      P.push({k:'pellet',x:G.x,y:G.y,vx:Math.cos(a)*620,vy:Math.sin(a)*620,r:5,dmg:T.dmg*DIEWET.ringF*G.dmgMul*G.gunMul,pierce:3,life:1.2,big:true,hit:new Set()});}
+    { // Ou Ses se helfte: ses skote reg op die naaste, anders verloor jy hom teen 'n baas
+      const dir=aimDir(),fa=Math.atan2(dir[1],dir[0]);
+      for(let i=0;i<DIEWET.skote;i++){const a=fa+(i-(DIEWET.skote-1)/2)*.1;
+        P.push({k:'pellet',x:G.x,y:G.y,vx:Math.cos(a)*660,vy:Math.sin(a)*660,r:5,dmg:T.dmg*DIEWET.skootF*G.dmgMul*G.gunMul,pierce:3,life:1.3,big:true,sub:'rw',hit:new Set()});}
+    }
     G.shake=Math.max(G.shake,4);SND.boom();SND.bang();
     w.cd=T.cd*G.cdMul;return;
   }
   if(w.id==='diekudde'){ // Die Trop + Deurbraak — honde in boerboel-blok hanteer, hier die omkeer-pols
+    if((w.sp=(w.sp||0)-dt)<=0){w.sp=KUDDE.spoeg*G.cdMul;slashSpit(G.x,G.y,KUDDE.r,null,null); // die staf se spoegskild gaan saam — 'n samesmelting vat niks weg nie
+      G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.4,r1:KUDDE.r,r0:KUDDE.r*.6,lw:2,col:'#7ec8ff'});}
     w.cd-=dt;
     if(w.cd<=0){
-      w.cd=6*G.cdMul;
-      near(G.x,G.y,240,NB);let n=0;
-      for(const z of NB){if(n>=3)break;if(z.dead||z.type==='boss'||z.ally>0)continue;
-        if(dist2(G.x,G.y,z.x,z.y)<270*270){z.ally=6;z.allyCd=0;z.confT=0;z.stun=0;n++;omkeerFX(z);}}
-      if(n){ // die kudde-pols: dik blou band met 'n dun nadraai
-        G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.45,r1:240,r0:18,lw:7,fill:.09,col:'#7ec8ff'});
-        G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.62,r1:270,r0:120,lw:2,col:'#bfe6ff'});
+      w.cd=KUDDE.pols*G.cdMul;
+      near(G.x,G.y,KUDDE.r+BAAS_R,NB);let n=0,raak=false;
+      for(const z of NB)if(!z.dead&&!(z.ally>0)&&dist2(G.x,G.y,z.x,z.y)<(KUDDE.r+z.r)*(KUDDE.r+z.r)){raak=true;wHit(z,T.dmg*KUDDE.polsF*G.dmgMul,0,0,false);} // die staf se helfte: die pols self slaan ook
+      for(let i=0,L=NB.length,b=R()*L|0;i<L&&n<KUDDE.maks;i++){const z=NB[(b+i)%L];if(z.dead||z.type==='boss'||z.ally>0)continue; // soos naskok(): nie altyd die boonstes nie
+        if(dist2(G.x,G.y,z.x,z.y)<KUDDE.r*KUDDE.r){draaiOm(z,KUDDE.bond,BRON);z.confT=0;n++;omkeerFX(z);}}
+      if(raak){ // die kudde-pols: dik blou band met 'n dun nadraai
+        G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.45,r1:KUDDE.r,r0:18,lw:7,fill:.09,col:'#7ec8ff'});
+        G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.62,r1:300,r0:120,lw:2,col:'#bfe6ff'});
         SND.hum();swing(.35,false);} // Deurbraak-pols speel die toor-rame
     }
     // val deur na die honde-logika hieronder
@@ -3857,9 +4391,11 @@ function fireWeapon(w,dt){
     const z=nearestZ(G.x,G.y,760);
     if(z){
       const base=Math.atan2(z.y-G.y,z.x-G.x);
+      skipSet.clear();
       for(let i=0;i<3;i++){
-        const a=base+rand(-.05,.05);
-        G.projs.push({k:'pellet',x:G.x+Math.cos(base)*i*7,y:G.y+Math.sin(base)*i*7,vx:Math.cos(a)*T.spd,vy:Math.sin(a)*T.spd,r:5,dmg:T.dmg*G.dmgMul*G.gunMul,pierce:2,life:1.4,big:true,sub:'r4',hit:new Set()});
+        const zi=nearestZ(G.x,G.y,760,skipSet)||z;skipSet.add(zi); // drie skote, drie teikens; is daar net een, kry hy al drie
+        const a=Math.atan2(zi.y-G.y,zi.x-G.x)+rand(-.05,.05);
+        G.projs.push({k:'pellet',x:G.x+Math.cos(base)*i*7,y:G.y+Math.sin(base)*i*7,vx:Math.cos(a)*T.spd,vy:Math.sin(a)*T.spd,r:5,dmg:T.dmg*G.dmgMul*G.gunMul,pierce:R4_BOOR,life:1.4,big:true,sub:'r4',hit:new Set()});
       }
       if(!LOWFX&&G.parts.length<270)G.parts.push({tp:'ring',x:G.x+Math.cos(base)*16,y:G.y+Math.sin(base)*16,t:0,life:.07,r1:13,col:'#f7d98c'}); // loopvlam-flits, snags gratis 'n lig
       swing(.22); // R4-sarsie speel Pa se korrel-rame (kort: cd is .35)
@@ -3887,7 +4423,7 @@ function fireWeapon(w,dt){
         if(z.dead||z.lidCd>0||z.ally>0)continue;
         if(dist2(lx,ly,z.x,z.y)<(14+z.r)*(14+z.r)){
           const d=Math.hypot(z.x-G.x,z.y-G.y)||1;
-          wHit(z,T.dmg*G.dmgMul*(evo?1.2:1),(z.x-G.x)/d*(evo?34:22),(z.y-G.y)/d*(evo?34:22),false);
+          wHit(z,T.dmg*G.dmgMul*(evo?EVO_KRAG.potdeksel:1),(z.x-G.x)/d*(evo?34:22),(z.y-G.y)/d*(evo?34:22),false);
           z.lidCd=.5;
           if(!LOWFX)vonkSpat(lx,ly,3,a+Math.PI/2,.9,evo?'#ffb060':'#cfd6de'); // die deksel se klap
         }
@@ -3910,7 +4446,7 @@ function fireWeapon(w,dt){
   }
   if(w.id==='boerboel'||w.id==='diekudde'){ // aanhoudend
     const sup=w.id==='diekudde';
-    const ddmg=T.dmg*G.dmgMul*(sup?1:(w.evo?1.2:1));
+    const ddmg=T.dmg*G.dmgMul*(sup?1:(w.evo?EVO_KRAG.boerboel:1));
     // honde-fluisteraar: Pa se honde byt dodelik
     let ik=0;
     if(G.char.id==='pa')ik=.045+.005*w.lvl;
@@ -3947,11 +4483,11 @@ function fireWeapon(w,dt){
     if(w.cd<=0){
       w.cd=.5*G.cdMul;
       const rad=T.radius*(w.evo?1.25:1)*G.areaMul;
-      near(G.x,G.y,rad+30,NB);
+      near(G.x,G.y,rad+BAAS_R,NB);
       for(const z of NB){
         if(z.dead)continue;
         if(dist2(G.x,G.y,z.x,z.y)<(rad+z.r)*(rad+z.r)){
-          wHit(z,(T.dmg+(w.evo?2:0))*G.dmgMul,(z.x-G.x)*.02,(z.y-G.y)*.02,false);
+          wHit(z,(T.dmg+(w.evo?EVO_KRAG.doringdraad:0))*G.dmgMul,(z.x-G.x)*.02,(z.y-G.y)*.02,false);
           if(w.evo)z.slowT=.55;
           if(!LOWFX&&G.parts.length<254&&R()<8/Math.max(8,NB.length)){ // die draad haak: 'n kort skeur langs die lyf (±8 per pols, ongeag hordegrootte)
             const dq=Math.sqrt(dist2(G.x,G.y,z.x,z.y))||1, nx=(z.x-G.x)/dq, ny=(z.y-G.y)/dq;
@@ -3964,6 +4500,7 @@ function fireWeapon(w,dt){
     }
     return;
   }
+  if(w.na>0&&(w.na-=dt)<=0)naskok(T); // Donderhamer: die tweede dreun, .3s na die swaai
   if(w.heat)w.heat=Math.max(0,w.heat-dt*.6); // uzi se loop koel af as jy die sneller los (net visueel)
   w.cd-=dt;
   if(w.cd>0)return;
@@ -3997,13 +4534,14 @@ function fireWeapon(w,dt){
     const jit=w.id==='uzi'?.1:bow?.02:.04;
     const boogEvo=bow&&w.evo, uziEvo=w.id==='uzi'&&w.evo;
     const sub=big?'rw':bow?null:(w.id==='uzi'?'uz':'wb'); // elke loop se koeël kry sy eie karakter
-    skipSet.clear();let fired=false,lastA=0;
+    skipSet.clear();let fired=false,lastA=0,eerste=null;
+    const evoD=w.id==='windbuks'&&w.evo?EVO_KRAG.windbuks:1; // Spykergeweer slaan ook harder
     for(let i=0;i<T.count;i++){
-      const z=nearestZ(G.x,G.y,bow?880:720,skipSet);
-      if(!z)break;skipSet.add(z);fired=true;
+      const z=nearestZ(G.x,G.y,bow?880:720,skipSet)||eerste; // te min teikens: die ekstra koeëls gaan na die naaste (die baas!)
+      if(!z)break;if(!eerste)eerste=z;skipSet.add(z);fired=true;
       const a=Math.atan2(z.y-G.y,z.x-G.x)+rand(-jit,jit);lastA=a;
       const pierce=boogEvo?999:uziEvo?1:T.pierce; // Skerpskutter boor almal; Trommel boor 1
-      const pj={k:'pellet',x:G.x,y:G.y,vx:Math.cos(a)*T.spd,vy:Math.sin(a)*T.spd,r:big?5:4,dmg:T.dmg*G.dmgMul*mul,pierce,life:bow?1.6:1.4,big,arrow:bow,sub,ric:(w.id==='windbuks'&&w.evo)?2:0,hit:new Set()};
+      const pj={k:'pellet',x:G.x,y:G.y,vx:Math.cos(a)*T.spd,vy:Math.sin(a)*T.spd,r:big?5:4,dmg:T.dmg*G.dmgMul*mul*evoD,pierce,life:bow?1.6:1.4,big,arrow:bow,sub,ric:(w.id==='windbuks'&&w.evo)?2:0,hit:new Set()};
       if(boogEvo)pj.alwaysCrit=true; // Skerpskutter: elke pyl kritiek
       P.push(pj);
     }
@@ -4041,7 +4579,7 @@ function fireWeapon(w,dt){
         const ca=base+(cones>1?(cone-.5)*.5:0);
         for(let i=0;i<cnt;i++){
           const a=ca+rand(-spread,spread);
-          P.push({k:'pellet',x:G.x,y:G.y,vx:Math.cos(a)*T.spd,vy:Math.sin(a)*T.spd,r:3,dmg:T.dmg*G.dmgMul*G.gunMul,pierce:w.evo?1:0,life:w.evo?.5:.42,sub:'ha',hit:new Set()});
+          P.push({k:'pellet',x:G.x,y:G.y,vx:Math.cos(a)*T.spd,vy:Math.sin(a)*T.spd,r:3,dmg:T.dmg*G.dmgMul*G.gunMul*(w.evo?EVO_KRAG.haelgeweer:1),pierce:w.evo?1:0,life:w.evo?.5:.42,sub:'ha',hit:new Set()});
         }
         // DIE WOLK: los korrels lees soos konfetti — hierdie een kol bind die sproei saam
         fxWolk(G.x+Math.cos(ca)*13,G.y+Math.sin(ca)*13,ca,spread,w.evo?290:240,w.evo?.32:.28);
@@ -4062,7 +4600,7 @@ function fireWeapon(w,dt){
   }
   else if(w.id==='voorhamer'){
     const range=T.range*G.areaMul;
-    near(G.x,G.y,range+30,NB);
+    near(G.x,G.y,range+BAAS_R,NB);
     let hit=false;
     for(const z of NB){
       if(z.dead)continue;
@@ -4080,7 +4618,7 @@ function fireWeapon(w,dt){
     if(hit)vonkSpat(G.x,G.y,4,null,0,'#efdca8');
     if(T.slam||w.evo){ // Donderhamer: elke swaai dreun
       const sr=range*1.9;
-      near(G.x,G.y,sr+30,NB);
+      near(G.x,G.y,sr+BAAS_R,NB);
       for(const z of NB){
         if(z.dead)continue;
         const d2=dist2(G.x,G.y,z.x,z.y);
@@ -4098,6 +4636,7 @@ function fireWeapon(w,dt){
       G.shake=Math.max(G.shake,4);
       SND.boom();
     }
+    if(w.evo)w.na=NASKOK.na;
     if(hit)SND.slam();else SND.slash();
     w.cd=T.cd*G.cdMul;
   }
@@ -4107,7 +4646,7 @@ function fireWeapon(w,dt){
     G.slashes.push({x:G.x,y:G.y,ang:a,t:.15,dur:.15,range:range,arc:arc,styl:'pyp'});
     swing(.35); // waterpyp swaai die lyf-animasie ook
     slashSpit(G.x,G.y,range,a,arc);
-    near(G.x,G.y,range+30,NB);
+    near(G.x,G.y,range+BAAS_R,NB);
     let hit=false,nfx=0; // nfx: net die eerste paar treffers spat vonke — die res sou die kap volstop
     for(const z of NB){
       if(z.dead)continue;
@@ -4117,7 +4656,7 @@ function fireWeapon(w,dt){
       za=((za+Math.PI)%TAU+TAU)%TAU-Math.PI;
       if(Math.abs(za)<arc/2){
         hit=true;
-        wHit(z,T.dmg*G.dmgMul*(w.evo?1.3:1),(z.x-G.x)/Math.max(1,d)*T.kb,(z.y-G.y)/Math.max(1,d)*T.kb,false);
+        wHit(z,T.dmg*G.dmgMul*G.bowMul*(w.evo?EVO_KRAG.waterpyp:1),(z.x-G.x)/Math.max(1,d)*T.kb,(z.y-G.y)/Math.max(1,d)*T.kb,false);
         if(!z.dead&&z.type!=='boss'&&!(z.ally>0)&&(w.evo||(T.stun&&R()<T.stun))){
           z.stun=w.evo?1.5:1; // Breekyster: altyd verdwaas — maar NOOIT jou eie bondgenote nie (hul ally-klok vries onder stun)
           if(nfx<4){nfx++;vonkSpat(z.x,z.y-6,4,a,.8,'#e6f0ff');   // verdwaas-vonke: die harde klap lees
@@ -4138,18 +4677,24 @@ function fireWeapon(w,dt){
     // vlug-bot kille 310->431 (Cliff +.43), eindvlak 10->12, evolusies 0->12;
     // veg-bot kille 506->605, oorlewing 211->221s. Nooit negatief nie.
     const rad=T.radius*G.areaMul*1.25, crad=rad*1.25;
+    /* TWYFEL MAG NOOIT LANGER WEES AS DIE PULS NIE. Dit was: 1.9s twyfel teen 'n 1.25s-puls, so
+       op vlak 5 het die buitering vir ewig weggedwaal en die staf het niks gehad om te slaan nie
+       (11 dooies/s op vlak 3, 1.1 op vlak 5). Nou stap hulle tussen pulse altyd verder IN as wat
+       hulle uitdwaal. Sy verdediging sit in die kern: wie teen hom staan, kry die VOLLE twyfel en
+       dwaal weg — maar bly binne die moordsone.                                               */
+    const vwk=1+.08*(G.passives.volgendeweek||0), pols=T.cd*G.cdMul;
+    const cfBuite=Math.min(T.conf*vwk,pols*STAF.buite*vwk), kern=rad*STAF.kern;
     swing(.35,false); // wysheidstaf-puls speel die toor-animasie (Altus se boek-rame)
-    near(G.x,G.y,crad+30,NB);
+    slashSpit(G.x,G.y,rad,null,null); // die golf blaas ook spoeg uit die lug — spoeg is wat Altus doodmaak, en twyfel keer dit nie
+    near(G.x,G.y,crad+BAAS_R,NB);
     for(const z of NB){
       if(z.dead)continue;
       const dz=dist2(G.x,G.y,z.x,z.y);
       if(dz<(rad+z.r)*(rad+z.r)){
-        wHit(z,T.dmg*G.dmgMul,0,0,false);
-        // halwe verwarring binne: hulle steier, maar ontruim nie die moordsone heeltemal nie
-        // (volle ontruiming = sy ou verdediging maar 12.6 dps; geen verwarring = 79-164s dood)
-        if(z.type!=='boss')z.confT=Math.max(z.confT||0,T.conf*.5*(1+.08*(G.passives.volgendeweek||0)));
+        wHit(z,T.dmg*G.dmgMul*(w.evo?EVO_KRAG.wysheidstaf:1),0,0,false);
+        if(!z.dead&&z.type!=='boss')z.confT=Math.max(z.confT||0,dz<(kern+z.r)*(kern+z.r)?T.conf*vwk:cfBuite);
       }
-      else if(z.type!=='boss'&&dz<(crad+z.r)*(crad+z.r))z.confT=Math.max(z.confT||0,T.conf*(1+.08*(G.passives.volgendeweek||0)));
+      else if(z.type!=='boss'&&dz<(crad+z.r)*(crad+z.r))z.confT=Math.max(z.confT||0,cfBuite);
     }
     if(w.evo){ // Deurbraak: keer om — meer en langer met Volgende Week
       const vw=G.passives.volgendeweek||0;
@@ -4159,7 +4704,7 @@ function fireWeapon(w,dt){
         if(n>=maxN)break;
         if(z.dead||z.type==='boss'||z.ally>0)continue;
         if(dist2(G.x,G.y,z.x,z.y)<(rad+z.r)*(rad+z.r)){
-          z.ally=dur;z.allyCd=0;z.confT=0;z.stun=0;n++;
+          draaiOm(z,dur,BRON);z.confT=0;n++;
           omkeerFX(z);
         }
       }
@@ -4178,12 +4723,12 @@ function fireWeapon(w,dt){
     w.cd=T.cd*G.cdMul;
   }
   else if(w.id==='projeksie'){
-    G.decoys=[];
+    G.decoys=G.decoys||[];for(const dc of G.decoys)dc.t=0; // 'n vinnige herlaai laat die oues NOU bars — vroeër is hulle stil uitgevee
     const n=w.evo?2:1, dur=T.dur*(w.evo?1.2:1), pa=Math.atan2(G.face[1],G.face[0])+Math.PI/2;
     for(let i=0;i<n;i++){
       const off=n>1?(i?-1:1)*46:0;
       const dx2=G.x+Math.cos(pa)*off, dy2=G.y+Math.sin(pa)*off;
-      G.decoys.push({x:dx2,y:dy2,t:dur,boom:w.evo?1:0,ph:R()*TAU}); // ph: elke dubbelganger flikker uit sync
+      G.decoys.push({x:dx2,y:dy2,t:dur,boom:w.evo?1:0,dmg:w.evo?LOKVOEL.evoDmg:T.dmg,br:w.evo?LOKVOEL.evoR:LOKVOEL.r,src:BRON,ph:R()*TAU}); // ph: elke dubbelganger flikker uit sync
       // hy MATERIALISEER: 'n pers ring wat inval plus opwaartse strepe uit die grond
       if(G.parts.length<258){
         G.parts.push({tp:'ring',x:dx2,y:dy2,t:0,life:.35,r1:12,r0:44,lw:2.5,col:'#c9a6ff'});
@@ -4196,8 +4741,10 @@ function fireWeapon(w,dt){
   }
   else if(w.id==='grense'){
     const gr=T.radius*G.areaMul*(w.evo?1.15:1);
-    G.grens={x:G.x,y:G.y,r:gr,t:T.dur*(w.evo?1.3:1),shock:w.evo?30:0}; // Elektriese Heining: skok-DPS teen die draad
+    G.grens={x:G.x,y:G.y,r:gr,t:T.dur*(w.evo?1.3:1),shock:w.evo?HEINING.evoSkok:T.shock,evo:!!w.evo,src:BRON}; // skok-DPS teen die draad; Elektriese Heining dubbel en vertraag
     for(const z of G.zombies)z.grensIn=!z.dead&&dist2(z.x,z.y,G.x,G.y)<gr*gr;
+    near(G.x,G.y,gr+BAAS_R,NB); // die draad SLAAN uit as hy opspring: wie reeds binne staan, kry ook 'n hou
+    for(const z of NB)if(!z.dead&&!(z.ally>0)&&dist2(z.x,z.y,G.x,G.y)<(gr+z.r)*(gr+z.r))wHit(z,G.grens.shock*HEINING.slaan*G.dmgMul,0,0,false);
     // die grens SNAP oop: 'n vinnige band tot by die draad, dan die draad self wat oplig
     G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.3,r1:gr,r0:14,lw:5,col:w.evo?'#7ec8ff':'#e0b64f'});
     G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.5,r1:gr,r0:gr*.92,lw:3,col:w.evo?'#dff2ff':'#f0d89a'});
@@ -4212,12 +4759,12 @@ function fireWeapon(w,dt){
   }
   else if(w.id==='groepsdruk'){
     const rad=T.radius*G.areaMul*(w.evo?1.25:1);
-    near(G.x,G.y,rad+30,NB);
+    near(G.x,G.y,rad+BAAS_R,NB);
     let n=0;
     for(const z of NB){
       if(z.dead||z.type==='boss'||z.ally>0)continue;
       if(dist2(G.x,G.y,z.x,z.y)<(rad+z.r)*(rad+z.r)){
-        z.druk=T.dur*(w.evo?1.4:1);z.drukF=T.f*(w.evo?1.5:1);z.drukS=w.evo?1:0;n++;
+        z.druk=T.dur*(w.evo?1.4:1);z.drukF=T.f*G.dmgMul*(w.evo?EVO_KRAG.groepsdruk:1);z.drukS=w.evo?1:0;z.drukB=BRON;n++;
         if(G.parts.length<220)boomParts(z.x,z.y,4,'#ff4a3c'); // rooi opvlam op elke geraakte
         if(!LOWFX&&n<11&&G.parts.length<246)G.parts.push({tp:'vonk',x:z.x,y:z.y-z.r*.5,t:0,life:.26,r:11,lw:2,col:'#ffb08a'}); // eerste 10 kry die flits — genoeg om te lees, geen kap-vreter
       }
@@ -4237,21 +4784,21 @@ function fireWeapon(w,dt){
   }
   else if(w.id==='panga'){
     const dir=aimDir(),base=Math.atan2(dir[1],dir[0]);
-    const cnt=w.evo?2:T.count;
-    near(G.x,G.y,T.range+30,NB);
+    const cnt=w.evo?2:T.count, rng=T.range*(w.evo?EVO_BY.panga:1), pdmg=T.dmg*G.dmgMul*(w.evo?EVO_KRAG.panga:1);
+    near(G.x,G.y,rng+BAAS_R,NB);
     for(let i=0;i<cnt;i++){
       const a=base+i*Math.PI;
-      G.slashes.push({x:G.x,y:G.y,ang:a,t:.16,dur:.16,range:T.range,arc:T.arc,styl:'mes',bloed:!!w.evo});
-      slashSpit(G.x,G.y,T.range,a,T.arc);
+      G.slashes.push({x:G.x,y:G.y,ang:a,t:.16,dur:.16,range:rng,arc:T.arc,styl:'mes',bloed:!!w.evo});
+      slashSpit(G.x,G.y,rng,a,T.arc);
       for(const z of NB){
         if(z.dead)continue;
         const d=Math.sqrt(dist2(G.x,G.y,z.x,z.y));
-        if(d>T.range+z.r)continue;
+        if(d>rng+z.r)continue;
         let za=Math.atan2(z.y-G.y,z.x-G.x)-a;
         za=((za+Math.PI)%TAU+TAU)%TAU-Math.PI;
         if(Math.abs(za)<T.arc/2){
-          bladeHit(z,T.dmg*G.dmgMul,(z.x-G.x)*.09,(z.y-G.y)*.09);
-          if(w.evo&&!z.dead){z.bleed={t:2,dps:T.dmg*G.dmgMul*.25};
+          bladeHit(z,pdmg,(z.x-G.x)*.09,(z.y-G.y)*.09);
+          if(w.evo&&!z.dead){z.bleed={src:BRON,t:2,dps:pdmg*BLOEI.panga};
             if(!LOWFX&&G.parts.length<258)boomParts(z.x,z.y,3,'#8c1f18');} // Dubbelpanga laat bloei — jy sien die snee
         }
       }
@@ -4261,8 +4808,9 @@ function fireWeapon(w,dt){
   }
   else if(w.id==='braaivurk'){
     const dir=aimDir(),base=Math.atan2(dir[1],dir[0]);
-    for(let i=0;i<T.count;i++){
-      const a=base+(i-(T.count-1)/2)*.22;
+    const cnt=T.count+(w.evo?EVO_BY.braaivurk:0); // Vleisvurk: vyf gelyk
+    for(let i=0;i<cnt;i++){
+      const a=base+(i-(cnt-1)/2)*(w.evo?.18:.22);
       P.push({k:'vurk',x:G.x,y:G.y,vx:Math.cos(a)*T.spd,vy:Math.sin(a)*T.spd,r:7,dmg:T.dmg*G.dmgMul*(w.evo?1.2:1),pierce:999,life:1.15,rot:a,vleis:!!w.evo,hit:new Set()});
     }
     SND.shoot();w.cd=T.cd*G.cdMul;
@@ -4271,8 +4819,10 @@ function fireWeapon(w,dt){
     let fired=false;skipSet.clear();
     const shots=w.evo?T.count+3:T.count; // Rotsval: reën van klippe
     for(let i=0;i<shots;i++){
-      const z=nearestZ(G.x+rand(-260,260),G.y+rand(-260,260),650,skipSet);
-      if(!z){if(!w.evo)break;else continue;}skipSet.add(z);fired=true;
+      let z=nearestZ(G.x+rand(-260,260),G.y+rand(-260,260),650,skipSet);
+      if(!z){ // te min teikens: die ander klippe val op dieselfde een (die baas!)
+        z=nearestZ(G.x,G.y,650);if(!z)break;}
+      skipSet.add(z);fired=true;
       const tx=z.x+rand(-25,25),ty=z.y+rand(-25,25);
       const d=Math.hypot(tx-G.x,ty-G.y)||1;
       P.push({k:'klip',x:G.x,y:G.y,sx:G.x,sy:G.y,tx,ty,tot:d,prog:0,r:7,dmg:T.dmg*G.dmgMul,aoe:T.r*G.areaMul*(w.evo?1.2:1),life:5});
@@ -4298,11 +4848,11 @@ function fireWeapon(w,dt){
   }
   else if(w.id==='veerpen'){ // VEERPEN — vinnige steke in 'n keël (soos die waterpyp), maar lem-tref sodat Slypsteen tel
     const dir=aimDir(),a=Math.atan2(dir[1],dir[0]);
-    const range=T.range, arc=T.arc, dmg=T.dmg*G.dmgMul*G.inkMul;
+    const range=T.range*(w.evo?EVO_BY.veerpen:1), arc=T.arc*(w.evo?EVO_BY.veerpenBoog:1), dmg=T.dmg*G.dmgMul*G.inkMul*(w.evo?EVO_KRAG.veerpen:1);
     G.slashes.push({x:G.x,y:G.y,ang:a,t:.12,dur:.12,range:range,arc:arc,styl:'pen',bloed:!!w.evo});
     swing(.3);
     slashSpit(G.x,G.y,range,a,arc);
-    near(G.x,G.y,range+30,NB);
+    near(G.x,G.y,range+BAAS_R,NB);
     let n=0;
     for(const z of NB){
       if(z.dead)continue;
@@ -4313,7 +4863,7 @@ function fireWeapon(w,dt){
       if(Math.abs(za)<arc/2){
         n++;
         bladeHit(z,dmg,(z.x-G.x)/Math.max(1,d)*T.kb,(z.y-G.y)/Math.max(1,d)*T.kb);
-        if(w.evo&&!z.dead){z.bleed={t:2,dps:dmg*.3}; // Bloedpen laat bloei — presies soos Dubbelpanga
+        if(w.evo&&!z.dead){z.bleed={src:BRON,t:2,dps:dmg*BLOEI.veerpen}; // Bloedpen: vinnige steke, so die wond moet self swaar tel
           if(!LOWFX&&G.parts.length<258)boomParts(z.x,z.y,3,'#8c1f18');}
       }
     }
@@ -4324,7 +4874,7 @@ function fireWeapon(w,dt){
     const z=nearestZ(G.x,G.y,700);
     let base;
     if(z)base=Math.atan2(z.y-G.y,z.x-G.x);else{const dir=aimDir();base=Math.atan2(dir[1],dir[0]);}
-    const cnt=T.count+(w.evo?2:0), spd=T.spd, dmg=T.dmg*G.dmgMul*G.inkMul*(w.evo?1.3:1); // Ensiklopedie: +2 boeke, ×1.3, groter
+    const cnt=T.count+(w.evo?2:0), spd=T.spd, dmg=T.dmg*G.dmgMul*G.inkMul*(w.evo?EVO_KRAG.boekgooi:1); // Ensiklopedie: +2 boeke, ×1.5, groter
     for(let i=0;i<cnt;i++){
       const a=base+(i-(cnt-1)/2)*.35;
       P.push({k:'boek',x:G.x,y:G.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:w.evo?13:9,dmg,pierce:999,life:5.5,rot:0,ret:false,dist:0,range:T.range,spd,hit:new Set()});
@@ -4465,12 +5015,18 @@ function update(dt){
   // vloeiveld (hoofstuk 2): een gedeelde BFS, 4x per sekonde
   if(MUUR_N){flowT-=dt;if(flowT<=0){flowT=.25;buildFlow();}}
   // spawns
+  if(!G.plaas&&(G.herT-=dt)<=0){G.herT=HERWIN.tik;herwin();}
+  if(!G.plaas&&G.ryN<0&&t<1)for(let i=Math.ceil(hordeVloer(t))-G.zombies.length;i>0;i--)spawnZombie(rollType()); // die lopie begin met 'n veld, nie met leë gras nie
   G.spawnT-=dt;
   if(G.spawnT<=0){
-    G.spawnT=Math.max(.2,1.1-t*.0026)*(1+Math.sin(t/38)*.35); // gety: stiltes en stuwings
-    const n=1+((t/100)|0);
-    for(let i=0;i<n;i++)spawnZombie(rollType());
+    G.spawnT=ryNou(t).tik;
+    // die tempo volg JOU: hoe vinniger jy maai, hoe groter die tekort, hoe meer kom daar
+    const tekort=hordeVloer(t)-G.zombies.length;
+    if(tekort>0)for(let n=clamp(Math.ceil(tekort*VUL.deel),1,Math.min(VUL.maks,VUL.min+t/VUL.per)|0);n>0;n--){
+      spawnZombie(rollType());
+    }
   }
+  if(!G.plaas&&G.ryN!==((t/60)|0)){const s=G.ryN<0?null:ryNou(t).sein;G.ryN=(t/60)|0;if(s){banner(s);SND.alarm();}} // minuut-sein, nie ná 'n herstel nie
   // ERDVARK-klok — hy is direkteur-geroep, NIE in rollType nie (hy is nie gety-inhoud nie).
   // Net snags, en nooit meer as 2 lewend nie: sy gate is die inhoud, nie sy lyf nie.
   G.erdT-=dt;
@@ -4482,31 +5038,25 @@ function update(dt){
       if(lewend<2)spawnZombie('erdvark');
     }
   }
-  if(t>=G.waveT){
-    G.waveT+=rand(70,95);
-    const pool=['swerm'];
-    if(t>150)pool.push('hardlopers');
-    if(t>180)pool.push('spoegers','skape');
-    if(t>240)pool.push('stampede');
-    if(CHAP===2&&t>150)pool.push('straatgolf','straatgolf'); // die dorp se kenmerk-golf, dubbel gewig
-    const w=pick(pool);
-    G.spawnT=Math.max(G.spawnT,3); // asemhaal sodat die golf lees
+  const w=t>=G.waveT?golfNou(t):null;
+  if(w){
+    G.spawnT=Math.max(G.spawnT,GOLWE.stil); // asemhaal sodat die golf lees
     const nVoor=G.zombies.length; // sodat die magneet-merker net op 'n RÊRIG gespawnde golf-zombie land
     if(w==='swerm'){
       banner('SWERM!');SND.boss();
-      const k=12+((t/60)|0)*4;
-      for(let i=0;i<k;i++){const a2=i/k*TAU;spawnZombie('plaas',G.x+Math.cos(a2)*680,G.y+Math.sin(a2)*680,.75,true);}
+      const k=golfN(GOLWE.swerm,t);
+      for(let i=0;i<k;i++){const a2=i/k*TAU,c=Math.cos(a2),s=Math.sin(a2),d=Math.max(GOLWE.swerm.ver,ringAf(c,s)),q=golfPunt(G.x+c*d,G.y+s*d);spawnZombie('plaas',q[0],q[1],GOLWE.swerm.lp,true);}
     }else if(w==='hardlopers'){
       banner('HARDLOPERS!');SND.boss();
-      const k=10+((t/90)|0)*3;
+      const k=golfN(GOLWE.hardlopers,t);
       for(let i=0;i<k;i++)spawnZombie('runner',null,null,null,true);
     }else if(w==='spoegers'){
       banner('SPOEGERS!');SND.boss();
-      const k=6+((t/120)|0)*2;
+      const k=Math.min(golfN(GOLWE.spoegers,t),Math.max(GOLWE.spoegers.min,spoegPlek())); // die golf ken ook die spoeger-limiet
       for(let i=0;i<k;i++)spawnZombie('spoeger',null,null,null,true);
     }else if(w==='skape'){
       banner('DIE TROP KOM!');SND.boss();
-      const k=8+((t/90)|0)*2;
+      const k=golfN(GOLWE.skape,t);
       for(let i=0;i<k;i++)spawnZombie('skaap',null,null,null,true);
     }else if(w==='straatgolf'){
       /* STRAATGOLF — 'n kolom vloed die straat af (spec §6). spawnZombie se
@@ -4514,15 +5064,14 @@ function update(dt){
          vloeiveld stroom hulle as 'n muur op jou af. Laatspel: knyptang. */
       const dirs=[['OOSTE',1,0],['WESTE',-1,0],['NOORDE',0,-1],['SUIDE',0,1]];
       const clearOf=dd=>dd[1]===1?WORLD_W-G.x:dd[1]===-1?G.x:dd[2]===1?WORLD_H-G.y:G.y;
-      const okd=dirs.filter(dd=>clearOf(dd)>=820);
+      const okd=dirs.filter(dd=>clearOf(dd)>=Math.max(GOLWE.straatgolf.ver+80,ringAf(dd[1],dd[2])+100));
       const dir=okd.length?pick(okd):dirs.sort((q1,q2)=>clearOf(q2)-clearOf(q1))[0];
       banner('STRAATGOLF UIT DIE '+dir[0]+'!');SND.boss();
-      const k=10+((t/90)|0)*3;
-      const kolom=(dd,n)=>{for(let i=0;i<n;i++){
+      const k=golfN(GOLWE.straatgolf,t);
+      const kolom=(dd,n)=>{const af=Math.max(GOLWE.straatgolf.ver,ringAf(dd[1],dd[2]));for(let i=0;i<n;i++){
         const off=rand(-45,45);
-        spawnZombie(i%4===3?'runner':'plaas',
-          clamp(G.x+dd[1]*(740+i*55)-dd[2]*off,40,WORLD_W-40),
-          clamp(G.y+dd[2]*(740+i*55)+dd[1]*off,40,WORLD_H-40),null,true);
+        const q=golfPunt(G.x+dd[1]*(af+i*GOLWE.straatgolf.gaping)-dd[2]*off,G.y+dd[2]*(af+i*GOLWE.straatgolf.gaping)+dd[1]*off);
+        spawnZombie(i%4===3?'runner':'plaas',q[0],q[1],null,true);
       }};
       kolom(dir,k);
       if(t>900){ // knyptang: die permanente nag druk van twee kante
@@ -4532,19 +5081,19 @@ function update(dt){
     }else{
       const dirs=[['OOSTE',1,0],['WESTE',-1,0],['NOORDE',0,-1],['SUIDE',0,1]];
       const clearOf=dd=>dd[1]===1?WORLD_W-G.x:dd[1]===-1?G.x:dd[2]===1?WORLD_H-G.y:G.y;
-      const okd=dirs.filter(dd=>clearOf(dd)>=760);
+      const okd=dirs.filter(dd=>clearOf(dd)>=Math.max(GOLWE.stampede.ver+40,ringAf(dd[1],dd[2])+40));
       const dir=okd.length?pick(okd):dirs.sort((q1,q2)=>clearOf(q2)-clearOf(q1))[0];
       banner('STAMPEDE UIT DIE '+dir[0]+'!');SND.boss();
-      const k=5+((t/120)|0)*2;
+      const k=golfN(GOLWE.stampede,t);
       for(let i=0;i<k;i++){
-        const off=(i-(k-1)/2)*90;
-        spawnZombie(i%3===0?'vlakvark':'bul',
-          clamp(G.x+dir[1]*720-dir[2]*off,40,WORLD_W-40),
-          clamp(G.y+dir[2]*720+dir[1]*off,40,WORLD_H-40),null,true);
+        const off=(i-(k-1)/2)*GOLWE.stampede.gaping;
+        const af=Math.max(GOLWE.stampede.ver,ringAf(dir[1],dir[2])), q=golfPunt(G.x+dir[1]*af-dir[2]*off,G.y+dir[2]*af+dir[1]*off);
+        spawnZombie(i%3===0?'vlakvark':'bul',q[0],q[1],null,true);
       }
     }
     // een zombie in elke horde dra die vol-kaart magneet (net as die golf werklik gespawn het —
     // by 'n vol cap kan elke spawn stil weier en die laaste element 'n baas wees)
+    for(let i=nVoor;i<G.zombies.length;i++)G.zombies[i].vryT=t+HERWIN.golfVry; // die formasie mag nie herwin word nie
     if(G.zombies.length>nVoor){
       const dra=G.zombies[G.zombies.length-1];
       if(dra&&!dra.dead)dra.dropMag=1;
@@ -4579,13 +5128,14 @@ function update(dt){
         continue;
       }
       boomParts(dc.x,dc.y,8,'#a78bda');
-      if(dc.boom){ // Dubbelganger bars oop
-        const br=110*G.areaMul;
-        near(dc.x,dc.y,br+30,NB);
+      if(dc.dmg){ // hy bars oop — Dubbelganger net wyer en harder
+        const br=dc.br*G.areaMul;
+        BRON=dc.src||G.skade.ander;
+        near(dc.x,dc.y,br+BAAS_R,NB);
         for(const z of NB){
           if(z.dead||z.ally>0)continue;
           const d2=dist2(dc.x,dc.y,z.x,z.y);
-          if(d2<(br+z.r)*(br+z.r)){const d=Math.sqrt(d2)||1;wHit(z,42*G.dmgMul,(z.x-dc.x)/d*26,(z.y-dc.y)/d*26,false);}
+          if(d2<(br+z.r)*(br+z.r)){const d=Math.sqrt(d2)||1;wHit(z,dc.dmg*G.dmgMul,(z.x-dc.x)/d*26,(z.y-dc.y)/d*26,false);}
         }
         // die oopbars: dik pers band, wit kern-flits, en skerwe van die "beeld" wat breek
         G.parts.push({tp:'ring',x:dc.x,y:dc.y,t:0,life:.4,r1:br,r0:16,lw:7,fill:.14,col:'#a78bda'});
@@ -4599,6 +5149,7 @@ function update(dt){
         G.shake=Math.max(G.shake,3);SND.boom();
       }
     }
+    BRON=G.skade.ander;
     compact(G.decoys,dcLeef);
   }
   if(G.grens&&(G.grens.t-=dt)<=0)G.grens=null;
@@ -4666,7 +5217,7 @@ function update(dt){
             if(z.dead||z.type==='boss'||z.ally>0)continue;
             if(dist2(G.x,G.y,z.x,z.y)<(rad+z.r)*(rad+z.r)){
               z.confT=Math.max(z.confT||0,2+.5*r);
-              if(n<conv){z.ally=dur;z.allyCd=0;z.stun=0;n++;}
+              if(n<conv){draaiOm(z,dur,bron('volgendeweek'));n++;}
             }
           }
           G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.5,r1:rad,col:'#7ec8ff'});
@@ -4680,6 +5231,7 @@ function update(dt){
     const r=G.passives.bibliotekwoede;
     G.woedeCd=Math.max(25,60-7*r);          // r1:53s → r5:25s af
     const rad=200+25*r;
+    BRON=bron('bibliotekwoede');
     near(G.x,G.y,rad+30,NB);
     for(const z of NB){
       if(z.dead||z.ally>0)continue;
@@ -4688,6 +5240,7 @@ function update(dt){
         if(!z.dead&&z.type!=='boss')z.confT=Math.max(z.confT||0,2+.5*r);
       }
     }
+    BRON=G.skade.ander;
     G.inv=Math.max(G.inv,1.0);
     banner('BIBLIOTEEKWOEDE!',1);SND.slam();
     G.parts.push({tp:'ring',x:G.x,y:G.y,t:0,life:.5,r1:rad,lw:5,col:'#cdb8ff'});
@@ -4778,7 +5331,7 @@ function update(dt){
     const kind=order[idx%order.length];  // order.length, NIE 'n vaste 4 nie — John se
                                          // byvoeging het Jan andersins heeltemal uit die
                                          // rotasie laat val (5 name, maar %4 bereik net 4)
-    G.bossT+=300; // elke 5 min 'n baas: ram 5 → vriend 10 → hoede 15 → alicia 20 → jan 25 → herhaal
+    G.bossT=volgBaas(t); // die baas-rye in MINUUT: ram 5 → vriend 10 → hoede 15 → alicia 20 → jan 25 → herhaal
     if(kind==='ram'){
       banner('SKAAP RAM!');SND.boss();
       spawnZombie('boss');
@@ -4791,14 +5344,14 @@ function update(dt){
         let hx=0,hy=0;
         for(let p=0;p<10;p++){
           const a=(i/10+p*.055)*TAU;
-          hx=clamp(G.x+Math.cos(a)*720,40,WORLD_W-40);hy=clamp(G.y+Math.sin(a)*720,40,WORLD_H-40);
+          const ca=Math.cos(a),sa=Math.sin(a),d=Math.max(GOLWE.hoede.ver,ringAf(ca,sa));hx=clamp(G.x+ca*d,40,WORLD_W-40);hy=clamp(G.y+sa*d,40,WORLD_H-40);
           if(MUUR_N){const s=snapWalkable(hx,hy);hx=s[0];hy=s[1];}
-          if(dist2(hx,hy,G.x,G.y)>=300*300)break;
+          if(dist2(hx,hy,G.x,G.y)>=300*300&&!inSig(hx,hy))break;
         }
         const hz={x:hx,y:hy,
           hp:420*(1+.4*(G.bossStage-1))*Math.max(1,m*.5),maxhp:0,spd:55,dmg:16*dm,r:15,xp:8,
           type:'hoed',hat:i%5,flash:0,dogCd:0,atkCd:0,tint:0,wob:R()*TAU,flank:rand(-.4,.4)};
-        hz.maxhp=hz.hp;G.zombies.push(hz);
+        hz.maxhp=hz.hp;G.zombies.push(maakZombie(hz));
       }
     }else if(kind===VRIEND.id){
       banner(VRIEND.naam+'?!');SND.boss();
@@ -4811,7 +5364,7 @@ function update(dt){
         b.r=34;b.chargeCd=4;
       }
     }else if(kind==='alicia'){
-      banner('ALICIA...?!');SND.boss();
+      banner(G.char.id==='danie'?'ALICIA! DANIE: -50% LP':'ALICIA...?!');SND.boss();
       spawnZombie('boss');
       const b=G.zombies[G.zombies.length-1];
       if(b&&b.type==='boss'){b.variant='alicia';b.spd=46;b.hp*=.85;b.maxhp=b.hp;}
@@ -4839,7 +5392,12 @@ function update(dt){
     if(janAlive)banner((G.char.id==='pa'||G.char.id==='louw')?'AG NEE... JAN. (-25% KRAG)':'JAN? VEG NET AAN. (+25%)');
   }
   // wapens
-  for(const w of G.weapons)fireWeapon(w,dt);
+  for(const w of G.weapons){
+    BRON=bron(w.id);const n0=G.projs.length;
+    fireWeapon(w,dt);
+    for(let i=n0;i<G.projs.length;i++)G.projs[i].src=BRON; // die koeël onthou wie hom geskiet het
+  }
+  BRON=G.skade.ander;
   // rooster + zombies
   rebuildGrid();
   const px=G.x,py=G.y;
@@ -4858,7 +5416,7 @@ function update(dt){
        daar breek albei. Die fase word uit z.wob gesaai — dié is per zombie
        ewekansig by spawn — anders wieg die hele horde in pas.
        Die klem hou 'n opgekikkerde runner van stroboskoop af.               */
-    if(z.gait===undefined){z.gait=z.wob;z.gpx=z.x;z.gpy=z.y;}
+    if(z.gait!==z.gait){z.gait=z.wob;z.gpx=z.x;z.gpy=z.y;}
     else{
       const mv=Math.hypot(z.x-z.gpx,z.y-z.gpy);
       z.gait+=Math.min(mv*.11,dt*9);
@@ -4887,27 +5445,29 @@ function update(dt){
       }
     }
     if(z.confT>0)z.confT-=dt;
+    if(z.naT>0)z.naT-=dt;
     if(z.druk>0)z.druk-=dt;
     if(z.bleed){
-      z.bleed.t-=dt;z.hp-=z.bleed.dps*dt;bloeiSyfer(z,dt);
+      z.bleed.t-=dt;bloeiSyfer(z,dt);skaaf(z,z.bleed.dps*dt,z.bleed.src);
       if(z.bleed.t<=0)z.bleed=null;
-      if(z.hp<=0&&!z.dead){z.dead=true;killZombie(z);continue;}
+      if(z.dead)continue;
     }
     if(z.type==='boss'&&!z.variant){ // die Ram verlam Danie elke minuut
-      z.paraT=(z.paraT===undefined?60:z.paraT)-dt;
-      if(z.paraT<=0){
+      z.paraT=z.paraT-(z.st==='windup'||z.st==='charge'?0:dt); // nooit midde-in 'n storm nie: dan kan hy nie wegtree nie
+      if(z.paraT<=0&&!G.tele.some(teleLeef)){ // ook nie terwyl 'n ANDER baas se merk leef nie: die verlamming wag tot die merk weg is. Elke baas-tak hieronder begin op sy beurt niks teen 'n verlamde vegter nie
         z.paraT=60;
         if(G.char.id==='danie'){G.paralyzeT=2;banner('DIE RAM VERLAM DANIE!');SND.hurt();}
       }
     }
     if(z.variant==='jan'){ // Jan se refrein
-      z.sayT=(z.sayT===undefined?2:z.sayT)-dt;
+      z.sayT-=dt;
       if(z.sayT<=0){z.sayT=rand(7,11);z.sayShow=3.2;z.sayMsg=null;sayJan();} // sayMsg terug na die refrein
       if(z.sayShow>0)z.sayShow-=dt;
     }
-    if(z.stun>0){z.stun-=dt;}
+    if(z.stun>0){z.stun-=dt;losSlag(z);}
     else if(z.ally>0){ // omgekeerde zombie veg vir jou
-      z.ally-=dt;
+      losSlag(z);
+      if((z.ally-=dt)<=0)draaiTerug(z);
       if(z.allyCd>0)z.allyCd-=dt;
       near(z.x,z.y,220,NB);
       let tgt=null,td=220*220;
@@ -4921,7 +5481,9 @@ function update(dt){
         z.x+=(tgt.x-z.x)/dd*z.spd*1.2*dt;z.y+=(tgt.y-z.y)/dd*z.spd*1.2*dt;
         if(dd<z.r+tgt.r+3&&z.allyCd<=0){
           z.allyCd=.5;
-          hurtZombie(tgt,z.dmg*(2+.5*(G.passives.volgendeweek||0)),(tgt.x-z.x)*.05,(tgt.y-z.y)*.05);
+          BRON=z.allyB||G.skade.ander;
+          hurtZombie(tgt,z.dmg*(2+.5*(G.passives.volgendeweek||0))*vegterSkade(),(tgt.x-z.x)*.05,(tgt.y-z.y)*.05);
+          BRON=G.skade.ander;
         }
       }
     }
@@ -4937,17 +5499,17 @@ function update(dt){
       if(z.st==='windup'){
         z.stT-=dt;
         if(R()<.6&&G.parts.length<280)G.parts.push({tp:'dot',x:z.x+rand(-16,16),y:z.y+26,vx:rand(-30,30),vy:rand(-72,-22),t:0,life:.55,col:'#8a6a7a',r:3});
-        if(z.stT<=0){z.st='charge';z.stT=1.6;z.dmg=z.dmgC;z.cvx=dx/d*520;z.cvy=dy/d*520;SND.slash();}
+        mikBaan(z,MIK.jan);
+        if(z.stT<=0){z.st='charge';z.stT=MIK.jan.dur+.1;z.dmg=z.dmgC;z.cvx=Math.cos(z.mikA)*MIK.jan.spd;z.cvy=Math.sin(z.mikA)*MIK.jan.spd;SND.slash();}
       }else if(z.st==='charge'){
-        z.stT-=dt;z.x+=z.cvx*dt;z.y+=z.cvy*dt;
-        z.x=clamp(z.x,40,WORLD_W-40);z.y=clamp(z.y,40,WORLD_H-40);
+        z.stT-=dt;const klaar=stormStap(z,dt,MIK.jan);
         if(R()<.5&&G.parts.length<280)G.parts.push({tp:'dot',x:z.x+rand(-12,12),y:z.y+24,vx:rand(-36,36),vy:rand(-46,-8),t:0,life:.4,col:'#8a6a7a',r:2.5});
-        if(muurTref(z));else if(z.stT<=0){z.st='cool';z.stT=2;z.dmg=z.dmg0;}
+        if(muurTref(z));else if(klaar||z.stT<=0){z.st='cool';z.stT=2;z.dmg=z.dmg0;z.mikVas=false;}
       }else{
         if(z.st==='cool'){z.stT-=dt;if(z.stT<=0){z.st='walk';z.chargeCd=3.5;}}
         else if(z.chargeCd>0)z.chargeCd-=dt;
-        else if(d<2200&&d>140){ // 2200 ~ verder as een skerm: hy mag van buite die oog af storm
-          z.st='windup';z.stT=1.4;
+        else if(d<2200&&d>140&&!(G.paralyzeT>0)&&mikBegin(z,MIK.jan,'#ff5a7a')){ // 2200 ~ verder as een skerm: hy mag van buite die oog af storm
+          z.st='windup';z.stT=MIK.jan.wind;
           // die skreeu: forseer die stem verby die 4s-keerklep, wys 'n eie borrel,
           // en stel die gewone refrein terug sodat hy nie oor homself praat nie.
           sayJan(true);z.sayMsg='JY WEET TE VEEL!';z.sayShow=2.4;z.sayT=rand(7,11);
@@ -4966,29 +5528,29 @@ function update(dt){
           vx:rand(-24,24),vy:rand(-78,-26),t:0,life:.6,col:VRIEND.gloed,r:rand(2,3.6)});
         if(z.stT<=0){
           z.st='cool';z.stT=1.3;z.roepR=0;z.chargeCd=9;
-          const n=4+Math.min(4,G.bossStage);   // groter roep in latere stadiums
-          if(G.zombies.length<CAP+30)for(let i=0;i<n;i++){
-            const a2=i/n*TAU+R()*.5, dd=rand(340,470); // >300: spawnZombie se eie speler-wag
-            let sx=clamp(G.x+Math.cos(a2)*dd,40,WORLD_W-40),
-                sy=clamp(G.y+Math.sin(a2)*dd,40,WORLD_H-40);
-            if(MUUR_N){const sn=snapWalkable(sx,sy);sx=sn[0];sy=sn[1];}
-            spawnZombie(i%3===0?'runner':'plaas',sx,sy,null,true);
-            boomParts(sx,sy,9,VRIEND.gloed);
+          let i=0;
+          for(const m of G.tele)if(m.z===z){   // elke ring kry sy man, presies waar die merk gelê het
+            if(m.w>0){ // die ring op jou kop: staan jy nog daarin, slaan dit soos sy lyf (.1: sy lyf byt nie in dieselfde raam ook nie). Geen man nie
+              if(dist2(m.x,m.y,G.x,G.y)<m.r*m.r&&G.dying==null&&z.dmg>0){BYTERS.push(z);z.atkCd=Math.max(z.atkCd,.1);}
+              boomParts(m.x,m.y,9,VRIEND.gloed);continue;
+            }
+            roepMan(i++%3===0?'runner':'plaas',m.x,m.y);
+            boomParts(m.x,m.y,9,VRIEND.gloed);
           }
           G.shake=Math.max(G.shake,5);SND.boom();
         }
       }else{
         if(z.st==='cool'){z.stT-=dt;if(z.stT<=0)z.st='walk';}
         else if(z.chargeCd>0)z.chargeCd-=dt;
-        else if(d<1500){
-          z.st='roep';z.stT=1.2;z.roepR=0;SND.boss();G.shake=Math.max(G.shake,3);
+        else if(d<1500&&!(G.paralyzeT>0)&&roepMerk(z,4+Math.min(4,G.bossStage))){ // groter roep in latere stadiums
+          z.st='roep';z.stT=MIK.john.wind;z.roepR=0;SND.boss();G.shake=Math.max(G.shake,3);
           if(!z.roepShown){z.roepShown=true;banner(VRIEND.roep);} // banner net die eerste keer
         }
-        // hou afstand: te naby en hy gly weg, plus 'n sywaartse dryf sodat
-        // hy nooit 'n staande teiken is nie
-        const sp=z.spd*(d<340?-.85:.6);
+        // hou afstand (JOHN): te naby en hy gly weg, te ver en hy haal jou in, plus 'n sywaartse
+        // dryf sodat hy nooit 'n staande teiken is nie
+        const sp=z.spd*(d<JOHN.hou?-JOHN.wyk:d>JOHN.ver?JOHN.haal:JOHN.nader);
         z.x+=dx/d*sp*dt;z.y+=dy/d*sp*dt;
-        z.x+=-dy/d*z.spd*.5*dt;z.y+=dx/d*z.spd*.5*dt;
+        z.x+=-dy/d*z.spd*JOHN.dryf*dt;z.y+=dx/d*z.spd*JOHN.dryf*dt;
       }
     }
     else if(z.type==='boss'&&z.variant==='alicia'){
@@ -5004,18 +5566,21 @@ function update(dt){
       if(z.st==='windup'){
         z.stT-=dt;
         if(R()<.5&&G.parts.length<280)G.parts.push({tp:'dot',x:z.x+rand(-14,14),y:z.y+rand(-22,8),vx:rand(-16,16),vy:rand(-44,-14),t:0,life:.5,col:'#e05a7a',r:2.5});
+        const m=G.tele.find(teleVan,z);
+        if(m&&!m.r&&z.stT<=MIK.alicia.slot){ // die plek word .45s vooraf gekies en gewys; daarna skuif dit nie weer nie
+          const ang=Math.atan2(z.y-tY,z.x-tX)+rand(-.7,.7),q=landPlek(tX+Math.cos(ang)*MIK.alicia.ver,tY+Math.sin(ang)*MIK.alicia.ver,z.r);
+          m.x=q.x;m.y=q.y;m.r=z.r+12;
+        }
         if(z.stT<=0){
-          const ang=Math.atan2(z.y-tY,z.x-tX)+rand(-.7,.7);
           boomParts(z.x,z.y,10,'#c9a0a8');
-          z.x=clamp(tX+Math.cos(ang)*150,40,WORLD_W-40);
-          z.y=clamp(tY+Math.sin(ang)*150,40,WORLD_H-40);
+          if(m&&m.r){z.x=m.x;z.y=m.y;}
           boomParts(z.x,z.y,14,'#e05a7a');
           z.st='linger';z.stT=1.1;SND.hum();G.shake=Math.max(G.shake,4);
         }
       }else{
         if(z.st==='linger'){z.stT-=dt;if(z.stT<=0){z.st='walk';z.chargeCd=7;}}
         else if(z.chargeCd>0)z.chargeCd-=dt;
-        else if(d>260&&d<1600){z.st='windup';z.stT=.9;SND.boss();}
+        else if(d>260&&d<1600&&!(G.paralyzeT>0)&&teleNuwe(z,'kring','windup',MIK.alicia.slot,'#ff6aa0')){z.st='windup';z.stT=MIK.alicia.wind;SND.boss();}
         z.x+=dx/d*z.spd*dt;z.y+=dy/d*z.spd*dt;
       }
     }
@@ -5023,16 +5588,16 @@ function update(dt){
       if(z.st==='windup'){
         z.stT-=dt;
         if(R()<.5&&G.parts.length<280)G.parts.push({tp:'dot',x:z.x+rand(-18,18),y:z.y+32,vx:rand(-44,44),vy:rand(-54,-8),t:0,life:.5,col:'#b8a06a',r:3.5});
-        if(z.stT<=0){z.st='charge';z.stT=1.3;z.dmg=z.dmgC;z.cvx=dx/d*460;z.cvy=dy/d*460;SND.slash();}
+        mikBaan(z,MIK.ram);
+        if(z.stT<=0){z.st='charge';z.stT=MIK.ram.dur+.1;z.dmg=z.dmgC;z.cvx=Math.cos(z.mikA)*MIK.ram.spd;z.cvy=Math.sin(z.mikA)*MIK.ram.spd;SND.slash();}
       }else if(z.st==='charge'){
-        z.stT-=dt;z.x+=z.cvx*dt;z.y+=z.cvy*dt;
-        z.x=clamp(z.x,40,WORLD_W-40);z.y=clamp(z.y,40,WORLD_H-40);
+        z.stT-=dt;const klaar=stormStap(z,dt,MIK.ram);
         if(R()<.4&&G.parts.length<280)G.parts.push({tp:'dot',x:z.x+rand(-10,10),y:z.y+30,vx:rand(-32,32),vy:rand(-40,-6),t:0,life:.4,col:'#b8a06a',r:3});
-        if(muurTref(z));else if(z.stT<=0){z.st='cool';z.stT=1.6;z.dmg=z.dmg0;}
+        if(muurTref(z));else if(klaar||z.stT<=0){z.st='cool';z.stT=1.6;z.dmg=z.dmg0;z.mikVas=false;}
       }else{
         if(z.st==='cool'){z.stT-=dt;if(z.stT<=0){z.st='walk';z.chargeCd=5;}}
         else if(z.chargeCd>0)z.chargeCd-=dt;
-        else if(d<1200&&d>120){z.st='windup';z.stT=1;SND.boss();}
+        else if(d<1200&&d>120&&!(G.paralyzeT>0)&&mikBegin(z,MIK.ram,'#ff7a3c')){z.st='windup';z.stT=MIK.ram.wind;SND.boss();}
         z.x+=dx/d*z.spd*dt;z.y+=dy/d*z.spd*dt;
       }
     }
@@ -5040,16 +5605,18 @@ function update(dt){
       if(z.st==='windup'){
         z.stT-=dt;
         if(R()<.25&&G.parts.length<280)G.parts.push({tp:'dot',x:z.x+rand(-10,10),y:z.y+14,vx:rand(-24,24),vy:rand(-34,-6),t:0,life:.4,col:'#b8a06a',r:2.5});
-        if(z.stT<=0){z.st='charge';z.stT=1.05;z.dmg=z.dmgC;z.cvx=dx/d*330;z.cvy=dy/d*330;SND.slash();}
+        if(z.stT>MIK.vark.slot)z.mikA=Math.atan2(dy,dx); // die laaste .25s draai hy nie meer nie
+        if(z.stT<=0){z.st='charge';z.stT=MIK.vark.dur;z.dmg=z.dmgC;z.cvx=Math.cos(z.mikA)*MIK.vark.spd;z.cvy=Math.sin(z.mikA)*MIK.vark.spd;SND.slash();}
       }else if(z.st==='charge'){
         z.stT-=dt;z.x+=z.cvx*dt;z.y+=z.cvy*dt;
         if(muurTref(z));else if(z.stT<=0){z.st='cool';z.stT=1.8;z.dmg=z.dmg0;}
       }else{
         if(z.st==='cool'){z.stT-=dt;if(z.stT<=0)z.st='walk';}
-        else if(d<420&&d>130){z.st='windup';z.stT=.8;}
+        else if(d<420&&d>130){z.st='windup';z.stT=MIK.vark.wind;}
         z.x+=dx/d*z.spd*dt;z.y+=dy/d*z.spd*dt;
       }
     }
+    else if(z.type==='bul'&&bulTik(z,dt,dx,dy,d)){} // teken, stoot of blaas; anders stap hy gewoon hieronder verder
     // ERDVARK — eie tak (broers-40 se :2166-presedent: moenie 'n gedeelde hek verbreed nie).
     // Hy soek jou nooit. Hy dwaal na sy eie punte, grawe, en los gate. Kom jy naby, vlug hy.
     else if(z.type==='erdvark'){
@@ -5121,8 +5688,9 @@ function update(dt){
     // raak speler — versamel nou, slaan later toe (sien VASBYT)
     if(z.atkCd>0)z.atkCd-=dt;
     const rr=z.r+G.r-2;
-    if(pd<rr&&z.atkCd<=0&&G.dying==null&&!(z.ally>0)&&z.dmg>0)BYTERS.push(z);
+    if(pd<rr&&z.atkCd<=0&&G.dying==null&&!(z.ally>0)&&z.dmg>0&&z.type!=='bul')BYTERS.push(z); // 'n bul byt net in sy stoot (bulTik)
   }
+  teleTik();
   vasbyt(dt);
   if(G.dying!=null)return;
   // skeiding (lig)
@@ -5136,14 +5704,12 @@ function update(dt){
           const d=Math.sqrt(d2),push=(rr-d)*.5/d;
           a.x-=dx*push;a.y-=dy*push;b2.x+=dx*push;b2.y+=dy*push;
           if(a.druk>0&&!b2.dead&&!(b2.ally>0)){
-            b2.hp-=a.dmg*a.drukF*dt;
-            if(b2.hp<=0){b2.dead=true;killZombie(b2);}
-            else if(a.drukS&&!(b2.druk>0)&&b2.type!=='boss'){b2.druk=Math.min(a.druk,1.5);b2.drukF=a.drukF*.7;drukSpring(a,b2);} // Massahisterie versprei
+            skaaf(b2,a.dmg*a.drukF*dt,a.drukB);
+            if(!b2.dead&&a.drukS&&!(b2.druk>0)&&b2.type!=='boss'){b2.druk=Math.min(a.druk,1.5);b2.drukF=a.drukF*.7;b2.drukB=a.drukB;drukSpring(a,b2);} // Massahisterie versprei
           }
           if(b2.druk>0&&!a.dead&&!(a.ally>0)){
-            a.hp-=b2.dmg*b2.drukF*dt;
-            if(a.hp<=0){a.dead=true;killZombie(a);}
-            else if(b2.drukS&&!(a.druk>0)&&a.type!=='boss'){a.druk=Math.min(b2.druk,1.5);a.drukF=b2.drukF*.7;drukSpring(b2,a);}
+            skaaf(a,b2.dmg*b2.drukF*dt,b2.drukB);
+            if(!a.dead&&b2.drukS&&!(a.druk>0)&&a.type!=='boss'){a.druk=Math.min(b2.druk,1.5);a.drukF=b2.drukF*.7;a.drukB=b2.drukB;drukSpring(b2,a);}
           }
         }
       }
@@ -5152,25 +5718,30 @@ function update(dt){
   for(const b of G.bales)b.kou=0; // STRUK-VASBYT: hoogstens 3 kouers per baal per raam (die PLAAS-model)
   for(const z of G.zombies)if(!z.dead){
     z.x=clamp(z.x,20,WORLD_W-20);z.y=clamp(z.y,20,WORLD_H-20);
-    pushOut(z);
+    if(!mikPen(z))pushOut(z);
     if(G.grens&&z.type!=='boss'&&!z.grensIn){ // grense word gerespekteer
       const gx=z.x-G.grens.x,gy=z.y-G.grens.y,gr=G.grens.r+z.r,gd2=gx*gx+gy*gy;
       if(gd2<gr*gr&&gd2>0){
         const gd=Math.sqrt(gd2);z.x=G.grens.x+gx/gd*gr;z.y=G.grens.y+gy/gd*gr;
         // kontak-terugvoer op die draad self (nie by die lyf nie). Die kans word deur die horde-grootte
         // gedeel: 200 zombies teen die draad gee steeds net 'n paar vonke per raam, nie 'n vol part-kap nie.
-        if(!LOWFX&&G.parts.length<252&&R()<(G.grens.shock?3:1)/Math.max(8,G.zombies.length)){
+        if(!LOWFX&&G.parts.length<252&&R()<(G.grens.evo?3:1)/Math.max(8,G.zombies.length)){
           const nx=gx/gd, ny=gy/gd, px=G.grens.x+nx*G.grens.r, py=G.grens.y+ny*G.grens.r;
-          if(G.grens.shock){ // Elektriese Heining: wit-blou vonke wat langs die draad wegskiet
+          if(G.grens.evo){ // Elektriese Heining: wit-blou vonke wat langs die draad wegskiet
             G.parts.push({tp:'vonk',x:px,y:py,t:0,life:.16,r:10,lw:2,col:'#dff2ff'});
             for(let s=0;s<2;s++){const sg=s?1:-1, tx=-ny*sg, ty=nx*sg;
               G.parts.push({tp:'streep',x:px,y:py,vx:tx*110+nx*40,vy:ty*110+ny*40,ang:Math.atan2(ty,tx),len:10,lw:1.5,t:0,life:.22,col:'#7ec8ff'});}
           }else G.parts.push({tp:'stof',x:px,y:py+3,vx:nx*30,vy:ny*30,dmp:.86,t:0,life:.35,r:4,al:.3,col:'#8a7a52'});
         }
-        if(G.grens.shock){z.hp-=G.grens.shock*G.dmgMul*dt;flits(z,0);z.slowT=.4;if(z.hp<=0){z.dead=true;killZombie(z);}}
+        if(G.grens.shock&&!(z.ally>0)){flits(z,0);if(G.grens.evo)z.slowT=.4;skaaf(z,G.grens.shock*G.dmgMul*dt,G.grens.src);}
       }
     }
-    for(let bi=0;bi<G.bales.length;bi++){
+    else if(G.grens&&z.type==='boss'){ // 'n baas loop deur die draad, maar die draad byt hom
+      const gd=Math.sqrt(dist2(z.x,z.y,G.grens.x,G.grens.y))-G.grens.r;
+      if(gd<z.r&&gd>-z.r)skaaf(z,G.grens.shock*G.dmgMul*dt,G.grens.src);
+      if(z.dead)continue;
+    }
+    if(hinder(z.x,z.y,z.r)&2)for(let bi=0;bi<G.bales.length;bi++){
       const b=G.bales[bi];
       if(b.hp>0&&dist2(z.x,z.y,b.x,b.y)<(b.r+z.r+4)*(b.r+z.r+4)){
         // hoogstens 3 kouers, elk 7 LP/s — die VASBYT-les, nie die ou hooibaal-fout
@@ -5235,6 +5806,7 @@ function update(dt){
     f.t-=dt;if(f.t<=0){f.dead=true;continue;}
     f.tick-=dt;
     if(f.tick<=0){
+      BRON=f.src||G.skade.ander;
       f.tick=.3;near(f.x,f.y,f.r+20,NB);
       for(const z of NB)if(!z.dead&&!(z.ally>0)&&dist2(f.x,f.y,z.x,z.y)<(f.r+z.r)*(f.r+z.r))hurtZombie(z,f.dmg,0,0);
     }
@@ -5244,6 +5816,7 @@ function update(dt){
     q.t-=dt;if(q.t<=0){q.dead=true;continue;}
     q.tick-=dt;
     if(q.tick<=0){
+      BRON=q.src||G.skade.ander;
       q.tick=.35;near(q.x,q.y,q.r+20,NB);
       for(const z of NB){
         if(z.dead||z.ally>0||dist2(q.x,q.y,z.x,z.y)>=(q.r+z.r)*(q.r+z.r))continue;
@@ -5252,6 +5825,7 @@ function update(dt){
       }
     }
   }
+  BRON=G.skade.ander;
   if(G.poolTick>0)G.poolTick-=dt;
   if(G.poolTick<=0&&G.dying==null&&!(G.feesT>0)&&!G.onthul.length){ // suur ignoreer G.inv, maar nie die baas-fees nie
     for(const q of G.pools){
@@ -5266,6 +5840,7 @@ function update(dt){
   }
   // projektiele
   for(const p of G.projs){
+    BRON=p.src||G.skade.ander;
     if(p.k==='klip'){
       const step=420*dt;p.prog+=step/p.tot;
       p.x=p.sx+(p.tx-p.sx)*p.prog;p.y=p.sy+(p.ty-p.sy)*p.prog;
@@ -5283,7 +5858,7 @@ function update(dt){
           fxStrk(p.tx,p.ty,Math.cos(aa)*ss,Math.sin(aa)*ss*.65,'#9a9187',2.4,rand(.2,.34));}
         boomParts(p.tx,p.ty,4,'#7a7168');
         G.shake=Math.max(G.shake,2.8);
-        near(p.tx,p.ty,p.aoe+30,NB);
+        near(p.tx,p.ty,p.aoe+BAAS_R,NB);
         for(const z of NB){
           if(z.dead)continue;
           if(dist2(p.tx,p.ty,z.x,z.y)<(p.aoe+z.r)*(p.aoe+z.r))
@@ -5302,7 +5877,7 @@ function update(dt){
         boomParts(p.tx,p.ty,6,'#7a4fb0');
         if(!LOWFX)for(let i=0;i<3;i++){const aa=R()*TAU,ss=rand(30,80); // pers inkwolkies
           fxPuf(p.tx+Math.cos(aa)*6,p.ty+Math.sin(aa)*6,Math.cos(aa)*ss,Math.sin(aa)*ss*.5-10,R1*.12,R1*.35,4,rand(.3,.5),.6);}
-        near(p.tx,p.ty,R1+30,NB);
+        near(p.tx,p.ty,R1+BAAS_R,NB);
         for(const z of NB){
           if(z.dead||z.ally>0)continue;
           if(dist2(p.tx,p.ty,z.x,z.y)<(R1+z.r)*(R1+z.r)){
@@ -5310,7 +5885,7 @@ function update(dt){
             if(!z.dead&&z.type!=='boss')z.confT=Math.max(z.confT||0,p.conf); // ink in die oë: hulle dwaal (wysheidstaf-meganiek)
           }
         }
-        if(p.evo&&G.inkpools.length<30)G.inkpools.push({x:p.tx,y:p.ty,r:R1*.8,t:3.2,tick:0,dmg:p.pdmg,conf:p.conf}); // Laaste Hoofstuk
+        if(p.evo&&G.inkpools.length<30)G.inkpools.push({src:p.src,x:p.tx,y:p.ty,r:R1*.8,t:3.2,tick:0,dmg:p.pdmg,conf:p.conf}); // Laaste Hoofstuk
       }
       continue;
     }
@@ -5348,7 +5923,7 @@ function update(dt){
       }
     }
     if(p.k==='vurk'){p.rot+=dt*8; // draai behoorlik — 'n gegooide vurk tuimel, hy sweef nie
-      if(p.fireTrail){p.ft=(p.ft||0)-dt;if(p.ft<=0&&G.fires.length<40){p.ft=.12;G.fires.push({x:p.x,y:p.y,r:22,t:1.6,dmg:p.dmg*.35,tick:0});}}
+      if(p.fireTrail){p.ft=(p.ft||0)-dt;if(p.ft<=0&&G.fires.length<40){p.ft=SPIT.vuurEl;G.fires.push({src:p.src,x:p.x,y:p.y,r:SPIT.vuurR,t:SPIT.vuurT,dmg:p.dmg*.35,tick:0});}}
     }
     // BOOGBAAN: die pyl los 'n vervagende spoor sodat jy die skootlyn sien
     if(p.arrow&&!LOWFX){p.ft=(p.ft||0)-dt;
@@ -5357,7 +5932,7 @@ function update(dt){
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     p.life-=dt;
     if(p.life<=0||p.x<-40||p.x>WORLD_W+40||p.y<-40||p.y>WORLD_H+40){
-      if(p.fire&&G.fires.length<40&&p.life<=0)G.fires.push({x:p.x,y:p.y,r:26,t:2,dmg:p.dmg*.6,tick:0});
+      if(p.fire&&G.fires.length<40&&p.life<=0)G.fires.push({src:p.src,x:p.x,y:p.y,r:26,t:2,dmg:p.dmg*.6,tick:0});
       p.dead=true;continue;
     }
     near(p.x,p.y,p.r+34,NB);
@@ -5389,6 +5964,7 @@ function update(dt){
       }
     }
   }
+  BRON=G.skade.ander;
   // juwele & drops
   const mr2=G.magnetR*G.magnetR;
   for(const g of G.gems){
@@ -5920,6 +6496,20 @@ function syfersTeken(c,camX,camY){
   c.globalAlpha=1;
 }
 /* ============================== LEVEL-UP ============================== */
+/* ---- DEK: hoe hard die kaarte na jou plan toe leun ----
+   DEK_STERK: 1 = soos ontwerp; .5 = halfpad; 2 = dubbel. 0 = presies die ou dek, saad vir saad (ook sonder vaste kaarte en Laaste Skep).
+   DEK_RYP: eers as 'n wapen hierdie vlak het, begin die dek sy evolusie-passief aanbeveel. Voor dit is wapenvlakke belangriker. */
+const DEK_STERK=1, DEK_RYP=3;
+/* ---- DEK: LAASTE SKEP — stapelkaarte vir as die bou vol is ----
+   Tellings leef in G.skep, recalc() pas hulle toe, die kiekie dra hulle. */
+/* per = een skep; maks = plafon in skeppe. Totaal by die plafon: Sout +60% skade, Koffie -20% herlaaityd,
+   Vleis +60% maks LP (Bly Maar Kalm se genesing groei saam), Pap +.25 radius (tel by soos Kruithoring). '#' in desc = per as persent. */
+const SKEP={
+ d:{per:.04,maks:15,name:'Nog Sout',desc:'+#% skade. Net ’n knippie.'},
+ c:{per:.02,maks:10,name:'Nog Koffie',desc:'-#% herlaaityd. Slaap is vir môre.'},
+ h:{per:.04,maks:15,name:'Nog Vleis',desc:'+#% LP. Daar is altyd plek vir nog.'},
+ a:{per:.025,maks:10,name:'Nog Pap',desc:'+#% plofradius. Pap hou jou staande.'},
+};
 function buildChoices(){
   const pool=[];
   for(const w of G.weapons)if(!WEAPONS[w.id].super&&w.lvl<WEAPON_MAX)
@@ -5934,6 +6524,7 @@ function buildChoices(){
       // eksemplaar deel die super se vuurblok (honde dubbel-spoed) en sy opgraderings is dood
       if(COMBOS.some(cb=>(cb.a===id||cb.b===id)&&G.weapons.some(w=>w.id===cb.id)))continue;
       if(['windbuks','rewolwer','haelgeweer','uzi'].includes(id)&&G.weapons.some(w=>w.id==='r4'))continue;
+      if(DEK_STERK>0&&G.weapons.length<2&&['projeksie','grense','groepsdruk'].includes(id))continue; // DEK: hulpwapens maak nie self dood nie — nooit jou TWEEDE wapen nie
       pool.push({kind:'w',id,nu:true,lvl:1}); // supers NET via SAAMSMELT/R4
     }
   { // kenmerk tel nie teen die gleuwe nie en word altyd aangebied
@@ -5947,15 +6538,15 @@ function buildChoices(){
     }
   }
   for(let i=pool.length-1;i>0;i--){const j=(R()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]];}
-  const out=pool.slice(0,3);
-  // waarborg ten minste een OPGRADERING-kaart as een beskikbaar is (a3 se evolusie-regstelling:
-  // 'n nuwe wapen tel nie — opgraderings is wat vlak 5 en dus evolusies bereikbaar maak)
-  if(!out.some(c=>c.kind==='w'&&!c.nu)){
-    const w=pool.find(c=>c.kind==='w'&&!c.nu);
-    if(w)out[out.length-1]=w;
+  /* ---- DEK: kaarte wat jou plan ken ----
+     Geweegde skommel (sleutel R^(1/g), hoogste eerste): die passief wat 'n RYP wapen van jou nog vir sy
+     evolusie kort weeg 3, 'n nuwe wapen weeg 1.5 solank jy minder as drie dra, die res 1. */
+  const kort=c=>c.kind==='p'&&c.nu&&G.weapons.some(w=>!w.evo&&w.lvl>=DEK_RYP&&EVOS[w.id]&&EVOS[w.id].pass===c.id);
+  const nuweW=c=>c.kind==='w'&&c.nu;
+  if(DEK_STERK>0){
+    for(const c of pool)c.k=Math.pow(R(),1/(1+DEK_STERK*(kort(c)?2:(nuweW(c)&&G.weapons.length<3?.5:0))));
+    pool.sort((a,b)=>b.k-a.k);
   }
-  while(out.length<3)out.push(out.length===1?{kind:'heal'}:{kind:'munt'});
-  if(!out.length)out.push({kind:'heal'},{kind:'munt'},{kind:'heal'});
   // SAAMSMELT: as twee ge-evolueerde maats teenwoordig is
   const combo=COMBOS.find(cb=>{
     if(G.weapons.some(w=>w.id===cb.id))return false;
@@ -5970,7 +6561,41 @@ function buildChoices(){
   if(G.char.id==='pa'&&!G.weapons.some(w=>w.id==='r4')&&
      ['windbuks','rewolwer','haelgeweer','uzi'].every(id=>G.weapons.find(w=>w.id===id&&w.lvl>=WEAPON_MAX)))
     specials.push({kind:'r4'});
-  specials.slice(0,3).forEach((s,i)=>{out[i]=s;});
+  if(!(DEK_STERK>0)){ // die ou dek, onveranderd: spesiales lê bo-oor, padkos en munte vul op
+    const out=pool.slice(0,3);
+    if(!out.some(c=>c.kind==='w'&&!c.nu)){const w=pool.find(c=>c.kind==='w'&&!c.nu);if(w)out[out.length-1]=w;}
+    while(out.length<3)out.push(out.length===1?{kind:'heal'}:{kind:'munt'});
+    specials.slice(0,3).forEach((s,i)=>{out[i]=s;});
+    return out;
+  }
+  // DEK: twee spesiales wat jy aanhou herrol/oorslaan hou die passief uit: een trek lank wyk almal behalwe die laaste
+  if(G.droog>=6&&specials.length>1&&pool.some(kort)&&specials.splice(0,specials.length-1).some(c=>c.kind==='genade'))G.genadeReady=true;
+  // DEK: vaste kaarte kom ná die spesiales en voor die gewone trek
+  const vas=[], sit=c=>{if(c&&!vas.includes(c))vas.push(c);};
+  const kenm=c=>c.kind==='p'&&c.nu&&!!PASSIVES[c.id].only;
+  if(G.droog>=5)sit(pool.find(kort)); // vyf trekke gemis: die sesde BRING die evolusie-passief
+  if(G.lvl>=4&&!G.kenm)sit(pool.find(kenm)); // eerste trek vanaf vlak 4: wys wie jy is. Kies jy 'n ander kaart, gaan hy terug in die gewone dek
+  if(G.weapons.length===1&&(G.lvl===3||(G.lvl>3&&!G.tweede)))sit(pool.find(nuweW)); // vlak 3: 'n tweede wapen, altyd
+  const out=[...specials,...vas,...pool.filter(c=>!vas.includes(c))].slice(0,3);
+  // waarborg ten minste een OPGRADERING-kaart as een beskikbaar is (a3 se evolusie-regstelling:
+  // 'n nuwe wapen tel nie — opgraderings is wat vlak 5 en dus evolusies bereikbaar maak)
+  if(specials.length<3&&!out.some(c=>c.kind==='w'&&!c.nu)){
+    const w=pool.find(c=>c.kind==='w'&&!c.nu);
+    if(w)out[out.length-1]=w;
+  }
+  /* LAASTE SKEP: die bou is vol, maar die pot nie. Is daar niks meer op te gradeer nie, is EEN kaart altyd munte:
+     geld of krag. Padkos as jy seerkry — of heel laaste, as elke skep sy plafon het (dan twee kaarte, nooit 'n herhaling) */
+  const plek=pool.length?3:2;
+  if(out.length<plek&&G.hp<G.maxhp*.5)out.push({kind:'heal'});
+  if(out.length<plek){
+    const pot=Object.keys(SKEP).filter(k=>G.skep[k]<SKEP[k].maks&&!(k==='c'&&G.cdMul<=.35));
+    while(out.length<plek&&pot.length)out.push({kind:'skep',s:pot.splice((R()*pot.length)|0,1)[0]});
+  }
+  if(out.length<3)out.push({kind:'munt'});
+  if(out.length<3&&!out.some(c=>c.kind==='heal'))out.push({kind:'heal'});
+  // boekhou op wat WERKLIK gewys word — 'n spesiale kaart mag 'n belofte uitstel, nooit opvreet nie (G.kenm: sien pickChoice)
+  if(G.lvl>=3&&(G.weapons.length>1||out.some(nuweW)))G.tweede=true;
+  G.droog=pool.some(kort)&&!out.some(kort)?G.droog+1:0;
   return out;
 }
 function markSeen(cat,id){
@@ -6013,10 +6638,11 @@ function openLevelUp(){
     }else if(c.kind==='combo'){tag='<span class="tag" style="color:#f7d060">SAAMSMELT!</span>';nm=c.combo.name;ds=c.combo.desc;}
     else if(c.kind==='r4'){tag='<span class="tag" style="color:#ffe0a0">PA SE TROTS</span>';nm='R4';ds='Al vier gewere smelt saam in die aanvalsgeweer.';}
     else if(c.kind==='genade'){tag='<span class="tag" style="color:var(--red)">GENADE</span>';nm='Genade';ds='Maak elke gewone zombie dood.';}
+    else if(c.kind==='skep'){const n=G.skep[c.s];tag='<span class="tag" style="color:#f7d060">LAASTE SKEP'+(n?' · '+(n+1):'')+'</span>';nm=SKEP[c.s].name;ds=SKEP[c.s].desc.replace('#',String(+(SKEP[c.s].per*100).toFixed(1)).replace('.',','));}
     else if(c.kind==='heal'){tag='<span class="tag">PADKOS</span>';nm='Padkos';ds='Genees 40 LP.';}
     else{tag='<span class="tag">MUNTE</span>';nm='Blikkie Munte';ds='+30 munte.';}
     let cicon='';
-    const cid=c.id||(c.kind==='combo'?c.combo.id:({heal:'padkos'}[c.kind]||c.kind)); // w/p dra id; r4, genade en munt heet soos hul ikoon
+    const cid=c.id||(c.kind==='combo'?c.combo.id:({heal:'padkos',skep:'skep_'+c.s}[c.kind]||c.kind)); // w/p dra id; r4, genade en munt heet soos hul ikoon
     cicon='<div class="ikoon">'+(iconImg(cid,32)||esc(nm[0]))+'</div>';
     el.innerHTML=tag+cicon+'<h3>'+nm+'</h3>'+pips+'<p>'+ds+'</p>'+hint+'<span class="key">'+(i+1)+'</span>';
     el.onclick=()=>pickChoice(i);
@@ -6050,11 +6676,11 @@ function doReroll(){
 function pickChoice(i){
   if(performance.now()-screenAt<250)return;
   const c=choices[i];if(!c)return;
-  pretKies(c);
+  if(G.lvl>=4&&choices.some(k=>k.kind==='p'&&k.nu&&PASSIVES[k.id].only))G.kenm=true; // DEK: gesien EN gekies — herrol of oorslaan tel nie
   if(c.kind==='w'){
     const w=G.weapons.find(w=>w.id===c.id);
     if(w){w.lvl++;if(c.id==='boerboel')rebuildDogs();}
-    else addWeapon(c.id);
+    else addWeapon(c.id); // die NUUT-uitroep kom van pretKies() onderaan: roepNuut() is die EEN plek wat 'n nuwe wapen aankondig
   }else if(c.kind==='p'){
     G.passives[c.id]=(G.passives[c.id]||0)+1;recalc();
     markSeen('p',c.id);
@@ -6073,9 +6699,10 @@ function pickChoice(i){
     if(!onthulTou(['windbuks','rewolwer','haelgeweer','uzi'],'r4','Die R4','Staan terug, seuns.')){banner('DIE R4! STAAN TERUG, SEUNS.',3);SND.lvl();}
     SND.bang();boomParts(G.x,G.y,40,'#ffe0a0');
   }else if(c.kind==='genade'){
-    G.genadeReady=false;let n=0;
+    G.genadeReady=false;let n=0;const gb=bron('genade');
     for(const z of G.zombies){
       if(z.dead||z.type==='boss'||z.type==='hoed'||z.elite||z.variant)continue;
+      gb.d+=Math.max(0,z.hp);gb.k++;
       z.dead=true;n++;G.kills++;
       G.gems.push({x:z.x,y:z.y,v:z.xp||1});
       if(z.dropMag)G.drops.push({x:z.x,y:z.y,k:'magneet',v:0}); // die golf se magneet-draer mag nie saam verdamp nie
@@ -6084,11 +6711,15 @@ function pickChoice(i){
     // oorloop-juwele SMELT saam soos by killZombie — slice het hul XP weggegooi
     while(G.gems.length>360){const old=G.gems.shift();G.gems[G.gems.length-1].v+=old.v;}
     G.shake=8;SND.boom();banner('GENADE! '+n+' NEER');
-  }else if(c.kind==='heal')G.hp=Math.min(G.maxhp,G.hp+40);
+  }else if(c.kind==='skep'){G.skep[c.s]++;recalc();}
+  else if(c.kind==='heal')G.hp=Math.min(G.maxhp,G.hp+40);
   else G.munte+=30*G.munteMul;
   G.pend--;
   if(G.pend>0)openLevelUp();
   else show('play');
+  /* SAAM: die EEN kies-oomblik is PRET s'n (tok-ting, goue ring bo die nag, NUUT-uitroep). DEK se eie banier, ring in G.parts en klik
+     is weg: twee ringe en twee klanke vir een kaart. DEK se reël bly: heel laaste — gooi die klank, is die kaart klaar gevat en die skerm toe. */
+  pretKies(c);
 }
 
 /* ============================== RENDER ============================== */
@@ -6354,7 +6985,7 @@ function zCols(z){
   if(z.type==='vlakvark'){body='#8a6a4a';dark='#4a3520';}
   if(z.type==='erdvark'){body='#ab8d6e';dark='#4a3520';} // vaal vel, duidelik ligter as die vlakvark
   if(z.type==='skaap'||z.type==='lam'){body='#e8e4d6';dark='#9a927e';}
-  if(z.type==='hoed'){body='#2a2d31';dark='#101214';}
+  if(z.type==='hoed'){body='#41454d';dark='#14161a';}
   if(z.variant==='alicia'){body='#c9a0a8';dark='#7a5560';}
   if(z.variant==='jan'){body='#8aa05a';dark='#4a5530';}
   if(z.variant===VRIEND.id){body=VRIEND.lyf;dark=VRIEND.donker;}
@@ -6386,8 +7017,10 @@ function vkHand(c,x,y,h,kl,rand){ // palm met drie oop vingers en 'n duim, wys n
     vkLid(c,[[x,y],[x+Math.cos(h+f[0])*f[1],y+Math.sin(h+f[0])*f[1]]],ps?1.7:3.6,ps?kl:rand);
   vkOv(c,x,y,2.5,2.5,0,kl);
 }
+function zSl(z){return z.type==='plaas'?'plaas'+z.tint:z.type==='boss'?(z.variant||'ram'):z.type==='hoed'?'klomp':z.type;} // sleutel in ZSPR en ZVERF
+const OOG_W={ram:8,alicia:8,jan:5};function oogW(z){return z.type==='boss'&&OOG_W[zSl(z)]||3;} // hoe wyd die oe staan: 'n breë kop vra wyer oe
 function vkOe(c,z,kl){ // die nagpas teken sy gloei-oe op presies hierdie plek — hou hulle gelyk
-  const ex=z.r*.55+3*Math.cos(1.2),ey=3*Math.sin(1.2),pr=Math.max(1.5,z.r*.1);
+  const w=oogW(z),ex=z.r*.55+w*Math.cos(1.2),ey=w*Math.sin(1.2),pr=w>3?3:Math.max(1.5,z.r*.1);
   c.fillStyle=kl||'#c03020';
   for(const s of[-1,1]){c.beginPath();c.arc(ex,s*ey,pr,0,TAU);c.fill();}
 }
@@ -6459,6 +7092,116 @@ const ZVERF={
     vkGlad(c,[[-13,4],[-9,3.6],[-5.6,6.6],[-9,9],[-13,8]]);vkVul(c,'#94675a','#5a3a30',1.3);      // kaal plek met ribbes
     vkLid(c,[[-10.8,5],[-10,8]],.9,'#d9cfb8');vkLid(c,[[-8.4,5.2],[-7.8,7.6]],.9,'#d9cfb8');
     vkOe(c,z,'#d8402c');
+  },
+  ram(c,z,wol,dk){ // SKAAP RAM: dieselfde swartkop as die skaap, maar die horings dra hom
+    for(const s of[-1,1])for(const p of[[2,28,11,38],[-30,25,-38.5,38.5]]){                          // bene wyd geplant
+      vkLid(c,[[p[0],s*p[1]],[p[2],s*p[3]]],7.5,'#4b4137','#211b15');vkOv(c,p[2]+1.5,s*(p[3]+1.5),5,4,s*.8,'#211b15');}
+    vkOv(c,-45.6,1.5,6,4.6,.3,wol,dk,2.6);
+    const W=[];for(let i=0;i<12;i++){const w=(i+.5)/12*TAU;W.push([-12.5+Math.cos(w)*27,Math.sin(w)*30]);}
+    for(const p of W)vkOv(c,p[0],p[1],9,9,0,dk,dk,4);
+    for(const p of W)vkOv(c,p[0],p[1],9,9,0,wol);vkOv(c,-12.5,0,29,31,0,wol);
+    for(const p of[[-32,-9,7],[-21,-23,6.4],[-30,12,6],[-9,22,6.4],[-15,-6,8],[-3,-24,5]])vkOv(c,p[0],p[1],p[2],p[2]*.8,0,'#f4f1e6');
+    for(const p of[[-38,1,4.4],[-21,5,4],[-26,-16,3.6],[2,24,4]])vkOv(c,p[0],p[1],p[2],p[2]*.7,.4,'#b5ab93'); // vuil koeke wol
+    vkGlad(c,[[-31,15],[-20,10],[-9,13],[-8,22],[-18,29],[-30,25]]);vkVul(c,'#94675a','#5a3a30',2.6);        // kaal plek met ribbes
+    for(const x of[-25,-19.4,-13.8])vkLid(c,[[x-1,14.6],[x+.8,19.6],[x-.4,24.6]],2,'#d9cfb8');
+    vkGlad(c,[[-22,-17],[-13,-21],[-8,-14],[-14,-10],[-21,-11]]);vkVul(c,'#94675a','#5a3a30',2.2);
+    vkGlad(c,[[2,-12],[14,-16],[27,-16],[36,-11],[45.5,-9.6],[50,0],[45.5,9.6],[36,11],[27,16],[14,16],[2,12]]);vkVul(c,'#4b4137','#211b15',3);
+    vkOv(c,42.6,0,5.4,7.4,0,'#7b6a59');vkOv(c,45.4,-3.2,1.4,1.8,.4,'#211b15');vkOv(c,45.4,3.2,1.4,1.8,-.4,'#211b15');vkOv(c,25,0,7,3,0,'#65574a');
+    vkLid(c,[[30.5,-6],[34,-1],[37,5.4]],1.8,'#94675a');                                                   // ou letsel oor die neus
+    for(const s of[-1,1]){                                                                                  // horing: een krul agteruit, uit en weer vorentoe
+      const H=[],n=s<0?18:22;for(let i=0;i<=n;i++){const t=i/22,g=-1.6-t*5.5,q=20.5-t*11;H.push([15.5+Math.cos(g)*q,s*(27+Math.sin(g)*q),7-t*4.9,g]);}
+      for(const h of H)vkOv(c,h[0],h[1],h[2],h[2],0,'#4a3f28','#4a3f28',3.4);
+      for(const h of H)vkOv(c,h[0],h[1],h[2],h[2],0,'#cbb98c');
+      for(let i=1;i<n;i+=2){const h=H[i],x=Math.cos(h[3])*h[2]*.82,y=s*Math.sin(h[3])*h[2]*.82;vkLid(c,[[h[0]-x,h[1]-y],[h[0]+x,h[1]+y]],1.5,'#8d7b51');}
+    }
+    const K=[[7,-4,5.4],[7,4.4,5.4],[14.5,-3.4,4.6],[15.5,3.2,4.4],[19.5,-.2,3.4]];                          // kuif tussen die horings
+    for(const p of K)vkOv(c,p[0],p[1],p[2],p[2]*.9,0,dk,dk,3);for(const p of K)vkOv(c,p[0],p[1],p[2],p[2]*.9,0,wol);vkOv(c,9,0,5,4,0,'#f4f1e6');
+    for(const s of[-1,1])vkLid(c,[[20.6,s*12],[30,s*3.4]],2.6,'#211b15');                                    // frons
+    vkOe(c,z,'#ff5030');
+  },
+  klomp(c,z,pak,dk){ // DIE KLOMP: tien in swart pakke, skouer aan skouer; die hoed self is 'n aparte, regop prent
+    const vel='#93a86a',vd='#3c4f2e';
+    for(const s of[-1,1]){vkLid(c,[[-4,s*4.4],[-12,s*(s<0?5.4:7)]],5,pak,dk);vkOv(c,s<0?-14.4:-16,s*(s<0?5.6:7.4),4,2.5,-s*.15,'#5b3a24','#1c110a',1.2);} // broek en blink skoene
+    for(const s of[-1,1]){vkLid(c,[[1,s*12],[9,s*13.4],[14.4,s*8.6]],5,pak,dk);vkLid(c,[[14.6,s*8.4],[15.8,s*7.6]],4.4,'#e0dac4');vkHand(c,17.4,s*6.6,-s*.2,vel,vd);} // moue, wit mansjette
+    vkGlad(c,[[7,-5],[5.6,-14],[-1,-16.4],[-8,-12],[-9.6,0],[-8,12],[-1,16.4],[5.6,14],[7,5]]);vkVul(c,pak,dk);
+    vkOv(c,-1,-10.6,4,3.6,0,'#5a5f69');vkOv(c,-1,10.6,4,3.6,0,'#5a5f69');vkLid(c,[[-3,0],[-9,0]],1.3,dk); // skouers en die naat agter
+    vkGlad(c,[[2,-7],[9,-6.4],[11.6,0],[9,6.4],[2,7]]);vkVul(c,'#e0dac4',dk,1.4);                    // wit kraag
+    vkOv(c,5.4,0,6.7,6.4,0,vel,vd,2);vkOv(c,9.4,0,2.4,3.6,0,'#b4c68a');vkOv(c,2.4,0,4,5,0,'#3a2c1e');
+    vkOe(c,z);
+  },
+  /* Die vyf hoede: van voor gesien, want hulle bly regop terwyl die lyf draai. Hou binne 13.5 px van die middel. */
+  hoed0(c){ // pluiskeil
+    vkHoek(c,[[-6.2,7],[-7.6,-10],[7.6,-10],[6.2,7]]);vkVul(c,'#33333d','#0e0e12',2);vkHoek(c,[[-4.6,6],[-5.6,-9],[-3,-9],[-2.6,6]]);vkVul(c,'#565664');
+    vkHoek(c,[[-6.5,5.6],[-6.9,.8],[6.9,.8],[6.5,5.6]]);vkVul(c,'#8a4ab5');vkOv(c,0,7.4,11.6,3.1,0,'#33333d','#0e0e12',2);
+  },
+  hoed1(c){ // propeller-pet
+    c.beginPath();c.arc(0,7,9,Math.PI,TAU);c.closePath();vkVul(c,'#3a6ac0','#16294e',2);
+    c.beginPath();c.ellipse(0,7,3.4,9,0,Math.PI,TAU);c.closePath();vkVul(c,'#d8c46a');vkOv(c,0,8.2,10.4,2.4,0,'#2c4f94','#16294e',1.6);
+    vkLid(c,[[0,-1],[0,-6.4]],1.8,'#4a4f58');for(const s of[-1,1])vkOv(c,s*6.6,-7.4,6,2.5,s*-.16,'#e0b64f','#5c4414',1.6);vkOv(c,0,-7.2,2.2,2.2,0,'#c0392b','#4a120c',1);
+  },
+  hoed2(c){ // partytjie-keel
+    vkHoek(c,[[-8.4,10],[0,-8.6],[8.4,10]]);vkVul(c,'#c0392b','#4a120c',2);vkHoek(c,[[-7,7.4],[-5,3],[5.6,6.4],[6.8,9]]);vkVul(c,'#ece5cc');vkHoek(c,[[-3.1,-1.6],[-1.6,-5],[2.6,-2.6],[4,.8]]);vkVul(c,'#ece5cc');
+    vkOv(c,0,-9,3.6,3.6,0,'#e0b64f','#5c4414',1.6);
+  },
+  hoed3(c){ // cowboy: wye rand met opgekrulde punte
+    vkGlad(c,[[-6.6,4],[-6.6,-6],[-3.6,-10],[0,-6.4],[3.6,-10],[6.6,-6],[6.6,4]]);vkVul(c,'#b8935a','#4c331a',2);vkHoek(c,[[-6.6,3.6],[-6.4,-.4],[6.4,-.4],[6.6,3.6]]);vkVul(c,'#5e3f22');
+    vkGlad(c,[[-13.4,-1.6],[-11,3],[0,4.2],[11,3],[13.4,-1.6],[12.4,6],[5,9.4],[-5,9.4],[-12.4,6]]);vkVul(c,'#b8935a','#4c331a',2);vkLid(c,[[-7,6.4],[0,7.4],[7,6.4]],1.6,'#d3b17a');
+  },
+  hoed4(c){ // mus met pompom
+    c.beginPath();c.arc(0,5,8.6,Math.PI,TAU);c.closePath();vkVul(c,'#3a8a4a','#143619',2);for(const x of[-4,0,4])vkLid(c,[[x*1.1,3],[x*.6,-1.6]],1.4,'#2a6a38');
+    vkGlad(c,[[-10,3.4],[-10,8.6],[0,9.6],[10,8.6],[10,3.4],[0,4]]);vkVul(c,'#5fa86c','#143619',1.8);vkOv(c,0,-6.6,4.8,4.6,0,'#e0b64f','#5c4414',1.8);vkOv(c,-1,-7.8,1.8,1.6,0,'#f4dc92');
+  },
+  alicia(c,z,rok,dk){ // ALICIA: pienk rok met 'n geskulpte soom, lang bruin hare, die rooi strik
+    const vel='#dcc3b4',vd='#7a5560';
+    for(const s of[-1,1])vkOv(c,-44,s*9,6,4,s*.2,'#a8434a','#4e1f24',2);                             // rooi skoene onder die soom uit
+    const S=[];for(let i=0;i<13;i++){const w=(i+.5)/13*TAU;S.push([-13+Math.cos(w)*24,Math.sin(w)*28]);}
+    for(const p of S)vkOv(c,p[0],p[1],7.6,7.6,0,dk,dk,4);for(const p of S)vkOv(c,p[0],p[1],7.6,7.6,0,'#ecd6da'); // kantsoom
+    vkOv(c,-13,0,26.5,30.5,0,rok);
+    for(const w of[1.9,2.5,-1.9,-2.5,1.35,-1.35])vkLid(c,[[-13+Math.cos(w)*13,Math.sin(w)*15],[-13+Math.cos(w)*24,Math.sin(w)*28]],1.8,'#a97e87'); // voue
+    for(const s of[-1,1]){
+      vkLid(c,[[4,s*27],[20,s*31],[34,s*21.5]],7,vel,vd);
+      c.save();c.translate(39.5,s*18.5);c.scale(1.55,1.55);vkHand(c,0,s*.01,-s*.22,vel,vd);c.restore();
+      vkOv(c,2,s*24.5,9.4,8.4,0,rok,dk,2.4);vkOv(c,3.4,s*24.5,5,4.6,0,'#dcb6bd');                    // pofmoue
+    }
+    vkGlad(c,[[9,-9],[8,-22],[-3,-25],[-9,-12],[-9,12],[-3,25],[8,22],[9,9]]);vkVul(c,rok,dk,2.2);
+    vkGlad(c,[[22,-15],[13,-20],[3,-15],[-5,-16.5],[-13,-11.5],[-21,-15.5],[-33,-11.5],[-25,-6.5],[-28,-3.5],[-41,-.5],[-28,3],[-24,6.5],[-31,13],[-19,14.5],[-12,11],[-4,16.5],[3,15],[13,20],[22,15]]);vkVul(c,'#4a3222','#23160d',2.6); // lang hare
+    for(const y of[-10,-3.4,3.4,10])vkLid(c,[[1,y],[-8,y*1.12],[-15,y*.8],[-25,y*.9]],1.8,'#6d4b34');
+    vkOv(c,19,0,13.4,14.6,0,vel,vd,2.2);                                                             // gesig
+    vkGlad(c,[[22,-15.4],[12,-18.4],[3,-12],[1,0],[3,12],[12,18.4],[22,15.4],[18,8.4],[19.4,3.4],[15.4,0],[19.4,-3.4],[18,-8.4]]);vkVul(c,'#4a3222','#23160d',1.8); // kuif
+    vkLid(c,[[15.4,-7],[9,-8.4],[4,-4]],1.6,'#6d4b34');vkLid(c,[[15.4,7],[9,8.4],[4,4]],1.6,'#6d4b34');
+    for(const s of[-1,1])vkOv(c,28,s*10.2,2,2.5,0,'#cf938e');                                        // blos
+    c.save();c.translate(6,-13);c.rotate(.5);                                                        // die strik
+    for(const s of[-1,1]){vkGlad(c,[[s*1,-2],[s*8,-8.4],[s*13,-6],[s*12,0],[s*13,6],[s*8,8.4],[s*1,2]]);vkVul(c,'#c0392b','#4a120c',2.2);vkOv(c,s*7.6,-2.4,2.8,1.8,s*-.5,'#dc6a5c');}
+    vkOv(c,0,0,3.6,4.2,0,'#a52e22','#4a120c',1.8);c.restore();
+    vkOe(c,z,'#ff5030');
+  },
+  jan(c,z,groen,dk){ // JAN: van bo in sy rolstoel, kombers oor die skoot. Die wiele se speke draai lewendig (janSpeke)
+    const vel='#b0c486',st='#8d8d85',sd='#33332f';
+    for(const s of[-1,1])vkLid(c,[[-17,s*11],[-26,s*11]],3,st,sd);for(const s of[-1,1])vkLid(c,[[-24.6,s*11],[-28.6,s*11]],4,'#3b3b37',sd); // stootgrepe
+    for(const s of[-1,1]){vkLid(c,[[12,s*13],[28,s*12]],3,st,sd);vkOv(c,29.4,s*13.4,3.8,2,0,'#4a4a45',sd,1.4);vkOv(c,34,s*5.2,4.4,3.2,0,'#6b4a34','#22160d',1.8);} // voorwieletjies, skoene
+    vkLid(c,[[-4,-24],[-4,24]],4,st,sd);                                                            // as
+    for(const s of[-1,1]){vkOv(c,-4,s*JAN_WIEL.y,JAN_WIEL.rx,JAN_WIEL.ry,0,'#4b4d47','#1e1f1c',5.6);c.strokeStyle=st;c.lineWidth=1.8;c.stroke();} // wiele, effens skuins
+    vkGlad(c,[[-14,-14],[8,-14.6],[12,0],[8,14.6],[-14,14]]);vkVul(c,'#4c5a66',sd,2.2);             // sitplek
+    vkGlad(c,[[2,-16],[15,-18.6],[29,-16.4],[33,-8],[31.6,0],[33,8],[29,16.4],[15,18.6],[2,16]]);vkVul(c,'#7a4a4a','#38201f',2.4); // kombers
+    for(const y of[-13.4,-7,0,7,13.4])vkLid(c,[[9,y],[29,y]],1.7,'#a87468');for(const x of[14,20.6,27])vkLid(c,[[x,-15],[x,15]],1.7,'#5c3434');
+    for(const s of[-1,1]){vkLid(c,[[-5,s*12.6],[6,s*15.4],[13,s*13]],5.4,groen,dk);c.save();c.translate(17.4,s*11.4);c.scale(1.15,1.15);vkHand(c,0,s*.01,-s*.15,vel,dk);c.restore();} // hande op die kombers
+    vkGlad(c,[[4,-6],[2,-15.6],[-6,-18.6],[-13,-13],[-14.6,0],[-13,13],[-6,18.6],[2,15.6],[4,6]]);vkVul(c,groen,dk,2.4);
+    for(const s of[-1,1])vkOv(c,-5,s*11.6,4.6,4,0,'#a3ba72');
+    vkLid(c,[[-18,-12],[-18,12]],4.6,'#4c5a66',sd);                                                 // rugleuning
+    vkOv(c,9,0,10.6,10,0,groen,dk,2.2);vkOv(c,8,0,5.4,5,0,'#a3ba72');                                // kaal kop, dieselfde groen as altyd
+    vkOe(c,z,'#ff5030');
+  },
+  john(c,z){ // JOHN se plaasvervanger terwyl sy prent nog laai: dieselfde klere, in dieselfde styl
+    const V=VRIEND,d='#23231a';
+    for(const s of[-1,1]){vkLid(c,[[-6,s*11],[-24,s*(s<0?12:15)]],13,V.denim,'#1f2630');vkOv(c,s<0?-32:-34,s*(s<0?12.4:16),8,5.6,-s*.12,V.broek,'#25170c',2.4);}
+    for(const s of[-1,1]){vkLid(c,[[0,s*26],[16,s*32],[29,s*23]],9.6,V.vel,d);c.save();c.translate(32,s*20);c.scale(1.6,1.6);vkHand(c,0,s*.01,-s*.2,V.vel,d);c.restore();vkLid(c,[[0,s*25],[13,s*30.4]],14,V.lyf,V.donker);}
+    vkGlad(c,[[14,-12],[12,-30],[-4,-36],[-18,-26],[-21,0],[-18,26],[-4,36],[12,30],[14,12]]);vkVul(c,V.lyf,V.donker,3);
+    for(const s of[-1,1])vkOv(c,-3,s*21,8,7.6,0,'#c0b86c');vkLid(c,[[-4,0],[-19,0]],2,V.donker);
+    vkOv(c,13,0,15.6,14.8,0,V.vel,d,2.6);vkOv(c,22,0,5,7.6,0,'#a5ab92');
+    const K=[[16,-12],[8,-15],[0,-11.6],[-4,-4],[-4,4],[0,11.6],[8,15],[16,12]];
+    for(const p of K)vkOv(c,p[0],p[1],5.4,5.2,0,'#1c130b','#1c130b',3);for(const p of K)vkOv(c,p[0],p[1],5.4,5.2,0,V.hare);vkOv(c,5,0,8.6,12,0,V.hare);
+    for(const p of K)vkOv(c,p[0]+1,p[1]*.86,2,1.8,0,'#5c4833');
+    for(const s of[-1,1])vkOv(c,z.r*.55+3*Math.cos(1.2),s*3.4,2.6,2.6,0,V.gloed);
   },
   lam(c,z,wol,dk){ // yl pootjies wyd oop, groot kop, lang ore, stertjie
     for(const s of[-1,1])for(const p of[[0,3,4,9.5,5.4,12],[-7,2.6,-10,8,-9.4,11.6]]){
@@ -6573,9 +7316,16 @@ function drawSpoeg(c,p,nou){
   c.save();c.translate(p.x,p.y-h);c.rotate(Math.atan2(p.vy-Math.cos(f*Math.PI)*Math.PI*30/p.tot,p.vx));
   c.drawImage(SPOEG_SPR[aan?0:1],-22,-9,44,18);c.restore();
 }
+const JAN_WIEL={x:-4,y:25.5,rx:15.5,ry:7.4};
+function janSpeke(c,z){ // Jan se wiele rol: vyf speke elk op z.wob, soos altyd; een pad, een streek. Die konteks staan reeds in sy kykrigting
+  const W=JAN_WIEL,k=z.r/30;c.strokeStyle='#c6c6bc';c.lineWidth=1.5*k;c.beginPath();
+  for(let s=-1;s<2;s+=2)for(let i=0;i<5;i++){const sa=z.wob*.8+i/5*TAU;
+    c.moveTo(W.x*k,s*W.y*k);c.lineTo((W.x+Math.cos(sa)*(W.rx-1.4))*k,(s*W.y+Math.sin(sa)*(W.ry-1.4))*k);}
+  c.stroke();
+}
 /* ---- einde VYANDE-KUNS ---- */
 function drawZTrunk(c,z,a,body,dark){ // arms + lyf — draai veilig saam met kykrigting
-  if(ZVERF[z.type]){ZVERF[z.type](c,z,body,dark);return;} // VYANDE-KUNS: hele dier in een pas, a is 0 by baktyd
+  const vf=ZVERF[z.type]||ZVERF[zSl(z)];if(vf){vf(c,z,body,dark);return;} // VYANDE-KUNS: hele dier in een pas, a is 0 by baktyd
   const wob=Math.sin(z.wob)*2;
   // arms na speler
   c.strokeStyle=dark;c.lineWidth=z.type==='boss'?7:4;c.lineCap='round';
@@ -6588,116 +7338,27 @@ function drawZTrunk(c,z,a,body,dark){ // arms + lyf — draai veilig saam met ky
   c.strokeStyle=dark;c.lineWidth=2;c.stroke();
 }
 function drawZRest(c,z,a,body,dark,mono){ // dekor + kop + oë; mono='#fff' teken alles wit vir die tref-flits
-  if(ZVERF[z.type]){ // VYANDE-KUNS: alles is reeds gebak; net die vlakvark se stormoe leef nog
-    if(z.type==='vlakvark'&&z.st==='charge'&&!mono){c.save();c.rotate(a);vkOe(c,z,'#ff5030');c.restore();}
+  if(ZVERF[z.type]||ZVERF[zSl(z)]){ // VYANDE-KUNS: alles is reeds gebak; net die stormoe leef nog: die vlakvark s'n as hy storm, die bul s'n as hy mik en stoot
+    // (SAAM: BAASGEVEG se lae horings kan nie op 'n gebakte lyf nie; dieselfde teken as die vlakvark s'n sê nou "hy kom". Die merk op die grond bly die belofte.)
+    if(!mono&&((z.type==='vlakvark'&&z.st==='charge')||(z.type==='bul'&&(z.st==='mik'||z.st==='stoot')))){c.save();c.rotate(a);vkOe(c,z,'#ff5030');c.restore();}
     return;
-  }
-  if(z.variant==='jan'){ // rolstoel
-    c.strokeStyle=mono||'#8d8d85';c.lineWidth=4;
-    c.beginPath();c.arc(-z.r*.75,z.r*.25,z.r*.55,0,TAU);c.stroke();
-    c.beginPath();c.arc(z.r*.75,z.r*.25,z.r*.55,0,TAU);c.stroke();
-    c.strokeStyle=mono||'#55554f';c.lineWidth=1.5;
-    for(let i=0;i<4;i++){const sa=z.wob*.8+i/4*TAU;
-      c.beginPath();c.moveTo(-z.r*.75,z.r*.25);c.lineTo(-z.r*.75+Math.cos(sa)*z.r*.5,z.r*.25+Math.sin(sa)*z.r*.5);c.stroke();
-      c.beginPath();c.moveTo(z.r*.75,z.r*.25);c.lineTo(z.r*.75+Math.cos(sa)*z.r*.5,z.r*.25+Math.sin(sa)*z.r*.5);c.stroke();}
-    c.fillStyle=mono||'#7a4a4a'; // kombers oor die skoot
-    c.beginPath();c.roundRect(-z.r*.55,z.r*.05,z.r*1.1,z.r*.6,4);c.fill();
-  }
-  if(z.variant===VRIEND.id){ // denimbroek + stewels agter die hemp, dan die roep-ring
-    c.fillStyle=mono||VRIEND.denim;
-    c.beginPath();c.ellipse(-Math.cos(a)*z.r*.6,-Math.sin(a)*z.r*.6,z.r*.5,z.r*.4,a,0,TAU);c.fill();
-    c.fillStyle=mono||VRIEND.broek;   // stewels: agter hom, nie langs hom nie
-    for(const sd of [1,-1]){
-      c.beginPath();c.arc(Math.cos(a+Math.PI+sd*.42)*z.r*.92,
-                          Math.sin(a+Math.PI+sd*.42)*z.r*.92,z.r*.14,0,TAU);c.fill();
-    }
-    if(z.st==='roep'){
-      c.save();c.globalAlpha=.75;
-      c.strokeStyle=mono||VRIEND.gloed;c.lineWidth=3;
-      c.beginPath();c.arc(0,0,z.r+8+((z.roepR||0)%28),0,TAU);c.stroke();
-      c.lineWidth=2;c.globalAlpha=.45;
-      c.beginPath();c.arc(0,0,z.r+8+(((z.roepR||0)+14)%28),0,TAU);c.stroke();
-      c.restore();
-    }
-  }
-  if(z.type==='boss'&&!z.variant){ // wol wat stadig kruip
-    c.fillStyle=mono||'#f2efe4';
-    for(let i=0;i<7;i++){
-      const wa=i/7*TAU+z.wob*.1;
-      c.beginPath();c.arc(Math.cos(wa)*z.r*.62,Math.sin(wa)*z.r*.5,z.r*.22,0,TAU);c.fill();
-    }
   }
   // kop
   const hx=Math.cos(a)*z.r*.45, hy=Math.sin(a)*z.r*.45;
   c.fillStyle=mono||body;
   c.beginPath();c.arc(hx,hy,z.r*.5,0,TAU);c.fill();
   c.strokeStyle=mono||dark;c.lineWidth=1.5;c.stroke();
-  if(z.variant==='alicia'){ // lang hare en strik
-    c.fillStyle=mono||'#4a3222';
-    c.beginPath();c.ellipse(hx-Math.cos(a)*2,hy-Math.sin(a)*2,z.r*.72,z.r*.6,0,0,TAU);c.fill();
-    c.fillStyle=mono||body;
-    c.beginPath();c.arc(hx,hy,z.r*.45,0,TAU);c.fill();
-    c.fillStyle=mono||'#4a3222';
-    c.beginPath();c.ellipse(hx-Math.cos(a)*z.r*.5,hy-Math.sin(a)*z.r*.5+z.r*.3,z.r*.35,z.r*.55,0,0,TAU);c.fill();
-    c.fillStyle=mono||'#c0392b';
-    c.beginPath();c.arc(hx+Math.cos(a+2.2)*z.r*.55,hy+Math.sin(a+2.2)*z.r*.55,3,0,TAU);c.fill();
-  }
-  if(z.variant===VRIEND.id){ // dooie vel + donker krulhare agter
-    c.fillStyle=mono||VRIEND.vel;
-    c.beginPath();c.arc(hx,hy,z.r*.5,0,TAU);c.fill();
-    c.fillStyle=mono||VRIEND.hare;
-    c.beginPath();c.arc(hx,hy,z.r*.5,a+1.15,a-1.15);c.closePath();c.fill();
-    for(let i=0;i<4;i++){const ha=a+Math.PI+(i-1.5)*.62;  // krulbulte op die agterrand
-      c.beginPath();c.arc(hx+Math.cos(ha)*z.r*.44,hy+Math.sin(ha)*z.r*.44,z.r*.13,0,TAU);c.fill();}
-  }
-  if(z.type==='hoed'){ // snaakse hoede
-    const ht=z.hat||0;
-    c.save();c.translate(0,-z.r-2);
-    if(ht===0){ // pluiskeil
-      c.fillStyle=mono||'#1a1a1e';c.fillRect(-4,-12,8,10);
-      c.fillStyle=mono||'#8a4ab5';c.fillRect(-4,-5,8,3);
-      c.fillStyle=mono||'#1a1a1e';c.fillRect(-7,-2,14,3);
-    }else if(ht===1){ // propeller-pet
-      c.fillStyle=mono||'#3a6ac0';c.beginPath();c.arc(0,0,6,Math.PI,TAU);c.fill();
-      c.strokeStyle=mono||'#e0b64f';c.lineWidth=2;
-      c.beginPath();c.moveTo(-6,-6);c.lineTo(6,-6);c.stroke();
-      c.fillStyle=mono||'#c0392b';c.beginPath();c.arc(0,-6,1.6,0,TAU);c.fill();
-    }else if(ht===2){ // partytjie-keël
-      c.fillStyle=mono||'#c0392b';c.beginPath();c.moveTo(-5,0);c.lineTo(0,-13);c.lineTo(5,0);c.closePath();c.fill();
-      c.fillStyle=mono||'#ece5cc';c.beginPath();c.arc(0,-13,2,0,TAU);c.fill();
-      c.beginPath();c.arc(-1,-5,1.2,0,TAU);c.fill();c.beginPath();c.arc(2,-8,1.2,0,TAU);c.fill();
-    }else if(ht===3){ // cowboy
-      c.fillStyle=mono||'#b8935a';c.beginPath();c.ellipse(0,0,9,3,0,0,TAU);c.fill();
-      c.beginPath();c.ellipse(0,-3,5,4,0,0,TAU);c.fill();
-      c.strokeStyle=mono||'#6b4a2c';c.lineWidth=1.5;c.beginPath();c.ellipse(0,-1,5,2,0,0,TAU);c.stroke();
-    }else{ // mus met pompom
-      c.fillStyle=mono||'#3a8a4a';c.beginPath();c.arc(0,-1,6,Math.PI,TAU);c.fill();
-      c.fillStyle=mono||'#2a6a38';c.fillRect(-6,-2,12,3);
-      c.fillStyle=mono||'#e0b64f';c.beginPath();c.arc(0,-8,2.4,0,TAU);c.fill();
-    }
-    c.restore();
-  }
-  if(z.type==='boss'&&!z.variant){ // gekrulde ramhorings
-    c.strokeStyle=mono||'#cbb98c';
-    for(const side of [1,-1]){
-      const cx2=hx+Math.cos(a+side*Math.PI/2)*z.r*.48;
-      const cy2=hy+Math.sin(a+side*Math.PI/2)*z.r*.48;
-      c.lineWidth=5;
-      c.beginPath();c.arc(cx2,cy2,z.r*.28,0,Math.PI*1.6);c.stroke();
-      c.lineWidth=3.5;
-      c.beginPath();c.arc(cx2,cy2,z.r*.13,Math.PI*.5,TAU);c.stroke();
-    }
-  }
   // oë
-  c.fillStyle=mono||(z.variant===VRIEND.id?VRIEND.gloed
-    :z.type==='boss'?'#ff5030':'#c03020');
+  c.fillStyle=mono||(z.type==='boss'?'#ff5030':'#c03020');
   const ex=Math.cos(a)*z.r*.55,ey=Math.sin(a)*z.r*.55,pr=Math.max(1.5,z.r*.1);
   c.beginPath();c.arc(ex+Math.cos(a+1.2)*3,ey+Math.sin(a+1.2)*3,pr,0,TAU);c.fill();
   c.beginPath();c.arc(ex+Math.cos(a-1.2)*3,ey+Math.sin(a-1.2)*3,pr,0,TAU);c.fill();
 }
 // Gebakte horde-lyfies (S25-vriesfix): een drawImage per zombie i.p.v. ~30 pad-operasies.
 // Alle ZVERF-tipes is heeltemal gebak, horings en al; net die vlakvark se stormoe teken lewendig bo-oor.
-// Boss/hoed/variante bly heeltemal lewendig.
+// Die Ram is ook gebak (sleutel 'ram'); die Klomp ook, met hul hoede as eie
+// regop prente (hoed0 tot hoed4). Alicia, Jan en John se plaasvervanger bak eers as
+// hulle die eerste keer geteken word (ZLUI): die meeste lopies kom nie so ver nie.
 // wht = wit silhoeët vir die tref-flits. Nuwe tipe sonder ZBASE-inskrywing val terug na lewendige verf.
 const ZSPR={},ZSS=3,LV_N=12,LV_K=.45;  // LV_N ligvlakke per tipe; LV_K = hoeveel van die verdonkering die lyf self dra
 /* Een gedeelde ink vir ALLE horde-silhoeëtte. Moet apart wees van zCols se
@@ -6842,19 +7503,25 @@ function nagOe(c,camX,camY,k){                    // een pad, een vul: goedkoper
     let weg=false;                                   // iemand staan voor hom: dan gloei sy oe nie deur daardie lyf nie
     for(let j=i+1;j<Z.length&&Z[j].y<z.y+90;j++){const v=Z[j],vx=v.x-camX-ex,vy=v.y-camY-ey,vr=v.r+3;if(vx*vx+vy*vy<vr*vr){weg=true;break;}}
     if(weg)continue;
-    const pr=z.type==='boss'?3:1.8;
+    const pr=z.type==='boss'?3:1.8,w=oogW(z);
     for(let s=-1.2;s<2;s+=2.4){
-      const ox=ex+Math.cos(a+s)*3,oy=ey+Math.sin(a+s)*3;
+      const ox=ex+Math.cos(a+s)*w,oy=ey+Math.sin(a+s)*w;
+      if(z.type==='hoed'&&oy-z.y+camY<Math.sin(a)*z.r*.3+1)continue; // die hoed sit oor hierdie oog
       c.moveTo(ox+pr,oy);c.arc(ox,oy,pr,0,TAU);
     }
   }
   c.fill();c.globalAlpha=1;
 }
 /* ---- einde NAG-blok ---- */
+const ZLUI={alicia:44,jan:30,[VRIEND.id]:34};
+function zSpr(z){const k=zSl(z);return ZSPR[k]||(ZLUI[k]?bakZ(k,0,ZLUI[k]):undefined);}
 {
-  const ZBASE={plaas:13,runner:11,spoeger:12,skaap:14,lam:8,bul:24,vlakvark:16,erdvark:16};
-  for(const tp in ZBASE)for(let t=0;t<(tp==='plaas'?3:1);t++){
-    const z={type:tp,tint:t,r:ZBASE[tp],wob:0,st:'walk'};
+  const ZBASE={plaas:13,runner:11,spoeger:12,skaap:14,lam:8,bul:24,vlakvark:16,erdvark:16,ram:44,klomp:15,hoed0:4,hoed1:4,hoed2:4,hoed3:4,hoed4:4};
+  for(const tp in ZBASE)for(let t=0;t<(tp==='plaas'?3:1);t++)bakZ(tp,t,ZBASE[tp]);
+}
+function bakZ(tp,t,r){
+    const trap=tp==='ram'||tp==='klomp'||ZLUI[tp]?3:tp.slice(0,4)==='hoed'?4:1; // baas-prente deel ligvlakke: elke trap'de een is genoeg
+    const z={type:tp==='ram'||ZLUI[tp]?'boss':tp==='klomp'?'hoed':tp,variant:ZLUI[tp]?tp:undefined,tint:t,r,wob:0,st:'walk'};
     const bd=zCols(z), half=z.r+(tp==='erdvark'?18:13); // NAG: die erdvark se stert is afgesny; 1px ekstra sodat die rand nooit die doek se kant raak nie
     const s=document.createElement('canvas');s.width=s.height=half*2*ZSS;
     const b=s.getContext('2d');
@@ -6903,7 +7570,9 @@ function nagOe(c,camX,camY,k){                    // een pad, een vul: goedkoper
        tint ons net gedeeltelik (LV_K) sodat dit nie twee keer verdonker nie. */
     const lv=[];
     for(let q=0;q<LV_N;q++){
-      const k=q/(LV_N-1);                       // 0 = pikdonker, 1 = vol lig
+      if(q%trap){lv.push(lv[q-1]);continue;}
+      const k=(q+trap-1)/(LV_N-1);                       // 0 = pikdonker, 1 = vol lig
+      if(k===1){lv.push(base);continue;}         // vol lig = die prent self: spaar 'n doek per tipe
       const d=document.createElement('canvas');d.width=d.height=base.width;
       const dc2=d.getContext('2d');
       dc2.drawImage(base,0,0);
@@ -6912,8 +7581,7 @@ function nagOe(c,camX,camY,k){                    // een pad, een vul: goedkoper
       dc2.fillRect(0,0,d.width,d.height);
       lv.push(d);
     }
-    ZSPR[tp+(tp==='plaas'?t:'')]={cv:base,wht:w,lv,r0:z.r,half};
-  }
+    return ZSPR[tp+(tp==='plaas'?t:'')]={cv:base,wht:w,lv,r0:z.r,half};
 }
 /* Kies die gebakte ligvlak vir hierdie lyf uit die ligveld by sy voete. */
 function zLv(spr,z){
@@ -6934,19 +7602,47 @@ function rooiOf(spr){ // rooi silhoeët uit die wit gebak, een keer per sprite g
 }
 // die druk-en-rek-transform, gehys: die ou per-zombie closure was ~6000 allokasies/s teen 100 lywe
 function wipT(c,z,sn){const q=houDruk(z);c.translate(0,z.r*.8);c.scale((1-sn*.05)*(1+q),(1+sn*.07)*(1-q));c.translate(0,-z.r*.8);}
+/* ---- BAASGEVEG: elites jy kan sien ----
+   Kleur alleen is nie genoeg nie: elke soort dra sy letter bo die kop. Een keer gebak. */
+const ELITE={vinnig:{l:'V',col:'#e0b64f',spr:null,uit:'Vinnig, hol amper twee keer so hard'},
+  taai:{l:'T',col:'#c05038',spr:null,uit:'Taai, vat drie keer soveel houe'},gif:{l:'G',col:'#7fc95e',spr:null,uit:'Gif, los ’n suurspoor agter hom'}};
+function eliteUitleg(){ // een reël vir die Handleiding en die pouse-skerm
+  return Object.keys(ELITE).map(k=>'<b style="color:'+ELITE[k].col+'">'+ELITE[k].l+'</b> '+ELITE[k].uit).join(' · ');
+}
+function eliteKenteken(k){
+  const e=ELITE[k];
+  if(!e.spr){
+    const s=e.spr=document.createElement('canvas');s.width=s.height=54;
+    const b=s.getContext('2d');b.scale(3,3);
+    b.fillStyle='#14170f';b.beginPath();b.arc(9,9,8.5,0,TAU);b.fill();
+    b.strokeStyle=e.col;b.lineWidth=2;b.beginPath();b.arc(9,9,7.2,0,TAU);b.stroke();
+    b.fillStyle='#fff6dc';b.font='bold 15px VT323, monospace';b.textAlign='center';b.textBaseline='middle';
+    b.fillText(e.l,9,9.5);
+  }
+  return e.spr;
+}
+function roepRing(c,z){ // John se roep sonder sy prent; drawJohn() teken sy eie
+  c.save();c.strokeStyle=VRIEND.gloed;c.globalAlpha=.75;c.lineWidth=3;c.beginPath();c.arc(0,0,z.r+8+((z.roepR||0)%28),0,TAU);c.stroke();
+  c.lineWidth=2;c.globalAlpha=.45;c.beginPath();c.arc(0,0,z.r+8+(((z.roepR||0)+14)%28),0,TAU);c.stroke();c.restore();
+}
+function hoedOp(c,z,a,wat){ // die Klomp se hoed: op die kop, altyd regop. wat = 'lyf', 'rand', 'rooi' of 'wht'
+  if(z.type!=='hoed')return;
+  const h=ZSPR['hoed'+(z.hat||0)],w=h.half*z.r/15;
+  c.drawImage(wat==='lyf'?zLv(h,z):wat==='rand'?nagRandVan(h):wat==='rooi'?rooiOf(h):h.wht,Math.cos(a)*z.r*.3-w,Math.sin(a)*z.r*.3-z.r*.62-w,w*2,w*2);
+}
 function drawZombie(c,z){
   const px=G?G.x:z.x+1, py=G?G.y:z.y;
   const a=Math.atan2(py-z.y,px-z.x);
-  const spr=ZSPR[z.type+(z.type==='plaas'?z.tint:'')];
+  const jp=z.variant===VRIEND.id&&johnReady(), spr=jp?undefined:zSpr(z); // jp: John se eie prent is daar
   const sprH=spr?spr.half*(z.r/spr.r0):0; // taai-elites is r*1.2 — skaal die prent saam
+  const as=spr===ZSPR.ram&&spr?a+Math.sin(z.wob)*.035:a; // die Ram wip nie; hy swaai sy gewig
   c.save();c.translate(z.x,z.y);
   if(!LOWFX){
     c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,z.r*.8,z.r*.85,z.r*.3,0,0,TAU);c.fill();
-    if(z.elite){
-      const hcol=z.elite==='vinnig'?'#e0b64f':z.elite==='taai'?'#c05038':'#7fc95e';
-      c.strokeStyle=hcol;c.globalAlpha=.55+Math.sin(z.wob*2)*.2;c.lineWidth=2.5;
-      c.beginPath();c.ellipse(0,z.r*.8,z.r*1.15,z.r*.45,0,0,TAU);c.stroke();c.globalAlpha=1;
-    }
+  }
+  if(z.elite){ // BAASGEVEG: die ring wys op ELKE kwaliteitsvlak; LOWFX kry hom dikker en sonder pols
+    c.strokeStyle=ELITE[z.elite].col;c.globalAlpha=LOWFX?.85:.55+Math.sin(z.wob*2)*.2;c.lineWidth=LOWFX?3:2.5;
+    c.beginPath();c.ellipse(0,z.r*.8,z.r*1.15,z.r*.45,0,0,TAU);c.stroke();c.globalAlpha=1;
   }
   /* DRUK-EN-REK. Die skaal word BUITE die rotasie toegepas — translate/scale
      eerste, rotate laaste — sodat die druk altyd vertikaal op die skerm is en
@@ -6960,12 +7656,14 @@ function drawZombie(c,z){
      flits skeef op 'n gedrukte lyf. */
   c.save();
   wipT(c,z,sn);
-  if(z.variant===VRIEND.id&&johnReady()){
+  if(jp){
     drawJohn(c,z,a);
   }else if(spr){
-    c.rotate(a);
-    if(nagSterk>0){nagVyand(z);c.globalAlpha=nagRA;c.drawImage(nagRandVan(spr),-sprH,-sprH,sprH*2,sprH*2);c.globalAlpha=1;}
-    c.drawImage(zLv(spr,z),-sprH,-sprH,sprH*2,sprH*2);c.rotate(-a);
+    c.rotate(as);
+    if(nagSterk>0){nagVyand(z);c.globalAlpha=nagRA;c.drawImage(nagRandVan(spr),-sprH,-sprH,sprH*2,sprH*2);if(z.type==='hoed'){c.rotate(-as);hoedOp(c,z,a,'rand');c.rotate(as);}c.globalAlpha=1;}
+    c.drawImage(zLv(spr,z),-sprH,-sprH,sprH*2,sprH*2);c.rotate(-as);hoedOp(c,z,a,'lyf');
+    if(z.variant==='jan'){c.rotate(a);janSpeke(c,z);c.rotate(-a);}
+    else if(z.variant===VRIEND.id&&z.st==='roep')roepRing(c,z);
     if(z.type==='bul'||z.type==='vlakvark'){const bd=zCols(z);drawZRest(c,z,a,bd[0],bd[1]);}
   }else{
     const bd=zCols(z);
@@ -6995,9 +7693,9 @@ function drawZombie(c,z){
     c.globalAlpha=.42+Math.sin(z.wob*4)*.18;
     c.save();wipT(c,z,sn);
     if(spr){
-      c.rotate(a);c.drawImage(rooiOf(spr),-sprH,-sprH,sprH*2,sprH*2);c.rotate(-a);
+      c.rotate(as);c.drawImage(rooiOf(spr),-sprH,-sprH,sprH*2,sprH*2);c.rotate(-as);hoedOp(c,z,a,'rooi');
       if(z.type==='bul'||z.type==='vlakvark')drawZRest(c,z,a,'#e03c28','#8a1f14','#e03c28');
-    }else{
+    }else if(!jp){
       drawZTrunk(c,z,a,'#e03c28','#8a1f14');
       drawZRest(c,z,a,'#e03c28','#8a1f14','#e03c28');
     }
@@ -7010,8 +7708,9 @@ function drawZombie(c,z){
     c.globalAlpha=witKrag(z.flK===1)*Math.min(1,z.flash/(FLITS_T-FLITS_VOL)); // TREFFER: 'n groot lyf word nooit 'n wit eier nie
     c.save();wipT(c,z,sn);               // dieselfde wip as die lyf, anders sit die flits skeef
     if(spr){
-      c.rotate(a);c.drawImage(spr.wht,-sprH,-sprH,sprH*2,sprH*2);c.rotate(-a);
+      c.rotate(as);c.drawImage(spr.wht,-sprH,-sprH,sprH*2,sprH*2);c.rotate(-as);hoedOp(c,z,a,'wht');
       if(z.type==='bul'||z.type==='vlakvark')drawZRest(c,z,a,'#fff','#fff','#fff');
+    }else if(jp){c.globalCompositeOperation='lighter';drawJohn(c,z,a); // sy prent verhelder; c.filter alleen werk nie op ou iPhones nie
     }else{
       drawZTrunk(c,z,a,'#fff','#fff');
       drawZRest(c,z,a,'#fff','#fff','#fff');
@@ -7034,7 +7733,8 @@ function drawZombie(c,z){
     c.fillText(msg,0,-z.r-21);
     c.restore();
   }
-  if((z.type==='bul'||z.type==='boss'||z.type==='hoed')&&z.hp<z.maxhp){
+  if(z.elite)c.drawImage(eliteKenteken(z.elite),-9,-z.r-32,18,18);
+  if((z.type==='bul'||z.type==='boss'||z.type==='hoed'||z.elite)&&z.hp<z.maxhp){
     const w=z.r*2;
     c.fillStyle='rgba(0,0,0,.5)';c.fillRect(-w/2,-z.r-12,w,5);
     c.fillStyle='#c05038';c.fillRect(-w/2,-z.r-12,w*Math.max(0,z.hp/z.maxhp),5);
@@ -7135,6 +7835,10 @@ function render(){
   }
   wereldTeken(ctx,camX,camY); // WÊRELD: merke, gras, water, windpomp — onder alles
   splatTeken(ctx,camX,camY); // TREFFER: bloedkolle
+  /* SAAM: die dooies lê onder ALLES wat op die grond lê, nie net onder die lewendes nie. 'n Suurpoel is 20-28 px en leef 2.6 s; 'n lyk is
+     34 px lank, vol dekkend en lê 4-6 s. Met die direkteur se vloede en die gif-elite se spoor sou lyke die poele toemaak. So ook die juweel
+     wat die lyk self laat val. Was: net voor die lewendes, bo-oor poele, vuur, bale en optelgoed. */
+  karkasTeken(ctx,camX,camY); // TREFFER: een keer per raam, voor die lewendes
   // suurpoele
   for(const q of G.pools){
     if(q.x<camX-40||q.x>camX+VW+40||q.y<camY-40||q.y>camY+VH+40)continue;
@@ -7374,7 +8078,7 @@ function render(){
     }
     ctx.restore();
   }
-  karkasTeken(ctx,camX,camY); // TREFFER: die dooies lê onder die lewendes
+  drawTele(ctx,false); // BAASGEVEG: mikmerke onder die lywe, maar BO die karkasse (wat heel onder lê): 'n lyk mag nooit 'n waarskuwing toemaak nie
   // zombies (agter na voor, net wat op die skerm is)
   G.zombies.sort((a,b)=>a.y-b.y);
   const cm=60;
@@ -7415,7 +8119,7 @@ function render(){
   }
   // grens: pale met twee gespanne drade — 'n heining, nie 'n sirkel nie. Elektriese Heining flikker blou.
   if(G.grens){
-    const gs=G.grens, ga=Math.min(1,gs.t), now=performance.now(), sh=gs.shock;
+    const gs=G.grens, ga=Math.min(1,gs.t), now=performance.now(), sh=gs.evo;
     const np=LOWFX?10:16, pa=now/2600;
     ctx.globalAlpha=.55*ga;
     ctx.strokeStyle=sh?'#7ec8ff':'#e0b64f';ctx.lineWidth=sh?3:2.5;
@@ -7906,7 +8610,9 @@ function render(){
   // NAG: wat nooit verdof mag word nie, bo donkerte, gradering en vignet. Spoeg HEEL laaste: niks mag 'n gevaar toemaak nie, ook nie die vegter nie
   if(nagSterk>0)nagOe(ctx,camX,camY,nagSterk*.9);
   if(G.dying==null)nagHeld(ctx,G.x-camX,G.y-camY,Math.max(nagSterk,NAG.heldK));
-  ctx.save();ctx.translate(-camX,-camY);tekenSpoeg();ctx.restore();
+  // SAAM: BAASGEVEG se mikmerke en snoet-pyle kom NA nagHeld (die vegter se tweede lyf), anders steek hy self die merk weg waarop hy staan;
+  // dus ook bo die vignet. Spoeg bly heel laaste.
+  ctx.save();ctx.translate(-camX,-camY);drawTele(ctx,true);tekenSnoete(ctx,camX-60,camY-60,camX+VW+60,camY+VH+60);tekenSpoeg();ctx.restore();
   if(G&&G.hurtT>0&&G.dying==null&&!G.plaas){ // tref-flits: een rooi asem oor die rand
     ctx.globalAlpha=G.hurtT/.28*.45*SAVE.opsies.flits;ctx.drawImage(G.hurtSuur?suurVignCv:redVignCv,0,0,VW,VH);ctx.globalAlpha=1;
   }
@@ -8200,8 +8906,8 @@ function drawHUD(){
       ctx.fillStyle='rgba(10,14,7,.6)';ctx.fillRect(0,y-fs-12,VW,fs+22);
       ctx.save();ctx.translate(VW/2,y);ctx.scale(k,k);ctx.translate(-VW/2,-y);
     }
-    ctx.fillStyle='#000';ctx.fillText(b.text,VW/2+3,y+3);
-    ctx.fillStyle=groot?'#f7d060':'#e0b64f';ctx.fillText(b.text,VW/2,y);
+    ctx.fillStyle='#000';kopTeks(b.text,VW/2+3,y+3,fs);
+    ctx.fillStyle=groot?'#f7d060':'#e0b64f';kopTeks(b.text,VW/2,y,fs);
     if(groot)ctx.restore();
     ctx.globalAlpha=1;
   }
@@ -8493,7 +9199,7 @@ function plaasUpdate(dt){
   const kouers={};
   for(const z of G.zombies){
     if(z.dead||z.ally>0)continue;
-    const mv=(z.kpx!==undefined)?Math.hypot(z.x-z.kpx,z.y-z.kpy):99;
+    const mv=(z.kpx===z.kpx)?Math.hypot(z.x-z.kpx,z.y-z.kpy):99;
     z.kpx=z.x;z.kpy=z.y;
     if(mv<1.4*dt*60)z.stallT=(z.stallT||0)+dt;else z.stallT=0;
     if((z.stallT||0)<.35)continue;
@@ -9777,13 +10483,15 @@ function snapSave(vat){ // vat===true: hierdie oortjie eis die lopie op; 'weg': 
     // genadeReady is verbruik sodra buildChoices die kaart wys — vang die LEWENDE kaart op die skerm ook
     genade:(!!G.genadeReady||(scr==='lvl'&&choices.some(c=>c.kind==='genade')))?1:0,
     weapons:G.weapons.map(w=>({id:w.id,lvl:w.lvl,evo:!!w.evo})),passives:G.passives,
+    skep:G.skep,droog:G.droog,tweede:!!G.tweede,kenm:!!G.kenm,
+    skade:G.skade, // wie het die werk gedoen: oorleef 'n herlaai
     /* LEWENDE BASSE — sonder hierdie het 'n herlaai die baas PERMANENT uitgevee: bossT was
        reeds vooruit geskuif, dus het killZombie nooit geloop nie en die speler het bossKills,
        die 80xp-juweel, die drupsels, tryEvolve() EN die Genade-kaart verloor. Jan se lang veg
        het die grootste venster gehad. Ook 'hoed', want die Klomp se hele beloning hang aan die
        laaste hoed wat sterf. Gekap op 16 teen 'n stukkende kiekie.                          */
     bosses:G.zombies.filter(z=>!z.dead&&(z.type==='boss'||z.type==='hoed')).slice(0,16).map(z=>({
-      t:z.type,v:z.variant||null,hp:z.hp,mh:z.maxhp,x:z.x,y:z.y,r:z.r,spd:z.spd,dmg:z.dmg,hat:z.hat|0}))};
+      t:z.type,v:z.variant||null,hp:z.hp,mh:z.maxhp,x:z.x,y:z.y,r:z.r,spd:z.spd,dmg:z.dmg0||z.dmg,hat:z.hat|0}))};
   const teks=JSON.stringify(s);
   const mag=wagAnder(vat==='weg'); // voor die sessie-kopie: bank maak albei kopieë skoon
   try{sessionStorage.setItem('dbgz_run',teks);}catch(_){}
@@ -9816,6 +10524,7 @@ window.addEventListener('blur',()=>{if(scr==='play'){pauseGame();if(scr==='pause
 window.addEventListener('focus',wekAC);
 window.addEventListener('pageshow',wekAC);
 window.addEventListener('pagehide',()=>{doodNou();snapSave('weg');}); // selfoon-blaaiers vuur dié betroubaarder as visibilitychange by 'n tab-dood
+const eie=(o,k)=>Object.prototype.hasOwnProperty.call(o,k); // 'n kiekie se sleutel tel net as ONS tabel hom ken: '__proto__' en 'constructor' val uit
 function tryResume(kies){ // kies: 'n gekeurde kiekie van die kieslys-kaart; anders net die 25 s-kiekie van hierdie oortjie
   try{
     const s=kies||snapLees('sessie',25000);
@@ -9840,13 +10549,18 @@ function tryResume(kies){ // kies: 'n gekeurde kiekie van die kieslys-kaart; and
     G.mylNuut=(Array.isArray(s.mylNuut)?s.mylNuut:[]).filter(x=>x&&MYLPALE.some(M=>M.id===x.id)).map(x=>({id:x.id,m:num(x.m,0,0,9999)}));
     G.weapons=[];G.dogs=[];
     // moenie die kiekie blindelings vertrou nie: net bekende ids, vlakke vasgeklem
-    for(const w of s.weapons||[]){const def=WEAPONS[w.id];if(!def)continue;
+    for(const w of s.weapons||[]){const def=eie(WEAPONS,w.id)&&WEAPONS[w.id];if(!def)continue;
       addWeapon(w.id);const nw=G.weapons[G.weapons.length-1];
       nw.lvl=clamp(w.lvl|0,1,def.t.length);nw.evo=!!w.evo&&!!EVOS[w.id];}
     if(!G.weapons.length){G=null;snapClear();return false;}
     for(const k of SNAP_CD)G[k]=num(s.cd&&s.cd[k],0,0,120);
     G.passives={};const sp=s.passives||{};
-    for(const k in sp)if(PASSIVES[k])G.passives[k]=clamp(sp[k]|0,1,PASSIVE_MAX);
+    for(const k in sp)if(eie(PASSIVES,k))G.passives[k]=clamp(sp[k]|0,1,PASSIVE_MAX);
+    let ry=0;for(const k in s.skade||{})if(eie(BRON_NAAM,k)||eie(WEAPONS,k)||eie(PASSIVES,k)){ // ou kiekies het dit nie: begin dan by nul
+      const b=bron(k),o=s.skade[k]||{};b.d=num(o.d,0,0,1e12);b.k=num(o.k,0,0,1e9);ry+=b.d+b.k;}
+    if(!ry&&G.kills)bron('vroeer').k=G.kills;
+    const ss=s.skep||{};for(const k in G.skep)G.skep[k]=num(ss[k],0,0,SKEP[k].maks)|0; // ou kiekie sonder skep: nulle
+    G.droog=num(s.droog,0,0,99)|0;G.tweede=!!s.tweede;G.kenm=!!s.kenm;
     rebuildDogs();recalc();
     G.hp=Math.min(num(s.hp,1,1,1e6),G.maxhp);
     G.pend=num(s.pend,G.pend,0,99);G.rerolls=num(s.rerolls,G.rerolls,0,99);
@@ -9871,10 +10585,10 @@ function tryResume(kies){ // kies: 'n gekeurde kiekie van die kieslys-kaart; and
         if(+b.dmg>0){z.dmg=+b.dmg;z.dmg0=z.dmg;z.dmgC=z.dmg*1.5;}
         if(z.variant==='jan')z.sayT=2;
       }else if(b.t==='hoed'&&G.zombies.length<CAP+20){
-        G.zombies.push({x:clamp(+b.x||0,40,WORLD_W-40),y:clamp(+b.y||0,40,WORLD_H-40),
+        G.zombies.push(maakZombie({x:clamp(+b.x||0,40,WORLD_W-40),y:clamp(+b.y||0,40,WORLD_H-40),
           hp:Math.min(hp,mh),maxhp:mh,spd:+b.spd>0?+b.spd:55,dmg:+b.dmg>0?+b.dmg:16,
-          r:+b.r>0?+b.r:15,xp:8,type:'hoed',hat:(b.hat|0)%5,flash:0,dogCd:0,atkCd:0,
-          tint:0,wob:R()*TAU,flank:rand(-.4,.4)});
+          r:+b.r>0?+b.r:15,xp:8,type:'hoed',hat:Math.abs(b.hat|0)%5,flash:0,dogCd:0,atkCd:0,
+          tint:0,wob:R()*TAU,flank:rand(-.4,.4)}));
       }
     }
     for(const k in vars)if(G[k]===undefined||G[k]!==G[k])G[k]=vars[k]; // reël 2 hierbo: nooit undefined/NaN nie
@@ -10291,6 +11005,7 @@ function renderGids(){
     return tm+' <span style="color:#8a916f">???</span>';
   }).join(' · ');
   h+='</p>';
+  h+='<p style="font-size:17px;color:var(--dim);line-height:1.4">Letter bo ’n kop = ’n moeilike een: '+eliteUitleg()+'. Hulle los meer munte.</p>';
   if(anyBoss)h+='<p style="font-size:16px;color:var(--dim)">Elke baas laat val ’n <span style="color:var(--red)">Genade</span>-kaart (maak alle gewone zombies dood).</p>';
   b.innerHTML=h;
 }
@@ -10303,6 +11018,16 @@ function pChip(txt,col,pips,pmax,icid,dof){ // dof: jy het hom nog nie
   return '<span style="display:inline-flex;flex-direction:column;align-items:center;width:40px;flex:none">'+
     '<span style="width:32px;height:32px;border:2px solid '+col+';background:rgba(10,14,7,.75);color:'+col+
     ';display:flex;align-items:center;justify-content:center;font-size:19px'+(dof?';opacity:.4':'')+'">'+inner+'</span>'+ph+'</span>';
+}
+// ARSENAAL: wie doen die werk? 'n Smal lys op die pouseskerm, bo die resepte, meeste skade eerste (leeswerk: skadeLys)
+const skadeKort=v=>v>=1e6?(v/1e6).toFixed(1).replace('.',',')+'m':v>=1e4?Math.round(v/1e3)+'k':fmt(Math.round(v));
+function skadeBlok(){
+  const lys=skadeLys();if(!lys.length)return '';
+  const top=lys[0].skade||1;
+  return '<div style="font-family:\'Press Start 2P\',monospace;font-size:10px;color:var(--gold);margin:14px 0 8px">SKADE TOT NOU</div><div id="pSkade">'+
+    lys.map(u=>'<div style="display:flex;align-items:center;gap:6px;font-size:17px;line-height:22px;background:linear-gradient(90deg,rgba(224,182,79,.2) '+(u.skade/top*100).toFixed(1)+'%,transparent 0);padding:0 6px;margin-bottom:2px">'+
+      '<span style="flex:1;min-width:0;line-height:18px;padding:2px 0">'+esc(u.naam)+'</span>'+
+      '<span style="color:var(--dim);white-space:nowrap">'+skadeKort(u.skade)+'</span><span style="width:36px;flex:none;text-align:right">'+(u.deel>0&&u.deel<.01?'&lt;1':Math.round(u.deel*100))+'%</span></div>').join('')+'</div>';
 }
 function renderPause(){
   const b=document.getElementById('pauseBody');
@@ -10322,6 +11047,9 @@ function renderPause(){
   const pids=Object.keys(G.passives).filter(id=>!PASSIVES[id].only);
   for(let i=0;i<MAX_P;i++)h+=pids[i]?pChip(PASSIVES[pids[i]].name[0],pasCol,G.passives[pids[i]],PASSIVE_MAX,pids[i]):pChip('',leeg,0,0);
   h+='</div>';
+  const skep=Object.keys(SKEP).filter(k=>G.skep[k]);
+  if(skep.length)h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="font-size:17px;color:var(--dim);width:86px;flex:none">Laaste Skep</span>'+
+    skep.map(k=>'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px;font-size:18px;color:'+(G.skep[k]>=SKEP[k].maks?evoCol:'var(--ink)')+'">'+(iconImg('skep_'+k,28)||esc(SKEP[k].name))+G.skep[k]+'/'+SKEP[k].maks+'</span>').join('')+'</div>';
   const uniq=Object.keys(G.passives).find(id=>PASSIVES[id].only);
   if(uniq){
     const U=PASSIVES[uniq];
@@ -10330,6 +11058,7 @@ function renderPause(){
       '<span style="font-size:18px;color:#e07830">'+esc(U.name)+'</span>'+
       '<span style="font-size:15px;color:'+dim+'">— eie gleuf, tel nie saam nie</span></div>';
   }
+  h+=skadeBlok();
   const rows=[];
   for(const w of G.weapons){
     const W=WEAPONS[w.id];
@@ -10393,6 +11122,7 @@ function renderPause(){
     h+='<div style="font-family:\'Press Start 2P\',monospace;font-size:10px;color:#ffe0a0;margin:14px 0 8px">SAAMSMELT</div>';
     h+='<div style="display:flex;flex-direction:column;gap:7px">'+crows.join('')+'</div>';
   }
+  h+='<div style="font-size:16px;color:var(--dim);line-height:1.35;margin-top:12px">'+eliteUitleg()+'</div>';
   b.innerHTML=h;
 }
 let gidsFrom=null;
