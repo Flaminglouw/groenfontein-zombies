@@ -46,13 +46,39 @@
     .shoprow{margin-top:5px}
     .sbtn{padding:5px}
   }
+  /* ---- skoon panele: een rustige, eenvormige voorkoms (net CSS; geen spel-logika) ---- */
+  #hud .tag{box-sizing:border-box;min-height:44px;line-height:18px;white-space:nowrap;text-align:center} /* al vier blokkies ewe hoog */
+  #hud .tag small{line-height:12px}
+  #sndB{margin-left:8px;line-height:18px} /* marge, nie flex-gap nie: ou iPhones ken nie flex-gap nie */
+  .btn.ghost{box-sizing:border-box;min-height:44px;padding:12px 16px;line-height:18px} /* 'Gaan voort' en 'Terug': 44 px hoog, ook met die foon op sy sy */
+  .shoprow{gap:0}
+  .sbtn{min-width:0;margin:0}
+  .sbtn+.sbtn{margin-left:8px}
+  @media (max-width:360px){ /* smal foon: HUD-blokkies raak nie aan mekaar nie */
+    #hud .tag{padding:6px 8px}
+    #hud .tag small{letter-spacing:.5px}
+    .sbtn{padding:8px 3px}
+    .sbtn+.sbtn{margin-left:6px}
+  }
+  @media (min-height:521px){ /* regop foon: knoppies in een kolom, ewe wyd; winkel se rye in lyn */
+    .panel .btn{display:block;box-sizing:border-box;width:100%;max-width:280px;margin:10px auto 0}
+    .panel br{display:none}
+    .panel a.btn{margin-top:16px}
+    .sbtn .si{display:block;font-size:16px;line-height:20px}
+    .sbtn b{line-height:17px}
+    .sbtn .sw{display:block;line-height:15px;min-height:30px}
+  }
+  @media (min-height:521px) and (max-width:360px){
+    .sbtn b:first-of-type{display:flex;align-items:center;justify-content:center;min-height:34px}
+    .sbtn .sw{min-height:45px}
+  }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="hud" class="hidden">
   <div class="tag"><small>VLAK</small><span id="hVlak">1</span></div>
-  <div style="display:flex;gap:8px;align-items:flex-start">
+  <div style="display:flex;align-items:flex-start">
     <div class="tag"><small>MUNTE</small>💰 <span id="hMunt">0</span></div>
     <button id="sndB">🔊</button>
   </div>
@@ -63,13 +89,13 @@
   <div class="panel">
     <h1>STORMLOOP!</h1>
     <div class="sub">Drie Broers teen die Horde — Groenfontein se grondpad</div>
-    <p>Sleep <b>links en regs</b>. Julle skiet vanself op wat <b>voor julle</b> is: skiet die hordes plat voor hulle by julle kom, en skiet jou <b style="color:#ffd23e">hek</b> groter voor julle deurhardloop. <b style="color:#ff7a6a">Rooi hekke</b> kos broers — skiet hulle kleiner, of bly weg. Skiet <b style="color:#ffd23e">Ouma se Beskuitblik</b> oop vir 'n beloning.</p>
+    <p>Sleep <b>links en regs</b>. Julle skiet vanself op wat <b>voor julle</b> is: skiet die hordes plat voor hulle by julle kom, en skiet jou <b style="color:#ffd23e">hek</b> groter voor julle deurhardloop. <b style="color:#ff7a6a">Rooi hekke</b> kos broers — skiet hulle kleiner, of bly weg. Skiet <b style="color:#ffd23e">Ouma se Beskuitblik</b> oop vir 'n beloning, en 'n <b style="color:#d8b77a">wapenkrat</b> vir 'n wapen.</p>
     <p class="sub" id="mBest"></p>
     <button class="btn" id="bSpeel">SPEEL ▶</button>
     <button class="btn ghost" id="bVoort" style="display:none;margin-top:10px">Gaan voort ▶</button>
     <div id="shopMenu"></div><br>
     <a class="btn ghost" href="index.html" style="text-decoration:none">← Terug Groenfontein toe</a>
-    <div class="ver" id="ver">v3.3</div>
+    <div class="ver" id="ver">v3.4</div>
   </div>
 </div>
 
@@ -195,7 +221,7 @@ const SHOPDEF=[
 function renderShop(){
   const knope=SHOPDEF.map(d=>{
     const l=META[d.k],cost=metaCost(l),kan=munt>=cost;
-    return '<button class="sbtn'+(kan?'':' dis')+'" data-k="'+d.k+'">'+d.ikoon+'<b>'+d.naam+'</b>vlak '+l+' → '+d.wat(l+1)+'<b>💰 '+cost+'</b></button>';
+    return '<button class="sbtn'+(kan?'':' dis')+'" data-k="'+d.k+'"><span class="si">'+d.ikoon+'</span><b>'+d.naam+'</b><span class="sw">vlak '+l+' → '+d.wat(l+1)+'</span><b>💰 '+cost+'</b></button>';
   }).join('');
   for(const id of['shopMenu','shopWen','shopDood']){
     const el=document.getElementById(id);
@@ -354,7 +380,8 @@ function raakBlik(k){
   k.n=0;k.done=true;k.oop=1;SND.wen();shake=Math.max(shake,5);
   const p=proj(k.u,Math.max(2,k.z-G.z));
   if(parts.length<240)burst(p.x,p.y-30,'#ffd23e',24,200);
-  if(k.soort==='vuur'){G.snel=SNELT;popFloat(p.x,p.y-90,'SNELVUUR!','#ffb03a',true);}
+  if(k.soort==='hael'||k.soort==='masjien'){G.wapen=k.soort;cntPulse=1;popFloat(p.x,p.y-90,k.soort==='hael'?'HAELGEWEER!':'MASJIENGEWEER!','#ffd23e',true);}
+  else if(k.soort==='vuur'){G.snel=SNELT;popFloat(p.x,p.y-90,'SNELVUUR!','#ffb03a',true);}
   else{G.count+=k.loon;addUnits(k.loon);cntPulse=1;popFloat(p.x,p.y-90,'+'+k.loon+' broers','#ffd23e',true);}
 }
 function genLevel(v){
@@ -379,6 +406,9 @@ function genLevel(v){
       gates.push(Object.assign({z:z,u0:0,u1:1},L?sleg:goed,{done:false,lad:0,flits:0}));
       if(pi===1||pi===3){ // v3.1: 'n beskuitblik voor die goeie hek — elke koeël in die blik is een minder in die hek
         blikke.push({z:z-7,u:L?-.5:.5,n:Math.max(4,Math.round(voer(exp)*.7)),soort:pi===1?'vuur':'broers',loon:Math.max(3,Math.round(exp*.2)),done:false,oop:0,flits:0});
+      }
+      if(pi===2&&v>=2){ // v3.4 C: 'n wapenkrat voor die goeie hek — skiet hom oop en julle hou die wapen tot die einde van die vlak
+        blikke.push({z:z-7,u:L?-.5:.5,n:Math.max(8,Math.round(voer(exp)*1.2)),soort:v%2?'masjien':'hael',loon:0,done:false,oop:0,flits:0});
       }
       pi++;
       if(goed.op==='x')exp*=(exp>=50?3:2);else exp+=goed.n+voer(exp);
@@ -411,7 +441,7 @@ function genLevel(v){
 }
 
 function startVlak(v){
-  G.vlak=v;G.count=5+META.b*2;G.u=0;G.z=0;G.spd=10;G.len=genLevel(v);G.byt=0;G.geskiet=0;G.vas=false;G.snel=0;G.skote=0;
+  G.vlak=v;G.count=5+META.b*2;G.u=0;G.z=0;G.spd=10;G.len=genLevel(v);G.byt=0;G.geskiet=0;G.vas=false;G.snel=0;G.skote=0;G.wapen='';G.koeelsUit=0;
   steerTarget=0;dragging=false;dragId=null;
   units=[];addUnits(G.count);
   G.mode='speel';winT=0;shake=0;fireAcc=0;tradeAcc=0;
@@ -627,10 +657,16 @@ function update(dt){
   // skietwerk (v3) — die broers skiet reguit vorentoe op wat VOOR hulle is: 'n horde, 'n hek of die baas.
   // Sigbare koeëls is beperk; 'n groot skare se koeëls weeg na verhouding swaarder.
   const tempo=Math.min(G.count,60)*.5*(1+META.s*.18),gewig=Math.max(1,G.count/60);
-  fireAcc+=dt*tempo*(G.snel>0?2:1); // v3.1: snelvuur uit die beskuitblik = dubbel vuurspoed
+  // v3.4 C: wapens uit die wapenkrat — MASJIENGEWEER = dubbel vuurspoed, HAELGEWEER = drie koeëls in 'n waaier per skoot (elk 2/3 so swaar).
+  // Plafon van koeëls in die lug: sou daar meer as omtrent 100 koeëls per sekonde wees, skiet ons minder skote wat elk na verhouding swaarder weeg — niks gaan stil verlore nie.
+  const perSkoot=G.wapen==='hael'?3:1,skoteS=tempo*(G.snel>0?2:1)*(G.wapen==='masjien'?2:1),pers=Math.max(1,skoteS*perSkoot/100);
+  fireAcc+=dt*skoteS/pers;
   while(fireAcc>=1){
     fireAcc--;
-    if(bullets.length<MAKS_KOEELS){const z0=G.z+1.5;bullets.push({u:G.u+(Math.random()-.5)*rad*1.6,z:z0,pz:z0,vz:KSPOED,w:gewig,snel:G.snel>0});G.skote++;SND.skoot();}
+    if(bullets.length+perSkoot<=MAKS_KOEELS){
+      const z0=G.z+1.5,u0=G.u+(Math.random()-.5)*rad*1.6;G.skote++;SND.skoot();
+      for(let j=0;j<perSkoot;j++){bullets.push({u:u0,z:z0,pz:z0,vz:KSPOED,vu:(j-(perSkoot-1)/2)*.32,w:gewig*pers*(perSkoot>1?.67:1),snel:G.snel>0});G.koeelsUit++;}
+    }
   }
   // Pa se masjiengeweer: 'n digte, vinnige straal reg voor die skare
   if(heldOn){
@@ -642,7 +678,7 @@ function update(dt){
   }
   for(let i=bullets.length-1;i>=0;i--){
     const b=bullets[i];
-    b.pz=b.z;b.z+=b.vz*dt;
+    b.pz=b.z;b.z+=b.vz*dt;if(b.vu)b.u+=b.vu*dt;
     // die EERSTE ding in die koeël se baan vang hom
     let tz=1e9,tm=null,tg=null,tk=null,tb=false;
     for(const m of mobs){
@@ -798,14 +834,17 @@ function drawBlik(c,k){ // Ouma se Beskuitblik: rooi blik, roomkleur band, sy ge
   if(k.done&&k.oop<=0&&!k.mis)return;
   const p=proj(k.u,dz),w=RHALF*.44*p.s,hgt=58*p.s,x=p.x-w/2,y=p.y-hgt;
   c.globalAlpha=(k.mis?.25:k.done?k.oop:.96)*Math.max(0,Math.min(1,(85-dz)/20));
-  c.fillStyle='#b8322a';c.fillRect(x,y,w,hgt);
-  c.fillStyle='#f3e3b3';c.fillRect(x,y+hgt*.3,w,hgt*.46);
-  c.fillStyle='#7d1f1a';c.fillRect(x-w*.04,y-hgt*.1,w*1.08,hgt*.16);
+  const krat=k.soort==='hael'||k.soort==='masjien'; // v3.4 C: wapenkrat = bruin houtkrat met latte, nie die rooi blik nie
+  c.fillStyle=krat?'#8a5a2b':'#b8322a';c.fillRect(x,y,w,hgt);
+  c.fillStyle=krat?'#d8b77a':'#f3e3b3';c.fillRect(x,y+hgt*.3,w,hgt*.46);
+  c.fillStyle=krat?'#4a2f14':'#7d1f1a';c.fillRect(x-w*.04,y-hgt*.1,w*1.08,hgt*.16);
+  if(krat){c.fillRect(x+w*.2,y,w*.06,hgt);c.fillRect(x+w*.74,y,w*.06,hgt);}
   if(k.flits>0&&!k.done){c.fillStyle='rgba(255,255,255,'+(k.flits*.55).toFixed(2)+')';c.fillRect(x,y,w,hgt);}
   c.strokeStyle='rgba(19,26,16,.9)';c.lineWidth=Math.max(1,2.5*p.s);c.strokeRect(x,y,w,hgt);
   if(!k.done){
     outlineText(c,k.n,p.x,y+hgt*.53,Math.max(10,hgt*.42)*(1+k.flits*.15),'#fff');
-    if(hgt>30)outlineText(c,'BESKUIT',p.x,y+hgt*.16,Math.max(6,hgt*.17),'#ffd23e');
+    if(krat){if(hgt>20)outlineText(c,k.soort==='hael'?'HAELGEWEER':'MASJIENGEWEER',p.x,y-hgt*.3,Math.max(7,hgt*.2),'#ffd23e');}
+    else if(hgt>30)outlineText(c,'BESKUIT',p.x,y+hgt*.16,Math.max(6,hgt*.17),'#ffd23e');
   }
   c.globalAlpha=1;
 }
@@ -922,6 +961,7 @@ function render(){
   for(const it of L)it.f();
   if(inSpel){const cp=proj(G.u,4);outlineText(ctx,G.count,cp.x,cp.y-64,40+cntPulse*20,'#fff');}
   if(inSpel&&G.snel>0){const cp=proj(G.u,4),bw=96;ctx.fillStyle='rgba(19,26,16,.8)';ctx.fillRect(cp.x-bw/2-2,cp.y-38,bw+4,10);ctx.fillStyle='#ffb03a';ctx.fillRect(cp.x-bw/2,cp.y-36,bw*G.snel/SNELT,6);} // v3.1: snelvuur-balkie wat leegloop
+  if(inSpel&&G.wapen){const cp=proj(G.u,4);outlineText(ctx,G.wapen==='hael'?'HAELGEWEER':'MASJIENGEWEER',cp.x,cp.y-106,13,'#ffd23e');} // v3.4 C: die wapen wat julle het, staan bo die telling
   for(const p of parts){ctx.globalAlpha=Math.max(0,1-p.t/.7);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,3,0,TAU);ctx.fill();}
   ctx.globalAlpha=1;
   for(const f of floats){
