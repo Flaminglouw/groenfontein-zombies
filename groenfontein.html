@@ -3,17 +3,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Die Herbou van Groenfontein</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<!-- media=print: die lettertipe mag nooit die eerste skerm ophou as die sein swak is nie -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
 :root{
   --grond:#131a10; --paneel:#1b2415; --paneel2:#222c19; --lyn:#5c4a2e;
   --ink:#ece5cc; --goud:#e0b64f; --rooi:#c05038; --dof:#9aa07f; --groen:#7fc95e;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation;overscroll-behavior:none}
 body{background:var(--grond);color:var(--ink);font-family:'VT323',ui-monospace,monospace;
   overflow:hidden;-webkit-user-select:none;user-select:none}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{position:fixed;top:0;left:0;width:100%;height:100%;display:block;touch-action:none}
 
 /* --- HUD bo: hulpbronne, mense, geluk --- */
 #hud{position:fixed;top:0;left:0;right:0;z-index:5;pointer-events:none;
@@ -31,6 +32,13 @@ body{background:var(--grond);color:var(--ink);font-family:'VT323',ui-monospace,m
   font-size:16px;padding:5px 11px;text-decoration:none;line-height:1;display:block;
   pointer-events:auto;cursor:pointer}
 #terug:active{color:#e8dfc6}
+/* Groter raakvlak (44px) sonder om die blokkies self groter te maak. */
+#terug,#hud .gl,#hud .gd{position:relative}
+#terug::after,#hud .gl::after,#hud .gd::after{content:'';position:absolute;top:-9px;bottom:-9px;left:-6px;right:-6px}
+#weergawe{position:absolute;right:9px;top:100%;font-size:14px;line-height:1;color:var(--ink);opacity:.6}
+/* Kaarte bly op die skerm, ook met die foon op sy sy: wat nie pas nie, rol. --sh = sigbare hoogte. */
+#glkaart,#belkaart{max-height:calc(var(--sh,100vh) - 52px);overflow-y:auto}
+#gebkaart,#brkaart{max-height:calc(var(--sh,100vh) - 104px);overflow-y:auto}
 #dagwys{margin-left:auto;background:rgba(10,14,7,.82);border:2px solid var(--lyn);
   padding:3px 9px;font-size:19px;color:var(--dof)}
 
@@ -109,7 +117,7 @@ body{background:var(--grond);color:var(--ink);font-family:'VT323',ui-monospace,m
 #brkaart .brnm small{display:block;font-size:14px;color:var(--dof)}
 #brkaart .op{color:#8fd06a;font-size:17px} #brkaart .af{color:#d08a6a;font-size:17px}
 #brkaart .dof{color:var(--dof);font-size:17px}
-#brkaart .brkn{font-size:17px;padding:5px 8px;min-height:38px}
+#brkaart .brkn{font-size:17px;padding:5px 8px;min-height:44px}
 #brkaart .brvoet{margin-top:6px;padding-top:5px;border-top:2px solid var(--lyn);
   color:var(--dof);font-size:16px}
 /* --- SPAN-BALK: die bevel-balk. Hy VERVANG die bou-balk (balk.style.display='none')
@@ -128,7 +136,7 @@ body{background:var(--grond);color:var(--ink);font-family:'VT323',ui-monospace,m
 /* FOON: die knoppie-ry het gegroei tot 8 knoppies (rantsoen, belasting, mark, broers, span…)
    en het by 375px DRIE rye diep gevou — die balke het ~40% van die skerm gevreet en die geboue
    daaragter verberg. Nou rol hy horisontaal soos #winkel reeds doen. */
-@media(max-width:560px){#rye{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;
+@media(max-width:560px),(max-height:480px){#rye{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;
   max-width:100vw;padding:0 6px;scrollbar-width:none}#rye::-webkit-scrollbar{display:none}
   #rye .kn{flex:0 0 auto}}
 @media(max-width:560px){.kn{font-size:17px;padding:5px 8px}.kn small{font-size:13px}
@@ -147,6 +155,7 @@ body{background:var(--grond);color:var(--ink);font-family:'VT323',ui-monospace,m
   <div class="b" id="hVrees" style="display:none" title="Werktempo deur vrees">😨 <b id="hVr">0</b></div>
   <div id="dagwys">Dag 1</div>
   <a id="terug" href="index.html" title="Terug na Drie Broers">&larr;</a>
+  <span id="weergawe">v1.1</span>
 </div>
 <div id="glkaart"><h4>DIE MENSE SE HUMEUR</h4><div id="glrye"></div></div>
 <div id="belkaart"><h4>BELASTING</h4><div id="belrye"></div></div>
@@ -195,6 +204,21 @@ const GF_KEY='gf_v2';
 let S={v:2,hout:0,klip:0,kos:40,hop:0,bier:0,dag:1,geb:[],g1:0,g3:0,mense:6,tyd:0,geluk:50,rant:2,
        goud:0,bel:1};   // goud = WERF-geld (belasting/mark); munte (lopies) bly in index.html en koop net die broers
 try{const s=JSON.parse(localStorage.getItem(GF_KEY));if(s&&typeof s==='object'&&s.v===2)S=Object.assign(S,s);}catch(e){}
+/* 'n Halwe of beskadigde stoor mag nooit die spel laat val of 'n NaN/negatiewe voorraad wys nie.
+   'n Gesonde stoor gaan hier onveranderd deur. */
+{
+  const verstek={hout:0,klip:0,kos:40,hop:0,bier:0,goud:0,tyd:0,dag:1,geluk:50,mense:6,rant:2,bel:1};
+  for(const k in verstek){
+    const n=typeof S[k]==='number'?S[k]:NaN;
+    S[k]=isFinite(n)?Math.max(0,n):verstek[k];
+  }
+  S.dag=Math.max(1,S.dag);S.geluk=Math.min(100,S.geluk);
+  S.rant=Math.min(4,Math.floor(S.rant));S.bel=Math.min(5,Math.floor(S.bel));   // RANTSOEN en BELASTING
+  for(const k of ['neste','broers','eenh'])if(S[k]!==undefined)S[k]=Array.isArray(S[k])?S[k].filter(Array.isArray):[];
+  S.geb=Array.isArray(S.geb)?S.geb.filter(o=>o&&typeof o==='object'&&
+    isFinite(parseFloat(Array.isArray(o)?o[1]:o.x))&&isFinite(parseFloat(Array.isArray(o)?o[2]:o.y))):[];
+  if(S.rally&&!(isFinite(S.rally.x)&&isFinite(S.rally.y)))S.rally=null;
+}
 let persistT=0;
 function persist(){
   try{
@@ -216,8 +240,28 @@ function persist(){
     });
     S.mense=MENSE.length;
     S.neste=NESTE.map(nesRy);
-    localStorage.setItem(GF_KEY,JSON.stringify(S));
+    localStorage.setItem(GF_KEY,JSON.stringify(stoorBeeld()));
   }catch(e){}
+}
+/* Wat op hierdie oomblik ONDERWEG is, staan nêrens in S nie: 'n vrag in 'n mens se hande,
+   'n betaalde mark-vrag wat iemand gaan haal, 'n betaalde soldaat in die oefentou. Die
+   herlaai begin met leë hande, dus skryf ons dit in die STOOR terug. S self bly onaangeraak. */
+function stoorBeeld(){
+  const u=Object.assign({},S);
+  u.kosS=Object.assign({},S.kosS);u.markRy=(S.markRy||[]).slice();
+  for(const m of MENSE){
+    const t=m.taak;
+    if(t&&t.fase===0&&t.tipe==='haal')u.markRy[3+mIdx(t.soort)]++;
+    else if(t&&t.fase===0&&t.tipe==='verkoop')u.markRy[mIdx(t.soort)]++;
+    if(!m.dra)continue;
+    u[m.dra]=(u[m.dra]||0)+1;
+    if(m.dra==='kos'){const k=m.draS||'groente';u.kosS[k]=(u.kosS[k]||0)+1;}
+  }
+  for(const g of GEB)for(const o of (g.tou||[])){
+    u.goud=(u.goud||0)+EENHEIDT[o.tipe].goud;
+    if(o.mens&&o.staat==='oefen')u.mense++;
+  }
+  return u;
 }
 function persistSoon(){persistT=1.5;}
 
@@ -452,6 +496,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d',{alpha:false});
 function resize(){
   DPR=Math.min(2,window.devicePixelRatio||1);
   VW=window.innerWidth;VH=window.innerHeight;
+  document.documentElement.style.setProperty('--sh',VH+'px');
   cv.width=Math.max(1,VW*DPR);cv.height=Math.max(1,VH*DPR);
 }
 addEventListener('resize',resize);resize();
@@ -1856,6 +1901,19 @@ function wysPrompt(t){
   if(!t){p.style.display='none';return;}
   p.textContent=t;p.style.display='block';
 }
+/* Die balk word net na 'n tik oorgeteken; die voorraad verander intussen. Hou die dowwe
+   knoppies (en die oop kaart se opgradeer-knoppie) eerlik sonder om iets oor te bou. */
+let bekOu='';
+function bekostigVars(){
+  const s=voorraad('hout')+'/'+voorraad('klip');
+  if(s===bekOu)return;
+  bekOu=s;
+  for(const b of document.querySelectorAll('#winkel .kn'))b.classList.toggle('kan_nie',!kanBekostig(b.dataset.t));
+  if(GEKIES&&kanOpgradeer(GEKIES)){
+    const k=opgKoste(GEKIES);
+    document.getElementById('gkOpg').disabled=voorraad('hout')<(k.hout||0)||voorraad('klip')<(k.klip||0);
+  }
+}
 function bouBalk(){
   const w=document.getElementById('winkel');
   w.innerHTML='';
@@ -1867,6 +1925,7 @@ function bouBalk(){
     const k=G2.koste;
     const kt=[(k.hout?k.hout+'🪵':''),(k.klip?k.klip+'🪨':''),
               (G2.mooi?'+'+G2.mooi+'🙂':''),(G2.vrees?'+'+G2.vrees+'😨':'')].filter(Boolean).join(' ');
+    b.dataset.t=t;
     b.innerHTML=G2.ikoon+' '+G2.naam+'<small>'+kt+'</small>';
     b.onclick=()=>kiesBou(t);
     w.appendChild(b);
@@ -1993,7 +2052,7 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(vingers.size===2){const v=[...vingers.values()];
     knypAfst=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);}
-  sleep=true;sleepBeweeg=0;
+  sleep=true;sleepBeweeg=vingers.size>1?99:0;      // 'n tweede vinger is 'n knyp, nooit 'n tik nie
 });
 cv.addEventListener('pointermove',e=>{
   if(!vingers.has(e.pointerId))return;
@@ -2021,13 +2080,41 @@ function los(e){
   sleep=vingers.size>0;
 }
 cv.addEventListener('pointerup',los);
-cv.addEventListener('pointercancel',los);
+/* 'n Gekanselleerde vinger (oproep, stelsel-gebaar) is nie 'n tik nie: ruim net op. */
+function verloor(e){
+  if(!vingers.delete(e.pointerId))return;
+  if(vingers.size<2)knypAfst=0;
+  sleepBeweeg=99;sleep=vingers.size>0;
+}
+cv.addEventListener('pointercancel',verloor);
+cv.addEventListener('lostpointercapture',verloor);
 cv.addEventListener('wheel',e=>{
   e.preventDefault();
   const [wx,wy]=s2w(e.clientX,e.clientY);
   KAM.z=clamp(KAM.z*(e.deltaY<0?1.12:0.89),KAM.minZ,KAM.maxZ);
   KAM.x=wx-(e.clientX-VW/2)/KAM.z;KAM.y=wy-(e.clientY-VH/2)/KAM.z;kamKlem();
 },{passive:false});
+/* ============================== SPOOK-TIK ==============================
+   'n Tik op die veld maak 'n kaart oop NOG VOOR die blaaier sy 'click' stuur, en dié land dan op
+   die knoppie wat pas onder die duim verskyn het (Sloop, Opgradeer, Marsjeer). Dus: 'n click wat
+   op die veld begin het, tel nie op 'n knoppie nie, en 'n kaart luister eers 350ms na hy oopgaan. */
+const KAARTE=['gebkaart','brkaart','belkaart','markpaneel','spanbalk'], KAART_OOP={};
+let drukDoel=null;
+function kaarteMeet(){                     // loop elke raam, sodat die tyd vanaf die OOPGAAN tel
+  for(const id of KAARTE){
+    const e=document.getElementById(id), oop=!!e&&!!e.style.display&&e.style.display!=='none';
+    if(!oop)KAART_OOP[id]=0;else if(!KAART_OOP[id])KAART_OOP[id]=performance.now();
+  }
+}
+addEventListener('pointerdown',e=>{drukDoel=e.target;},{capture:true,passive:true});
+document.addEventListener('click',e=>{
+  if(!e.isTrusted||!e.detail||e.target===cv)return;         // sleutelbord en skrip mag altyd
+  let stop=(drukDoel===cv);
+  kaarteMeet();
+  for(const id of KAARTE)
+    if(KAART_OOP[id]&&performance.now()-KAART_OOP[id]<350&&document.getElementById(id).contains(e.target))stop=true;
+  if(stop){e.stopPropagation();e.preventDefault();}
+},true);
 /* ============================== RAND-ROL (RTS-STYL) ==============================
    HOEKOM DIT BESTAAN: op 'n rekenaar is sleep-pan die verkeerde gebaar — jy moet 'n
    knoppie ingedruk hou terwyl jy eintlik net wil KYK, en elke sleep steel 'n moontlike
@@ -2243,8 +2330,10 @@ let FORMASIE='blok';
 const FORM_ORDE=['blok','linie','kring'];
 const FORM_WYS={blok:['▦','Blok'],linie:['▬','Linie'],kring:['◯','Kring']};
 let BEVELMERK={x:0,y:0,t:0};   // die kort ring waar jy laas beveel het
-const ROLNAAM={kap:'Kappers',klip:'Delwers',kos:'Boere',vry:'Vrye hande'};
-function rolVan(m){const g=m.werkplek;return (g&&GT[g.tipe].werk)?GT[g.tipe].werk:'vry';}
+const ROLNAAM={kap:'Kappers',klip:'Delwers',kos:'Boere',vry:'Vrye hande',
+               hop:'Hopplukkers',brou:'Brouers',skink:'Skinkers'};
+/* 'n Werk sonder 'n naam hier sou die span-balk laat val NADAT die bou-balk reeds weg is. */
+function rolVan(m){const g=m.werkplek,w=g&&GT[g.tipe].werk;return ROLNAAM[w]?w:'vry';}
 /* EEN naat vir die toekoms: as daar soldate en broers kom, word dit
    `return MENSE.concat(SOLDATE,BROERS)` en die hele stelsel werk onveranderd. */
 /* Vir nou MENSE. Soldate het hul eie versamelpunt (kaserne) en broers hul eie pos
@@ -2768,6 +2857,7 @@ function update(dt){
   document.getElementById('hHout').textContent=voorraad('hout');
   document.getElementById('hKlip').textContent=voorraad('klip');
   document.getElementById('hKos').textContent=voorraad('kos');
+  bekostigVars();
   {
     /* Die goud-blokkie verskyn eers saam met die skathuis. Voor dit is dit 'n
        nul wat niks beteken nie, en die HUD is foon-eerste — elke blokkie moet
@@ -5105,7 +5195,8 @@ function roepBroer(id){
   paSê(id==='pa'?'Ek is te oud hiervoor. Kom ons gaan.':T2.naam+'! Jy’s betyds.');
   klank(330,.18,.16);setTimeout(()=>klank(495,.22,.14),160);
   spanne(b.x,b.y-16,10,'#e8c96a');
-  broerStoor();persistSoon();brPaneel();bouBalk();
+  /* Die munte is REEDS af: stoor nou, nie oor 1.5s nie, anders kos 'n vinnige toemaak 'n broer. */
+  broerStoor();persist();brPaneel();bouBalk();
   return true;
 }
 
@@ -5136,7 +5227,7 @@ function broerHerleef(b,gratis){
   spanne(b.x,b.y-16,12,'#8fd06a');klank(520,.2,.15);setTimeout(()=>klank(700,.24,.13),150);
   plToast(BROERT[b.id].naam+' is terug op sy bene.');
   if(!gratis)paSê('Hy’s taai, daai een.');
-  broerStoor();persistSoon();brPaneel();bouBalk();
+  broerStoor();persist();brPaneel();bouBalk();
   return true;
 }
 function broerSkade(b,n){
@@ -5403,7 +5494,7 @@ function broerLaai(){
 }
 
 /* ---------- die paneel ---------- */
-let brOop=false, brPaneelT=0, broerAuraWas=false;
+let brPaneelOu='', brOop=false, brPaneelT=0, broerAuraWas=false;
 function brPaneel(){
   const k=document.getElementById('brkaart');
   if(!k)return;
@@ -5432,8 +5523,11 @@ function brPaneel(){
        '</small></span>'+reg+kn+'</div>';
   }
   h+='<div class="brvoet">🪙 '+MUNTE_KAS+' munte · verdien hulle in die zombie-lopies</div>';
-  k.innerHTML=h;
   k.style.display='block';
+  /* Elke 0.4s 'n nuwe knoppie onder die duim maak dat 'n tik verlore gaan: teken net as iets verander het. */
+  if(h===brPaneelOu)return;
+  brPaneelOu=h;
+  k.innerHTML=h;
   k.querySelectorAll('button[data-roep]').forEach(x=>x.onclick=()=>roepBroer(x.dataset.roep));
   k.querySelectorAll('button[data-krag]').forEach(x=>x.onclick=()=>broerKrag(broer(x.dataset.krag)));
   k.querySelectorAll('button[data-lap]').forEach(x=>x.onclick=()=>broerHerleef(broer(x.dataset.lap),false));
@@ -5613,7 +5707,7 @@ function raam(now){
   requestAnimationFrame(raam);
   const rou=now-laas;laas=now;
   const dt=Math.min(.05,rou/1000);
-  update(dt);render();
+  update(dt);render();kaarteMeet();
   if(METE){
     mTye.push(rou);if(mTye.length>240)mTye.shift();
     const s2=[...mTye].sort((a,b)=>a-b);
@@ -6306,7 +6400,7 @@ for(const rec of (S.geb||[])){
   const g=nuweGebou(tipe,o.x,o.y);
   g.klaar=!!o.k;g.stadium=o.st||0;g.gelewer=o.gl||0;g.verbruik=o.vb||0;
   g.vlak=Math.min(o.vlak||1,maxVlak(tipe));    // klem, ingeval 'n tabel later krimp
-  g.opgradeer=o.opg||0;
+  g.opgradeer=(o.opg>1&&o.opg<=maxVlak(tipe)&&vDatPresies(tipe,o.opg))?o.opg:0;
   g.gelewerH=o.glH||0;g.gelewerK=o.glK||0;
   for(const f of GEBLAAI)f(g,o);               // kenmerke lees hul eie sleutels terug
   GEB.push(g);
@@ -6331,4 +6425,7 @@ bierBegin();
 bemanGeboue();bouBalk();spanBalk();
 herstelKrygsmag();
 requestAnimationFrame(raam);
+/* Stoor as die blad weggaan. HEEL LAASTE: val iets hierbo, mag 'n halwe plaas nooit oor die goeie een nie. */
+addEventListener('pagehide',persist);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();});
 </script>
